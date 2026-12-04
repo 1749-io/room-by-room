@@ -2,13 +2,13 @@
 
 # Room by Room
 
+Room by Room is an open-source home renovation planning toolkit. Start with a property listing, a floor plan or a sketch. An AI agent uses FreeCAD to check whether a layout works and Blender to show how the furnished room will look. Take the drawings, shopping lists and finish schedules to your tradespeople.
+
 **Ryecroft Road renovation walkthrough (2 min 42 sec)**
 
 https://github.com/user-attachments/assets/97d2bb5d-3ae1-4497-89ff-e56d9500a2bd
 
 [Watch on YouTube](https://youtu.be/-4anR28Lqd8)
-
-Plan a renovation room by room, from the first viewing to the drawings, shopping lists and finishes you can hand to a tradesperson.
 
 [**Visit the Orchard Fold conservatory**](https://roombyroom.pages.dev/) · [Start your own project](#start-a-project) · [Contributor guide](CONTRIBUTING.md)
 
