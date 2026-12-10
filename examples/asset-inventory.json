@@ -1173,5 +1173,40 @@
     "sha256": "47f640696573c4a2983fca14cf6533476e9b03bb84cbc764d8d4353d5f2a37dd",
     "origin": "Plot of the native read-back in examples/whole-house-changes/draw_plan.py.",
     "rights": "Original illustrative fixture under LICENSE."
+  },
+  "examples/furnished-room/site/guides/conservatory.html": {
+    "sha256": "d842004d9c6b875784c8e921091660a98502ba93e9b6eb86b0f9a989d441db53",
+    "origin": "Original Room by Room workflow documentation and styling for public fictional examples.",
+    "rights": "MIT, as distributed with the Room by Room repository."
+  },
+  "examples/furnished-room/site/guides/furnish.html": {
+    "sha256": "fd423ea72252256245783caa74639073ef372de05a0ebab90058c3bc0d4d8c8b",
+    "origin": "Original Room by Room workflow documentation and styling for public fictional examples.",
+    "rights": "MIT, as distributed with the Room by Room repository."
+  },
+  "examples/furnished-room/site/guides/handover.html": {
+    "sha256": "612c3971eb588238c87eb970647556c5cfb2d386d08bcd032517fd28a43791c2",
+    "origin": "Original Room by Room workflow documentation and styling for public fictional examples.",
+    "rights": "MIT, as distributed with the Room by Room repository."
+  },
+  "examples/furnished-room/site/guides/layout.html": {
+    "sha256": "08d314cb15b2aa1c3311721187b65ffa5927b35ef91ddbfbb3e5c12000ec6765",
+    "origin": "Original Room by Room workflow documentation and styling for public fictional examples.",
+    "rights": "MIT, as distributed with the Room by Room repository."
+  },
+  "examples/furnished-room/site/guides/start.html": {
+    "sha256": "02db38aec431b534b7c341f8cabdc220ed5ed2bacc7e0bbff88f803a010ddac7",
+    "origin": "Original Room by Room workflow documentation and styling for public fictional examples.",
+    "rights": "MIT, as distributed with the Room by Room repository."
+  },
+  "examples/furnished-room/site/guides/style.css": {
+    "sha256": "1b0cb60aefe6876ade451a4a85900ff7df7aec833ed4aafbe1318c592e190648",
+    "origin": "Original Room by Room workflow documentation and styling for public fictional examples.",
+    "rights": "MIT, as distributed with the Room by Room repository."
+  },
+  "examples/furnished-room/site/guides/whole-house.html": {
+    "sha256": "42d8b2540033fd6935814814b6a712903078d3c06b0fcbf78333cc46f0fc5251",
+    "origin": "Original Room by Room workflow documentation and styling for public fictional examples.",
+    "rights": "MIT, as distributed with the Room by Room repository."
   }
 }
