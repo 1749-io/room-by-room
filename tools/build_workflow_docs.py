@@ -24,7 +24,7 @@ def document(title, description, path, body, prefix):
 <meta property="og:description" content="{escape(description)}"><meta property="og:url" content="{url}">
 <meta property="og:image" content="{BASE}orchard/concept.png"><link rel="stylesheet" href="{prefix}guides/style.css">
 </head><body><a class="skip" href="#content">Skip to content</a><header><a class="brand" href="{home}">Room by Room</a>
-<nav aria-label="Main"><a href="{home}#guides">Guides</a><a href="{prefix}orchard-fold.html">Case study</a><a href="{REPO}">GitHub</a></nav></header>
+<nav aria-label="Main"><a href="{home}#guides">Guides</a><a href="{prefix}orchard-fold.html">Case study</a><a href="{home}#other-projects">Other projects</a><a href="{REPO}">GitHub</a></nav></header>
 <main id="content">{body}</main><footer><a href="{home}">Workflow guides</a><a href="{REPO}/issues/new">Report a problem with a guide</a></footer></body></html>'''
 
 
@@ -70,7 +70,15 @@ def build(site):
 <li><a href="{REPO}/blob/main/docs/tools.md">Installation and tool readiness</a></li>
 <li><a href="{REPO}/blob/main/docs/specialist-workflows.md">Specialist studies and workflow diagrams</a></li>
 <li><a href="{REPO}/blob/main/docs/output-revisions.md">Save a revision and recover your project</a></li>
-<li><a href="{REPO}/blob/main/examples/README.md">Worked example catalogue</a></li></ul></section>'''
+<li><a href="{REPO}/blob/main/examples/README.md">Worked example catalogue</a></li></ul></section>
+<section id="other-projects"><h2>Other projects from 1749</h2>
+<p>1749 also builds Simba, a platform for Bayesian marketing measurement and planning.</p>
+<ul class="cards">
+<li><h3><a href="https://getsimba.ai/">Simba</a></h3><p>Explore the platform, custom models and product films. <a href="https://demo.simba-mmm.com/">Open the Simba app</a>.</p></li>
+<li><h3><a href="https://docs.simba-mmm.com/">Simba documentation</a></h3><p>Build a first model, add experiment evidence and compare budgets.</p></li>
+<li><h3><a href="https://github.com/1749-io/simba-mcp">Simba MCP</a></h3><p>Work with models, budgets and studies from a compatible AI assistant. <a href="https://getsimba.ai/mcp-server/">Connect an assistant</a>.</p></li>
+<li><h3><a href="https://github.com/pymc-labs/pymc-marketing">PyMC-Marketing</a></h3><p>Explore the open-source Python library behind Simba’s marketing mix models.</p></li>
+</ul></section>'''
     home.write_text(document(title, desc, "", body, ""), encoding="utf-8")
     tree = ET.Element("urlset", xmlns="http://www.sitemaps.org/schemas/sitemap/0.9")
     for path in ["", *(f"guides/{slug}.html" for slug in ORDER)]:
