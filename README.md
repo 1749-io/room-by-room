@@ -182,6 +182,15 @@ Start the shopping schedule during briefing so furniture sizes influence the CAD
 
 For the full issue checklist, use [deliverables by audience](skills/renovation-pack/references/deliverables.md). End each working session by updating the named house’s dashboard with its latest reviewed revision, the next action, any decision for the homeowner and the outputs currently on hold. A new chat can then start with “Open House Renovations and resume Maple Cottage.”
 
+## More projects from 1749
+
+1749 also builds Simba, a platform for Bayesian marketing measurement and planning.
+
+- [Simba website](https://getsimba.ai/) introduces the platform, custom models and product films. [Open the Simba app](https://demo.simba-mmm.com/).
+- [Simba documentation](https://docs.simba-mmm.com/) walks through building a first model, adding experiment evidence and comparing budgets.
+- [Simba MCP on GitHub](https://github.com/1749-io/simba-mcp) connects an AI assistant to Simba models, budgets and studies. [Connect an assistant](https://getsimba.ai/mcp-server/).
+- [PyMC-Marketing](https://github.com/pymc-labs/pymc-marketing) is the open-source Python library that underpins Simba’s marketing mix models.
+
 ## Licence
 
 The original code, agent skills, documentation, templates and original example assets are available under the [MIT licence](LICENSE). Keep its copyright and permission notice with copies or substantial portions. The licence includes the warranty disclaimer and limitation of liability. External software, services, trademarks and material supplied for a house retain their respective terms. Check the rights to photographs, listing plans, product imagery and other third-party assets before redistributing them.
