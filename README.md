@@ -10,7 +10,7 @@ https://github.com/user-attachments/assets/97d2bb5d-3ae1-4497-89ff-e56d9500a2bd
 
 [Watch on YouTube](https://youtu.be/-4anR28Lqd8)
 
-[**Visit the Orchard Fold conservatory**](https://roombyroom.pages.dev/) · [Start your own project](#start-a-project) · [Contributor guide](CONTRIBUTING.md)
+[**Follow the renovation planning guides**](https://1749-io.github.io/room-by-room/) · [Visit the Orchard Fold conservatory](https://roombyroom.pages.dev/) · [Start your own project](#start-a-project) · [Contributor guide](CONTRIBUTING.md)
 
 [![Furnished concept for Orchard Fold, with a breakfast table looking out through green-framed windows towards the trees](examples/conservatory/reference/concept.png)](https://roombyroom.pages.dev/)
 
