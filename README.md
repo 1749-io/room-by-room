@@ -10,7 +10,7 @@ https://github.com/user-attachments/assets/97d2bb5d-3ae1-4497-89ff-e56d9500a2bd
 
 [Watch on YouTube](https://youtu.be/-4anR28Lqd8)
 
-[**Visit the Orchard Fold conservatory**](https://roombyroom.pages.dev/) · [Start your own project](#start-a-project) · [Contributor guide](CONTRIBUTING.md)
+[**Follow the renovation planning guides**](https://1749-io.github.io/room-by-room/) · [Visit the Orchard Fold conservatory](https://roombyroom.pages.dev/) · [Start your own project](#start-a-project) · [Contributor guide](CONTRIBUTING.md)
 
 [![Furnished concept for Orchard Fold, with a breakfast table looking out through green-framed windows towards the trees](examples/conservatory/reference/concept.png)](https://roombyroom.pages.dev/)
 
@@ -181,6 +181,15 @@ Start the shopping schedule during briefing so furniture sizes influence the CAD
 | Architect | Take up the design intent with editable existing and proposed CAD, room and product schedules, plans, relevant sections and elevations, changes to openings or services, evidence and unresolved technical questions. Survey-dependent details stay identified for professional development. |
 
 For the full issue checklist, use [deliverables by audience](skills/renovation-pack/references/deliverables.md). End each working session by updating the named house’s dashboard with its latest reviewed revision, the next action, any decision for the homeowner and the outputs currently on hold. A new chat can then start with “Open House Renovations and resume Maple Cottage.”
+
+## More projects from 1749
+
+1749 also builds Simba, a platform for Bayesian marketing measurement and planning.
+
+- [Simba website](https://getsimba.ai/) introduces the platform, custom models and product films. [Open the Simba app](https://demo.simba-mmm.com/).
+- [Simba documentation](https://docs.simba-mmm.com/) walks through building a first model, adding experiment evidence and comparing budgets.
+- [Simba MCP on GitHub](https://github.com/1749-io/simba-mcp) connects an AI assistant to Simba models, budgets and studies. [Connect an assistant](https://getsimba.ai/mcp-server/).
+- [PyMC-Marketing](https://github.com/pymc-labs/pymc-marketing) is the open-source Python library that underpins Simba’s marketing mix models.
 
 ## Licence
 
