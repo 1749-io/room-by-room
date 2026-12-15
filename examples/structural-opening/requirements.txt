@@ -1,5 +1,5 @@
 # Optional Python environment for this example only. FreeCAD and its MCP server run separately.
 PyNiteFEA==3.2.1
-numpy==2.4.6
+numpy==2.5.5
 matplotlib==3.11.2
 mcp==2.2.0
