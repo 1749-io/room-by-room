@@ -82,6 +82,26 @@ CURRENCY_SYMBOLS: dict[str, str] = {
     "AUD": "A$",
 }
 
+_DEFAULT_ERGONOMICS_CAVEAT = (
+    "Advisory ergonomic pre-check based on modelled dimensions; verify site "
+    "measurements and local Building Regulations / IRC / ADA requirements with "
+    "qualified professionals."
+)
+
+_NON_SPEC_JSON_NAMES = {
+    "project.json",
+    "manifest.json",
+    "record.json",
+    "visual-approvals.json",
+    "design-states.json",
+    "request.json",
+    "requests.json",
+    "connector-state.json",
+    "ergonomics.json",
+    "ergonomics-audit.json",
+}
+_MAX_SPEC_BYTES = 2 * 1024 * 1024
+
 
 def _read_json(path: Path) -> Any:
     return json.loads(path.read_text(encoding="utf-8-sig"))
@@ -810,6 +830,7 @@ def _build_kpis(
     decisions_open_count: int,
     area_m2: float | None,
     primary_route_option: str | None = None,
+    ergonomics: dict[str, Any] | None = None,
 ) -> dict[str, Any]:
     stages_passed = sum(r["passed_count"] for r in rooms)
     stages_total = sum(r["total_stages"] for r in rooms)
@@ -858,7 +879,218 @@ def _build_kpis(
         "open_holds_count": open_holds_count,
         "revisions_count": len(revisions_list),
         "area_m2": area_m2,
+        "livability_score": ergonomics["livability_score"] if isinstance(ergonomics, dict) else None,
+        "livability_grade": ergonomics["grade"] if isinstance(ergonomics, dict) else "",
     }
+
+
+def _normalise_ergonomics_report(raw: Any, *, source: str = "") -> dict[str, Any] | None:
+    """Normalise an ergonomics audit payload (computed or precomputed) for Studio snapshots."""
+    if not isinstance(raw, dict):
+        return None
+    score_val = _parse_float(raw.get("livability_score"))
+    raw_checks = raw.get("checks")
+    if score_val is None or not isinstance(raw_checks, list) or not raw_checks:
+        return None
+
+    score = max(0, min(100, int(round(score_val))))
+    counts_raw = raw.get("summary_counts") if isinstance(raw.get("summary_counts"), dict) else {}
+    computed_counts = {"pass": 0, "advisory": 0, "fail": 0, "not_applicable": 0}
+    normalised_checks: list[dict[str, Any]] = []
+
+    for idx, chk in enumerate(raw_checks, start=1):
+        if not isinstance(chk, dict):
+            continue
+        status = str(chk.get("status") or "not_applicable").strip().lower()
+        if status not in computed_counts:
+            status = "not_applicable"
+        computed_counts[status] += 1
+        measured_mm = _parse_float(chk.get("measured_mm"))
+        measured_fmt = str(chk.get("measured_formatted") or chk.get("measured_value") or "n/a")
+        cid = str(chk.get("id") or f"check_{idx}")
+        normalised_checks.append(
+            {
+                "id": cid,
+                "title": str(chk.get("title") or _title_from_slug(cid)),
+                "status": status,
+                "measured_mm": round(measured_mm, 1) if measured_mm is not None else None,
+                "measured_value": chk.get("measured_value", "n/a"),
+                "measured_formatted": measured_fmt,
+                "target": str(chk.get("target") or ""),
+                "finding": str(chk.get("finding") or ""),
+                "recommendation": str(chk.get("recommendation") or ""),
+            }
+        )
+
+    if not normalised_checks:
+        return None
+
+    summary_counts: dict[str, int] = {}
+    for key in ("pass", "advisory", "fail", "not_applicable"):
+        val = _parse_float(counts_raw.get(key))
+        summary_counts[key] = int(round(val)) if val is not None else computed_counts[key]
+
+    grade = str(raw.get("grade") or "").strip()
+    if not grade:
+        if score >= 90 and summary_counts["fail"] == 0:
+            grade = "Excellent"
+        elif score >= 75 and summary_counts["fail"] <= 1:
+            grade = "Good"
+        elif score >= 55:
+            grade = "Needs Attention"
+        else:
+            grade = "Action Required"
+
+    return {
+        "livability_score": score,
+        "grade": grade,
+        "summary_counts": summary_counts,
+        "checks": normalised_checks,
+        "caveat": str(raw.get("caveat") or _DEFAULT_ERGONOMICS_CAVEAT),
+        "source": source,
+    }
+
+
+def _looks_like_house_spec(doc: Any) -> bool:
+    """Return True when a parsed JSON document looks like a declarative house_spec v1."""
+    if not isinstance(doc, dict):
+        return False
+    rooms = doc.get("rooms")
+    if not isinstance(rooms, list) or not rooms:
+        return False
+    has_geom_room = any(
+        isinstance(r, dict) and ("rect_mm" in r or "polygon_mm" in r)
+        for r in rooms
+    )
+    if not has_geom_room:
+        return False
+    return isinstance(doc.get("furniture"), list) or isinstance(doc.get("openings"), list)
+
+
+def _discover_ergonomics(
+    root: Path,
+    *,
+    primary_dir: Path | None = None,
+    primary_manifest: dict[str, Any] | None = None,
+    root_manifest: dict[str, Any] | None = None,
+) -> dict[str, Any] | None:
+    """Read precomputed ergonomics or lazily run audit_ergonomics on a discovered house_spec JSON."""
+    root_resolved = root.resolve()
+    primary_resolved = primary_dir.resolve() if primary_dir is not None else root_resolved
+
+    # 1. Precomputed ergonomics block in primary_manifest, root_manifest, or standalone file
+    manifest_sources: list[tuple[dict[str, Any] | None, str]] = [
+        (
+            primary_manifest,
+            _safe_rel_posix(root_resolved, primary_resolved / "manifest.json") or "manifest.json",
+        ),
+        (root_manifest, "manifest.json"),
+    ]
+    if root_manifest is None and (root_resolved / "manifest.json").is_file():
+        try:
+            loaded_root_man = _read_json(root_resolved / "manifest.json")
+            if isinstance(loaded_root_man, dict):
+                manifest_sources.append((loaded_root_man, "manifest.json"))
+        except (OSError, ValueError):
+            pass
+
+    for man, src_label in manifest_sources:
+        if isinstance(man, dict) and isinstance(man.get("ergonomics"), dict):
+            normalised = _normalise_ergonomics_report(man["ergonomics"], source=src_label)
+            if normalised is not None:
+                return normalised
+
+    for folder in dict.fromkeys((primary_resolved, root_resolved)):
+        for name in ("ergonomics.json", "ergonomics-audit.json"):
+            cand = folder / name
+            if cand.is_file():
+                try:
+                    raw_erg = _read_json(cand)
+                    rel = _safe_rel_posix(root_resolved, cand) or name
+                    normalised = _normalise_ergonomics_report(raw_erg, source=rel)
+                    if normalised is not None:
+                        return normalised
+                except (OSError, ValueError):
+                    continue
+
+    # 2. Candidate house_spec JSON files (explicit pointers first, then scanned files)
+    candidates: list[tuple[int, str, Path]] = []
+    seen_paths: set[Path] = set()
+
+    def _add_candidate(path: Path, priority: int) -> None:
+        try:
+            resolved = path.resolve()
+        except OSError:
+            return
+        if resolved in seen_paths or not resolved.is_file():
+            return
+        rel = _safe_rel_posix(root_resolved, resolved)
+        if not rel:
+            return
+        try:
+            if resolved.stat().st_size > _MAX_SPEC_BYTES:
+                return
+        except OSError:
+            return
+        seen_paths.add(resolved)
+        candidates.append((priority, rel, resolved))
+
+    for man, base_dir in ((primary_manifest, primary_resolved), (root_manifest, root_resolved)):
+        if not isinstance(man, dict):
+            continue
+        files_map = man.get("files") if isinstance(man.get("files"), dict) else {}
+        for ref in (
+            man.get("spec_file"),
+            man.get("house_spec"),
+            files_map.get("house_spec"),
+            files_map.get("spec_json"),
+            files_map.get("spec"),
+        ):
+            if isinstance(ref, str) and ref.strip():
+                _add_candidate(base_dir / ref.strip(), 0)
+                _add_candidate(root_resolved / ref.strip(), 0)
+
+    for path in _iter_project_files(root_resolved):
+        if path.suffix.lower() != ".json":
+            continue
+        low_name = path.name.lower()
+        if low_name in _NON_SPEC_JSON_NAMES or low_name.endswith(".routes.json"):
+            continue
+        rel = _safe_rel_posix(root_resolved, path)
+        if not rel:
+            continue
+        low_rel = rel.lower()
+        if primary_resolved != root_resolved and path.resolve().is_relative_to(primary_resolved):
+            prio = 1
+        elif any(tok in low_rel for tok in ("after/", "proposed/")) or "spec" in low_name:
+            prio = 2
+        elif path.parent.resolve() == root_resolved:
+            prio = 3
+        elif any(tok in low_rel for tok in ("before/", "existing/")):
+            prio = 5
+        else:
+            prio = 4
+        _add_candidate(path, prio)
+
+    candidates.sort(key=lambda item: (item[0], item[1]))
+    for _, rel, spec_path in candidates:
+        try:
+            doc = _read_json(spec_path)
+        except (OSError, ValueError):
+            continue
+        if not _looks_like_house_spec(doc):
+            continue
+        try:
+            from room_by_room.ergonomics import audit_ergonomics
+
+            report = audit_ergonomics(doc)
+            normalised = _normalise_ergonomics_report(report, source=rel)
+            if normalised is not None:
+                return normalised
+        except Exception:
+            continue
+
+    return None
 
 
 def _compute_snapshot_hash(payload: dict[str, Any]) -> str:
@@ -1085,6 +1317,7 @@ def _collect_house_project(root: Path, units_override: str | None) -> dict[str, 
         open_decisions += 1
 
     visuals = _discover_visuals(root, explicit_pairs=explicit_visual_pairs)
+    ergonomics = _discover_ergonomics(root)
     area_m2 = _parse_float(meta.get("area_m2"))
 
     kpis = _build_kpis(
@@ -1095,6 +1328,7 @@ def _collect_house_project(root: Path, units_override: str | None) -> dict[str, 
         revisions_list=revisions_summary,
         decisions_open_count=open_decisions,
         area_m2=area_m2,
+        ergonomics=ergonomics,
     )
 
     snapshot: dict[str, Any] = {
@@ -1118,6 +1352,7 @@ def _collect_house_project(root: Path, units_override: str | None) -> dict[str, 
         "gates": list(GATES),
         "rooms": rooms,
         "routes": routes,
+        "ergonomics": ergonomics,
         "shopping": shopping,
         "budget": budget,
         "visuals": visuals,
@@ -1532,6 +1767,12 @@ def _collect_parametric_dir(root: Path, units_override: str | None) -> dict[str,
         root,
         variant_order=[primary_variant_name] if primary_variant_name else None,
     )
+    ergonomics = _discover_ergonomics(
+        root,
+        primary_dir=primary_dir,
+        primary_manifest=primary_manifest if isinstance(primary_manifest, dict) else None,
+        root_manifest=root_manifest if isinstance(root_manifest, dict) else None,
+    )
 
     kpis = _build_kpis(
         rooms=rooms,
@@ -1542,6 +1783,7 @@ def _collect_parametric_dir(root: Path, units_override: str | None) -> dict[str,
         decisions_open_count=open_decisions,
         area_m2=area_m2,
         primary_route_option=primary_variant_name or None,
+        ergonomics=ergonomics,
     )
 
     project_name = str(
@@ -1574,6 +1816,7 @@ def _collect_parametric_dir(root: Path, units_override: str | None) -> dict[str,
         "gates": list(GATES),
         "rooms": rooms,
         "routes": routes,
+        "ergonomics": ergonomics,
         "shopping": shopping,
         "budget": budget,
         "visuals": visuals,

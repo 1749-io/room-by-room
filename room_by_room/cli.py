@@ -15,7 +15,7 @@ from pathlib import Path
 import house as house_cli
 from room_by_room import doctor as doctor_mod
 
-NEW_COMMANDS = {"doctor", "demo", "compile", "studio", "mcp", "assets", "physics", "audit", "budget"}
+NEW_COMMANDS = {"doctor", "demo", "compile", "studio", "mcp", "assets", "physics", "audit", "budget", "mep", "optimise"}
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -109,6 +109,16 @@ def _build_parser() -> argparse.ArgumentParser:
     p_bud.add_argument("--decorate-m2", type=float, default=0.0, help="Plaster and decorating floor area in m2")
     p_bud.add_argument("--contingency", type=float, default=15.0, help="Contingency percentage (default: 15)")
     p_bud.add_argument("--svg", type=Path, default=None, help="Optional path to write the budget breakdown SVG")
+
+    p_mep = sub.add_parser("mep", help="Run CIBSE/IES lighting, BS 7671 bathroom IP wet-zone, plumbing fall & Part F extract pre-checks")
+    p_mep.add_argument("spec", type=Path, help="Path to a parametric house_spec JSON file")
+    p_mep.add_argument("--svg", type=Path, default=None, help="Optional path to write the Reflected Ceiling & Wet-Zone SVG")
+
+    p_opt = sub.add_parser("optimise", help="Automatically find permitted furniture arrangements that resolve route pinches and maximise livability")
+    p_opt.add_argument("spec", type=Path, help="Path to a parametric house_spec JSON file")
+    p_opt.add_argument("--max-candidates", type=int, default=48)
+    p_opt.add_argument("--output-spec", type=Path, default=None, help="Optional path to write the winning best_spec JSON")
+    p_opt.add_argument("--svg", type=Path, default=None, help="Optional path to write the Before vs Optimised comparison SVG")
 
     return parser
 
@@ -280,6 +290,34 @@ def main(argv: list[str] | None = None) -> None:
         if args.svg:
             args.svg.parent.mkdir(parents=True, exist_ok=True)
             args.svg.write_text(pricing.render_budget_svg(result), encoding="utf-8")
+            result["svg_written"] = str(args.svg.resolve())
+        print(json.dumps(result, indent=2))
+        return
+
+    if args.command == "mep":
+        from room_by_room import mep
+
+        spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
+        result = mep.analyse_mep(spec)
+        if args.svg:
+            args.svg.parent.mkdir(parents=True, exist_ok=True)
+            args.svg.write_text(mep.render_mep_svg(result), encoding="utf-8")
+            result["svg_written"] = str(args.svg.resolve())
+        print(json.dumps(result, indent=2))
+        return
+
+    if args.command == "optimise":
+        from room_by_room import optimiser
+
+        spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
+        result = optimiser.optimise_layout(spec, max_candidates=args.max_candidates)
+        if args.output_spec:
+            args.output_spec.parent.mkdir(parents=True, exist_ok=True)
+            args.output_spec.write_text(json.dumps(result["best_spec"], indent=2) + "\n", encoding="utf-8")
+            result["best_spec_written"] = str(args.output_spec.resolve())
+        if args.svg:
+            args.svg.parent.mkdir(parents=True, exist_ok=True)
+            args.svg.write_text(optimiser.render_optimisation_svg(result), encoding="utf-8")
             result["svg_written"] = str(args.svg.resolve())
         print(json.dumps(result, indent=2))
         return

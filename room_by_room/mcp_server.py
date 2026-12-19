@@ -19,7 +19,7 @@ from room_by_room import house_checklist, house_revisions as revisions
 from room_by_room import units as units_mod
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "room-by-room", "version": "2.0.0"}
+SERVER_INFO = {"name": "room-by-room", "version": "2.1.0"}
 
 ASSET_CATALOGUE_PATH = (
     Path(__file__).resolve().parents[1]
@@ -264,6 +264,32 @@ TOOLS: list[dict[str, Any]] = [
                 "svg_path": {"type": "string", "description": "Optional path to write the budget breakdown SVG."},
             },
             "required": ["scope"],
+        },
+    },
+    {
+        "name": "analyse_mep",
+        "description": "Run pure-Python CIBSE/IES lighting lux & LED grid sizing, BS 7671 bathroom IP wet-zone & 3.0 m socket checks, 1:40/1:80 plumbing drainage falls, and UK Part F / ASHRAE 62.2 extract ventilation pre-checks on any house_spec JSON, with optional Reflected Ceiling SVG.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec": {"type": "object", "description": "Parametric house_spec v1 object."},
+                "spec_path": {"type": "string", "description": "Alternative path to a JSON spec file."},
+                "svg_path": {"type": "string", "description": "Optional path to write the Reflected Ceiling & Wet-Zone SVG."},
+            },
+        },
+    },
+    {
+        "name": "optimise_layout",
+        "description": "Run deterministic geometric multi-option layout optimisation on any house_spec JSON while locking all fixed items, returning top 3 Pareto-optimal options scored by Shapely/NetworkX walking clearances and 10-check ergonomic livability, plus best_spec and optional before/after comparison SVG.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec": {"type": "object", "description": "Parametric house_spec v1 object."},
+                "spec_path": {"type": "string", "description": "Alternative path to a JSON spec file."},
+                "max_candidates": {"type": "integer", "description": "Maximum candidate layouts to explore (default 48)."},
+                "output_spec_path": {"type": "string", "description": "Optional path to write best_spec JSON."},
+                "svg_path": {"type": "string", "description": "Optional path to write the before/after comparison SVG."},
+            },
         },
     },
 ]
@@ -596,6 +622,45 @@ class RoomByRoomMCPServer:
                 svg_dest = Path(args["svg_path"]).resolve()
                 svg_dest.parent.mkdir(parents=True, exist_ok=True)
                 svg_dest.write_text(pricing.render_budget_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
+
+        if name == "analyse_mep":
+            from room_by_room import mep
+
+            if "spec" in args and args["spec"] is not None:
+                spec = args["spec"]
+            elif args.get("spec_path"):
+                spec = json.loads(Path(args["spec_path"]).read_text(encoding="utf-8-sig"))
+            else:
+                raise ValueError("Supply either 'spec' or 'spec_path'")
+            result = mep.analyse_mep(spec)
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(mep.render_mep_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
+
+        if name == "optimise_layout":
+            from room_by_room import optimiser
+
+            if "spec" in args and args["spec"] is not None:
+                spec = args["spec"]
+            elif args.get("spec_path"):
+                spec = json.loads(Path(args["spec_path"]).read_text(encoding="utf-8-sig"))
+            else:
+                raise ValueError("Supply either 'spec' or 'spec_path'")
+            result = optimiser.optimise_layout(spec, max_candidates=int(args.get("max_candidates", 48)))
+            if args.get("output_spec_path"):
+                spec_dest = Path(args["output_spec_path"]).resolve()
+                spec_dest.parent.mkdir(parents=True, exist_ok=True)
+                spec_dest.write_text(json.dumps(result["best_spec"], indent=2) + "\n", encoding="utf-8")
+                result["best_spec_written"] = str(spec_dest)
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(optimiser.render_optimisation_svg(result), encoding="utf-8")
                 result["svg_written"] = str(svg_dest)
             return result
 

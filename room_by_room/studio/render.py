@@ -187,6 +187,32 @@ def _render_kpi_strip(snapshot: dict[str, Any]) -> str:
     holds_tone = "tone-hold" if holds > 0 else "tone-pass"
     holds_sub = "Stage holds, fit checks and questions" if holds > 0 else "No active holds or open blockers"
 
+    erg = snapshot.get("ergonomics")
+    erg_kpi_html = ""
+    if isinstance(erg, dict) and erg.get("checks"):
+        e_score = int(erg.get("livability_score", 0))
+        e_grade = str(erg.get("grade") or "")
+        e_counts = erg.get("summary_counts") or {}
+        e_pass = int(e_counts.get("pass", 0))
+        e_adv = int(e_counts.get("advisory", 0))
+        e_fail = int(e_counts.get("fail", 0))
+        if e_score >= 85 and e_fail == 0:
+            erg_tone, erg_badge_cls = "tone-pass", "status-pass"
+        elif e_fail > 0 or e_score < 65:
+            erg_tone, erg_badge_cls = "tone-warn", "status-hold"
+        else:
+            erg_tone, erg_badge_cls = "tone-hold", "status-order-held"
+        erg_kpi_html = f"""
+      <article class="kpi-card {erg_tone}" id="kpi-ergonomics">
+        <span class="kpi-label">Livability &amp; ergonomics</span>
+        <div class="kpi-value-row">
+          <strong class="kpi-value mono">{e_score} / 100</strong>
+          <span class="status-tag {erg_badge_cls}">{_esc(e_grade)}</span>
+        </div>
+        <div class="kpi-bar" aria-hidden="true"><span style="width:{e_score}%"></span></div>
+        <span class="kpi-sub">{e_pass} pass, {e_adv} advisory, {e_fail} fail</span>
+      </article>"""
+
     return f"""
     <section id="overview" class="kpi-strip" aria-label="Project overview metrics">
       <article class="kpi-card">
@@ -204,7 +230,7 @@ def _render_kpi_strip(snapshot: dict[str, Any]) -> str:
         <span class="kpi-label">Route clearances</span>
         <strong class="kpi-value mono">{routes_pass} / {routes_total}</strong>
         <span class="kpi-sub">{_esc(routes_sub)}</span>
-      </article>
+      </article>{erg_kpi_html}
       <article class="kpi-card">
         <span class="kpi-label">{_esc(kpis["display_budget_label"])}</span>
         <strong class="kpi-value mono">{budget_main}</strong>
@@ -599,6 +625,154 @@ def _render_route_scorecard(snapshot: dict[str, Any]) -> str:
         {filter_bar}
       </div>
       <div class="routes-grid">{"".join(cards)}</div>
+    </section>
+    """
+
+
+_ERGONOMICS_LENGTH_CHECK_IDS = {
+    "door_clear_width",
+    "dining_chair_pullback",
+    "kitchen_aisle_clearance",
+    "living_coffee_table_reach",
+    "bedroom_bed_access",
+    "kitchen_work_triangle",
+}
+
+
+def _render_ergonomics_audit(snapshot: dict[str, Any]) -> str:
+    erg = snapshot.get("ergonomics")
+    if not isinstance(erg, dict) or not erg.get("checks"):
+        return ""
+
+    u = snapshot["project"]["units"]
+    score = int(erg.get("livability_score", 0))
+    grade = str(erg.get("grade") or "")
+    counts = erg.get("summary_counts") or {}
+    checks = list(erg.get("checks") or [])
+    caveat = str(erg.get("caveat") or "")
+    source = str(erg.get("source") or "")
+
+    pass_n = int(counts.get("pass", 0))
+    adv_n = int(counts.get("advisory", 0))
+    fail_n = int(counts.get("fail", 0))
+    na_n = int(counts.get("not_applicable", 0))
+    applicable_n = pass_n + adv_n + fail_n
+
+    if score >= 85 and fail_n == 0:
+        grade_cls = "status-pass"
+    elif fail_n > 0 or score < 65:
+        grade_cls = "status-hold"
+    else:
+        grade_cls = "status-order-held"
+
+    filter_pills = "".join(
+        f'<button type="button" class="pill-btn{" is-active" if key == "all" else ""}" data-erg-filter="{key}">'
+        f'{label} <span class="count-chip mono">{cnt}</span></button>'
+        for key, label, cnt in (
+            ("all", "All checks", len(checks)),
+            ("applicable", "Applicable", applicable_n),
+            ("pass", "Pass", pass_n),
+            ("advisory", "Advisory", adv_n),
+            ("fail", "Fail", fail_n),
+        )
+    )
+
+    rows_html: list[str] = []
+    for chk in checks:
+        status = str(chk.get("status") or "not_applicable").lower()
+        pill_cls, pill_label = {
+            "pass": ("status-pass", "Pass"),
+            "advisory": ("status-order-held", "Advisory"),
+            "fail": ("status-hold", "Fail"),
+        }.get(status, ("status-pending", "N/A"))
+
+        cid = str(chk.get("id") or "")
+        measured_mm = chk.get("measured_mm")
+        measured_fmt = str(chk.get("measured_formatted") or chk.get("measured_value") or "n/a")
+        if (
+            measured_mm is not None
+            and isinstance(measured_mm, (int, float))
+            and measured_mm > 0
+            and cid in _ERGONOMICS_LENGTH_CHECK_IDS
+        ):
+            measured_html = (
+                f'<span class="mono erg-measured" data-mm="{measured_mm}" data-compact="true">'
+                f'{_esc(_fmt_len(float(measured_mm), u, compact=True))}</span>'
+            )
+        else:
+            measured_html = f'<span class="mono erg-measured">{_esc(measured_fmt)}</span>'
+
+        rec_text = str(chk.get("recommendation") or "")
+        rec_html = (
+            f'<div class="item-meta"><strong>Next:</strong> {_esc(rec_text)}</div>'
+            if rec_text and status != "not_applicable"
+            else ""
+        )
+
+        rows_html.append(
+            f"""
+            <tr class="erg-row erg-status-{_esc(status)}" data-erg-status="{_esc(status)}">
+              <td><span class="status-tag {pill_cls}">{pill_label}</span></td>
+              <td>
+                <div class="item-name">{_esc(chk.get("title") or cid)}</div>
+                <div class="item-meta mono">{_esc(cid)}</div>
+              </td>
+              <td>{measured_html}</td>
+              <td><span class="erg-target">{_esc(chk.get("target") or "-")}</span></td>
+              <td>
+                <div class="erg-finding">{_esc(chk.get("finding") or "")}</div>
+                {rec_html}
+              </td>
+            </tr>
+            """
+        )
+
+    source_note = (
+        f'<span class="muted-note">Source: <code class="mono">{_esc(source)}</code></span>'
+        if source
+        else ""
+    )
+    na_note = f" ({na_n} not applicable to this room mix)" if na_n else ""
+
+    return f"""
+    <section id="ergonomics" class="panel">
+      <div class="section-head">
+        <div>
+          <span class="eyebrow">Building-Code &amp; Ergonomics Pre-Check</span>
+          <h2>Ergonomics &amp; Livability Audit</h2>
+        </div>
+        <div class="erg-score-badge">
+          <span class="erg-score-num mono">{score} / 100</span>
+          <span class="status-tag {grade_cls}">{_esc(grade)}</span>
+        </div>
+      </div>
+      <div class="erg-toolbar">
+        <div class="pill-group" role="group" aria-label="Filter ergonomics checks by status">{filter_pills}</div>
+        <div class="erg-meta-right">
+          <span class="muted-note">{pass_n} pass, {adv_n} advisory, {fail_n} fail{na_note}</span>
+          {source_note}
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="ledger-table erg-table">
+          <thead>
+            <tr>
+              <th scope="col">Status</th>
+              <th scope="col">Ergonomic check</th>
+              <th scope="col">Measured</th>
+              <th scope="col">Target</th>
+              <th scope="col">Finding &amp; recommendation</th>
+            </tr>
+          </thead>
+          <tbody id="erg-tbody">
+            {"".join(rows_html)}
+          </tbody>
+        </table>
+      </div>
+      <div class="erg-caveat" role="note">
+        <span class="status-tag status-order-held">Advisory pre-check</span>
+        <span>{_esc(caveat)}</span>
+      </div>
     </section>
     """
 
@@ -1165,6 +1339,12 @@ code {
   color: var(--forest);
   line-height: 1.2;
 }
+.kpi-value-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem;
+}
 .kpi-card.tone-hold .kpi-value { color: #8c591a; }
 .kpi-card.tone-warn .kpi-value { color: var(--rust); }
 .kpi-sub {
@@ -1664,6 +1844,57 @@ th.num, td.num { text-align: right; white-space: nowrap; }
   border-left: 3px solid var(--amber);
 }
 .route-finding { margin: 0; font-size: 0.82rem; color: var(--muted); }
+.erg-score-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+  padding: 0.4rem 0.8rem;
+  border-radius: 6px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+.erg-score-num {
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: var(--forest);
+}
+.erg-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 0.95rem;
+}
+.erg-meta-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+.erg-row.erg-status-fail td:first-child { border-left: 3px solid var(--rust); }
+.erg-row.erg-status-fail { background: #fdf6f4; }
+.erg-row.erg-status-advisory td:first-child { border-left: 3px solid var(--amber); }
+.erg-row.erg-status-not_applicable { opacity: 0.72; }
+.erg-measured { font-weight: 600; white-space: nowrap; color: var(--forest); }
+.erg-row.erg-status-fail .erg-measured { color: var(--rust); }
+.erg-row.erg-status-advisory .erg-measured { color: #8c591a; }
+.erg-target { font-size: 0.82rem; color: var(--muted); }
+.erg-finding { font-size: 0.85rem; color: var(--ink); }
+.erg-caveat {
+  margin-top: 1rem;
+  padding: 0.72rem 0.95rem;
+  border-radius: 6px;
+  border: 1px solid #ead1a7;
+  border-left: 4px solid var(--amber);
+  background: var(--amber-bg);
+  color: #5e3b0f;
+  font-size: 0.82rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.55rem 0.75rem;
+}
 .shopping-controls {
   display: flex;
   flex-wrap: wrap;
@@ -2143,6 +2374,23 @@ STUDIO_JS = r"""
     });
   });
 
+  // Ergonomics audit status filter
+  document.querySelectorAll("[data-erg-filter]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var wanted = btn.getAttribute("data-erg-filter") || "all";
+      document.querySelectorAll("[data-erg-filter]").forEach(function (b) {
+        b.classList.toggle("is-active", b.getAttribute("data-erg-filter") === wanted);
+      });
+      document.querySelectorAll("#erg-tbody .erg-row").forEach(function (row) {
+        var st = row.getAttribute("data-erg-status") || "";
+        var visible =
+          wanted === "all" ||
+          (wanted === "applicable" ? st !== "not_applicable" : st === wanted);
+        row.style.display = visible ? "" : "none";
+      });
+    });
+  });
+
   // Shopping filters + dynamic subtotal
   var roomFilter = document.getElementById("shop-room-filter");
   var shopSearch = document.getElementById("shop-search");
@@ -2360,6 +2608,7 @@ def render_studio_html(snapshot: dict[str, Any], *, live: bool = False) -> str:
     )
 
     intro_html = f'<p class="intro-summary">{_esc(proj["summary"])}</p>' if proj["summary"] else ""
+    erg_nav_link = '\n          <a href="#ergonomics">Ergonomics</a>' if snapshot.get("ergonomics") else ""
 
     return f"""<!doctype html>
 <html lang="en-GB" data-units="{_esc(display_units)}">
@@ -2399,7 +2648,7 @@ def render_studio_html(snapshot: dict[str, Any], *, live: bool = False) -> str:
           <a href="#overview">Overview</a>
           <a href="#workspace">Visual Workspace</a>
           <a href="#rooms">Room Gates</a>
-          <a href="#routes">Route Clearances</a>
+          <a href="#routes">Route Clearances</a>{erg_nav_link}
           <a href="#shopping">Shopping &amp; Budget</a>
           <a href="#decisions">Decisions</a>
         </div>
@@ -2414,6 +2663,7 @@ def render_studio_html(snapshot: dict[str, Any], *, live: bool = False) -> str:
     {_render_visual_workspace(snapshot, source_dir, live=live)}
     {_render_room_matrix(snapshot)}
     {_render_route_scorecard(snapshot)}
+    {_render_ergonomics_audit(snapshot)}
     {_render_shopping_and_budget(snapshot)}
     {_render_decisions_and_revisions(snapshot, live=live)}
   </main>
@@ -2454,6 +2704,7 @@ def export_house_studio(
         "rooms": snapshot["kpis"]["rooms_count"],
         "routes": snapshot["kpis"]["routes_total"],
         "shopping_items": len(snapshot["shopping"]),
+        "livability_score": snapshot["kpis"].get("livability_score"),
         "bytes": len(document.encode("utf-8")),
         "snapshot_hash": snapshot["snapshot_hash"],
     }
