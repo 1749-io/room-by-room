@@ -1,0 +1,119 @@
+"""Tests for units, doctor, unified CLI and the zero-dependency MCP server."""
+
+from __future__ import annotations
+
+import io
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from room_by_room import cli, doctor, mcp_server, units
+
+
+class UnitsTests(unittest.TestCase):
+    def test_metric_and_imperial_formatting(self):
+        self.assertEqual(units.format_length(850, "metric"), "850 mm")
+        self.assertEqual(units.format_length(3650, "metric"), "3.65 m")
+        self.assertEqual(units.format_length(3650, "metric", compact=True), "3,650 mm")
+        self.assertEqual(units.format_length(508, "imperial"), "20.0 in")
+        self.assertEqual(units.format_length(3048, "imperial"), "10' 0\"")
+        self.assertAlmostEqual(units.feet_inches_to_mm(10, 0), 3048.0, places=3)
+        self.assertEqual(units.format_area(15.0, "metric"), "15.0 m²")
+        self.assertIn("sq ft", units.format_area(15.0, "imperial"))
+        self.assertEqual(units.format_currency(1250, "GBP"), "£1,250")
+        self.assertEqual(units.format_currency(1250.5, "USD"), "$1,250.50")
+
+    def test_market_profiles(self):
+        uk = units.market_profile("UK")
+        us = units.market_profile("us")
+        self.assertEqual((uk.default_units, uk.currency), ("metric", "GBP"))
+        self.assertEqual((us.default_units, us.currency), ("imperial", "USD"))
+        with self.assertRaises(ValueError):
+            units.market_profile("ZZ")
+
+
+class DoctorTests(unittest.TestCase):
+    def test_diagnose_and_mcp_configs(self):
+        report = doctor.diagnose(probe_ports=False)
+        self.assertTrue(report["python"]["supported"])
+        self.assertTrue(report["capabilities"]["room_by_room_mcp_server"])
+        text = doctor.format_report(report)
+        self.assertIn("Room by Room doctor", text)
+        claude = doctor.mcp_config("claude")
+        self.assertIn("room-by-room", claude["mcpServers"])
+        codex = doctor.mcp_config("codex")
+        self.assertIn("[mcp_servers.room-by-room]", codex["toml_snippet"])
+
+
+class MCPServerTests(unittest.TestCase):
+    def test_stdio_protocol_lifecycle_and_tools(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            houses = Path(tmp) / "houses"
+            server = mcp_server.RoomByRoomMCPServer(houses_dir=houses)
+            requests = [
+                {"jsonrpc": "2.0", "id": 1, "method": "initialize", "params": {}},
+                {"jsonrpc": "2.0", "method": "notifications/initialized"},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/list"},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
+                    "name": "start_house",
+                    "arguments": {"name": "Maple Cottage", "rooms": ["Kitchen"], "market": "US"},
+                }},
+                {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {
+                    "name": "house_status",
+                    "arguments": {"house": "Maple Cottage"},
+                }},
+                {"jsonrpc": "2.0", "id": 5, "method": "tools/call", "params": {
+                    "name": "list_assets",
+                    "arguments": {"query": "armchair"},
+                }},
+                {"jsonrpc": "2.0", "id": 6, "method": "tools/call", "params": {
+                    "name": "convert_units",
+                    "arguments": {"mm": 900, "feet": 12, "inches": 6, "area_m2": 18.5},
+                }},
+                {"jsonrpc": "2.0", "id": 7, "method": "resources/list"},
+                {"jsonrpc": "2.0", "id": 8, "method": "prompts/get", "params": {
+                    "name": "start_renovation",
+                    "arguments": {"house_name": "Maple Cottage", "goal": "swap kitchen and dining"},
+                }},
+            ]
+            stdin = io.StringIO("\n".join(json.dumps(r) for r in requests) + "\n")
+            stdout = io.StringIO()
+            server.serve_stdio(stdin=stdin, stdout=stdout)
+            responses = [json.loads(line) for line in stdout.getvalue().splitlines() if line.strip()]
+            self.assertEqual([r["id"] for r in responses], [1, 2, 3, 4, 5, 6, 7, 8])
+            by_id = {r["id"]: r["result"] for r in responses}
+            self.assertEqual(by_id[1]["serverInfo"]["name"], "room-by-room")
+            tool_names = {t["name"] for t in by_id[2]["tools"]}
+            self.assertTrue({"doctor", "start_house", "compile_floorplan", "list_assets", "export_studio"}.issubset(tool_names))
+            started = json.loads(by_id[3]["content"][0]["text"])
+            self.assertTrue(started["created"])
+            self.assertEqual(started["house"]["currency"], "USD")
+            self.assertEqual(started["house"]["units"], "imperial")
+            assets = json.loads(by_id[5]["content"][0]["text"])
+            self.assertGreaterEqual(assets["count"], 2)
+            conv = json.loads(by_id[6]["content"][0]["text"])
+            self.assertEqual(conv["metric"], "900 mm")
+            self.assertAlmostEqual(conv["from_imperial_mm"], 3810.0, places=1)
+            self.assertTrue(any(r["uri"].endswith("/dashboard") for r in by_id[7]["resources"]))
+            self.assertIn("Maple Cottage", by_id[8]["messages"][0]["content"]["text"])
+
+    def test_cli_doctor_and_assets(self):
+        buf = io.StringIO()
+        old = cli.sys.stdout
+        cli.sys.stdout = buf
+        try:
+            cli.main(["doctor", "--json"])
+            parsed = json.loads(buf.getvalue())
+            self.assertIn("capabilities", parsed)
+            buf.truncate(0)
+            buf.seek(0)
+            cli.main(["assets", "--json"])
+            items = json.loads(buf.getvalue())
+            self.assertGreaterEqual(len(items), 11)
+        finally:
+            cli.sys.stdout = old
+
+
+if __name__ == "__main__":
+    unittest.main()

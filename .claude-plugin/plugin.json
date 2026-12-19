@@ -1,0 +1,28 @@
+{
+  "name": "room-by-room",
+  "version": "2.0.0",
+  "description": "Open-source AI home renovation toolkit: parametric floor plans, verified FreeCAD & Blender geometry, route clearances, EnergyPlus comfort studies, live 3D studio and trade handover packs.",
+  "author": {
+    "name": "1749",
+    "url": "https://1749.io"
+  },
+  "homepage": "https://roombyroom.1749.io/",
+  "repository": "https://github.com/1749-io/room-by-room",
+  "license": "MIT",
+  "keywords": [
+    "home-renovation",
+    "architecture",
+    "freecad",
+    "blender",
+    "interior-design",
+    "floor-plan",
+    "mcp"
+  ],
+  "skills": "./skills",
+  "mcpServers": {
+    "room-by-room": {
+      "command": "python",
+      "args": ["-m", "room_by_room.mcp_server"]
+    }
+  }
+}
