@@ -168,6 +168,80 @@ TOOLS: list[dict[str, Any]] = [
             },
         },
     },
+    {
+        "name": "physics_beam",
+        "description": "Pure-Python Euler-Bernoulli trial steel beam pre-check across UK UB and US W-shape catalogues, with optional SVG diagram export. Trial feasibility only, not for construction.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "span_m": {"type": "number"},
+                "udl_kn_m": {"type": "number"},
+                "section": {"type": "string", "description": "UK UB (e.g. '203x133x30 UB') or US W-shape (e.g. 'W8x24')."},
+                "standard": {"type": "string", "enum": ["UK", "US"]},
+                "svg_path": {"type": "string", "description": "Optional path to write the 3-panel engineering SVG."},
+            },
+            "required": ["span_m", "udl_kn_m"],
+        },
+    },
+    {
+        "name": "physics_solar",
+        "description": "Pure-Python NOAA/Meeus solar position and 3D tree/building shading & glare pre-check across seasons, with optional SVG export.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lat_deg": {"type": "number"},
+                "lon_deg": {"type": "number"},
+                "seat_xyz_m": {"type": "array", "items": {"type": "number"}},
+                "obstructions": {"type": "array", "items": {"type": "object"}},
+                "svg_path": {"type": "string"},
+            },
+            "required": ["lat_deg", "lon_deg", "seat_xyz_m"],
+        },
+    },
+    {
+        "name": "physics_pv",
+        "description": "Pure-Python rooftop solar PV module packing, annual AC kWh generation and self-consumption/export estimate.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "lat_deg": {"type": "number"},
+                "pitch_deg": {"type": "number"},
+                "azimuth_deg": {"type": "number"},
+                "roof_width_m": {"type": "number"},
+                "roof_slope_m": {"type": "number"},
+                "currency": {"type": "string"},
+            },
+            "required": ["lat_deg", "pitch_deg", "azimuth_deg", "roof_width_m", "roof_slope_m"],
+        },
+    },
+    {
+        "name": "physics_thermal",
+        "description": "Pure-Python 8,760-hour room thermal comfort & overheating pre-check across 6 retrofit options and 10 UK/US/EU/AU cities, with optional SVG export.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "room_spec": {"type": "object"},
+                "city": {"type": "string"},
+                "svg_path": {"type": "string"},
+            },
+            "required": ["room_spec"],
+        },
+    },
+    {
+        "name": "physics_phasing",
+        "description": "Critical Path Method (CPM) living-through-works schedule, daily essential-facility conflict audit and slip sensitivity check, with optional Gantt SVG export.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "tasks": {"type": "array", "items": {"type": "object"}},
+                "required_facilities": {"type": "array", "items": {"type": "string"}},
+                "slip_task": {"type": "string"},
+                "slip_days": {"type": "number"},
+                "svg_path": {"type": "string"},
+            },
+            "required": ["tasks"],
+        },
+    },
 ]
 
 PROMPTS: list[dict[str, Any]] = [
@@ -397,6 +471,81 @@ class RoomByRoomMCPServer:
                 out["area_metric"] = units_mod.format_area(area, "metric")
                 out["area_imperial"] = units_mod.format_area(area, "imperial")
             return out
+
+        if name == "physics_beam":
+            from room_by_room import physics
+
+            result = physics.analyse_beam(
+                float(args["span_m"]),
+                float(args["udl_kn_m"]),
+                section=args.get("section", "203x133x30 UB"),
+                point_loads=args.get("point_loads") or (),
+                standard=args.get("standard"),
+            )
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(physics.render_beam_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
+
+        if name == "physics_solar":
+            from room_by_room import physics
+
+            result = physics.analyse_shading(
+                float(args["lat_deg"]),
+                float(args["lon_deg"]),
+                args["seat_xyz_m"],
+                list(args.get("obstructions") or []),
+            )
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(physics.render_sun_path_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
+
+        if name == "physics_pv":
+            from room_by_room import physics
+
+            return physics.estimate_rooftop_pv(
+                float(args["lat_deg"]),
+                float(args["pitch_deg"]),
+                float(args["azimuth_deg"]),
+                float(args["roof_width_m"]),
+                float(args["roof_slope_m"]),
+                currency=args.get("currency", "GBP"),
+            )
+
+        if name == "physics_thermal":
+            from room_by_room import physics
+
+            result = physics.simulate_room_year(
+                args["room_spec"],
+                city=args.get("city", "london"),
+            )
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(physics.render_thermal_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
+
+        if name == "physics_phasing":
+            from room_by_room import physics
+
+            result = physics.analyse_programme(
+                list(args["tasks"]),
+                required_facilities=tuple(args.get("required_facilities") or ("wc", "shower", "kitchen")),
+                slip_task=args.get("slip_task"),
+                slip_days=float(args.get("slip_days", 0.0)),
+            )
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(physics.render_gantt_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
 
         raise ValueError(f"Unknown tool: {name}")
 

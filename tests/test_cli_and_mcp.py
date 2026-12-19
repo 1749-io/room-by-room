@@ -110,9 +110,50 @@ class MCPServerTests(unittest.TestCase):
             buf.seek(0)
             cli.main(["assets", "--json"])
             items = json.loads(buf.getvalue())
-            self.assertGreaterEqual(len(items), 11)
+            self.assertGreaterEqual(len(items), 54)
+            buf.truncate(0)
+            buf.seek(0)
+            cli.main(["physics", "beam", "--span", "2.83", "--udl", "12.0", "--section", "203x133x30 UB"])
+            beam = json.loads(buf.getvalue())
+            self.assertIn("delta_max_mm", beam["deflection"])
+            self.assertIn("caveat", beam)
         finally:
             cli.sys.stdout = old
+
+    def test_mcp_physics_tools(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = mcp_server.RoomByRoomMCPServer(houses_dir=Path(tmp) / "houses")
+            svg_path = Path(tmp) / "beam.svg"
+            reqs = [
+                {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                    "name": "physics_beam",
+                    "arguments": {"span_m": 2.83, "udl_kn_m": 12.0, "section": "203x133x30 UB", "svg_path": str(svg_path)},
+                }},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
+                    "name": "physics_pv",
+                    "arguments": {"lat_deg": 51.5, "pitch_deg": 35, "azimuth_deg": 180, "roof_width_m": 6.0, "roof_slope_m": 4.2},
+                }},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
+                    "name": "physics_thermal",
+                    "arguments": {"room_spec": {"floor_area_m2": 19.4, "volume_m3": 50.0, "glazing_area_m2": 14.0, "roof_area_m2": 19.4}, "city": "london"},
+                }},
+                {"jsonrpc": "2.0", "id": 4, "method": "tools/call", "params": {
+                    "name": "physics_phasing",
+                    "arguments": {"tasks": [
+                        {"id": "b1", "name": "Bath 1", "duration_days": 5, "outages": ["wc", "shower"]},
+                        {"id": "b2", "name": "Bath 2", "duration_days": 4, "depends_on": ["b1"], "outages": ["wc", "shower"]},
+                    ]},
+                }},
+            ]
+            stdin = io.StringIO("\n".join(json.dumps(r) for r in reqs) + "\n")
+            stdout = io.StringIO()
+            server.serve_stdio(stdin=stdin, stdout=stdout)
+            resps = {r["id"]: json.loads(r["result"]["content"][0]["text"]) for r in map(json.loads, stdout.getvalue().splitlines())}
+            self.assertTrue(svg_path.is_file())
+            self.assertIn("delta_max_mm", resps[1]["deflection"])
+            self.assertGreater(resps[2]["yield"]["annual_ac_kwh"], 1000)
+            self.assertIn("scenarios", resps[3])
+            self.assertEqual(resps[4]["total_duration_days"], 9)
 
 
 if __name__ == "__main__":
