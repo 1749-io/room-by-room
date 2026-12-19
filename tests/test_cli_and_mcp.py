@@ -155,6 +155,46 @@ class MCPServerTests(unittest.TestCase):
             self.assertIn("scenarios", resps[3])
             self.assertEqual(resps[4]["total_duration_days"], 9)
 
+    def test_mcp_and_cli_ergonomics_and_budget(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = mcp_server.RoomByRoomMCPServer(houses_dir=Path(tmp) / "houses")
+            spec_path = Path(__file__).resolve().parents[1] / "examples/parametric-demo/accessible-bathroom.json"
+            aud_svg = Path(tmp) / "audit.svg"
+            bud_svg = Path(tmp) / "budget.svg"
+            reqs = [
+                {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                    "name": "audit_ergonomics",
+                    "arguments": {"spec_path": str(spec_path), "svg_path": str(aud_svg)},
+                }},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
+                    "name": "estimate_renovation_budget",
+                    "arguments": {
+                        "scope": {"market": "US", "tier": "mid_range", "packages": {"kitchen_refit": {"area_m2": 18.0}}},
+                        "svg_path": str(bud_svg),
+                    },
+                }},
+            ]
+            stdin = io.StringIO("\n".join(json.dumps(r) for r in reqs) + "\n")
+            stdout = io.StringIO()
+            server.serve_stdio(stdin=stdin, stdout=stdout)
+            resps = {r["id"]: json.loads(r["result"]["content"][0]["text"]) for r in map(json.loads, stdout.getvalue().splitlines())}
+            self.assertEqual(resps[1]["livability_score"], 100)
+            self.assertTrue(aud_svg.is_file())
+            self.assertEqual(resps[2]["currency"], "USD")
+            self.assertTrue(bud_svg.is_file())
+            buf = io.StringIO()
+            old = cli.sys.stdout
+            cli.sys.stdout = buf
+            try:
+                cli.main(["audit", str(spec_path)])
+                self.assertEqual(json.loads(buf.getvalue())["livability_score"], 100)
+                buf.truncate(0)
+                buf.seek(0)
+                cli.main(["budget", "--market", "UK", "--kitchen-m2", "16", "--beam-span-m", "2.83"])
+                self.assertEqual(json.loads(buf.getvalue())["currency"], "GBP")
+            finally:
+                cli.sys.stdout = old
+
 
 if __name__ == "__main__":
     unittest.main()

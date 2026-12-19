@@ -15,7 +15,7 @@ from pathlib import Path
 import house as house_cli
 from room_by_room import doctor as doctor_mod
 
-NEW_COMMANDS = {"doctor", "demo", "compile", "studio", "mcp", "assets", "physics"}
+NEW_COMMANDS = {"doctor", "demo", "compile", "studio", "mcp", "assets", "physics", "audit", "budget"}
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -94,6 +94,21 @@ def _build_parser() -> argparse.ArgumentParser:
     pth.add_argument("--height", type=float, default=2.6, help="Ceiling height in metres")
     pth.add_argument("--glazing-area", type=float, default=14.0, help="Vertical glazing area in m2")
     pth.add_argument("--svg", type=Path, default=None, help="Optional SVG output file path")
+
+    p_aud = sub.add_parser("audit", help="Run the 10-check architectural ergonomics and clearance audit on a house_spec JSON")
+    p_aud.add_argument("spec", type=Path, help="Path to a parametric house_spec JSON file")
+    p_aud.add_argument("--svg", type=Path, default=None, help="Optional path to write the ergonomic scorecard SVG")
+
+    p_bud = sub.add_parser("budget", help="Calculate dated multi-market low/mid/high renovation planning allowances")
+    p_bud.add_argument("--market", choices=("UK", "US", "EU", "CA", "AU"), default="UK")
+    p_bud.add_argument("--tier", choices=("economy", "mid_range", "bespoke"), default="mid_range")
+    p_bud.add_argument("--kitchen-m2", type=float, default=0.0, help="Kitchen refit area in m2")
+    p_bud.add_argument("--bathroom-m2", type=float, default=0.0, help="Bathroom/wetroom area in m2")
+    p_bud.add_argument("--beam-span-m", type=float, default=0.0, help="Structural wall-removal span in metres")
+    p_bud.add_argument("--conservatory-m2", type=float, default=0.0, help="Conservatory insulated-roof/glazing upgrade area in m2")
+    p_bud.add_argument("--decorate-m2", type=float, default=0.0, help="Plaster and decorating floor area in m2")
+    p_bud.add_argument("--contingency", type=float, default=15.0, help="Contingency percentage (default: 15)")
+    p_bud.add_argument("--svg", type=Path, default=None, help="Optional path to write the budget breakdown SVG")
 
     return parser
 
@@ -226,6 +241,47 @@ def main(argv: list[str] | None = None) -> None:
                 result["svg_written"] = str(args.svg.resolve())
             print(json.dumps(result, indent=2))
             return
+        return
+
+    if args.command == "audit":
+        from room_by_room import ergonomics
+
+        spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
+        result = ergonomics.audit_ergonomics(spec)
+        if args.svg:
+            args.svg.parent.mkdir(parents=True, exist_ok=True)
+            args.svg.write_text(ergonomics.render_ergonomics_svg(result), encoding="utf-8")
+            result["svg_written"] = str(args.svg.resolve())
+        print(json.dumps(result, indent=2))
+        return
+
+    if args.command == "budget":
+        from room_by_room import pricing
+
+        packages: dict[str, dict] = {}
+        if args.kitchen_m2 > 0:
+            packages["kitchen_refit"] = {"area_m2": args.kitchen_m2, "include_appliances": True}
+        if args.bathroom_m2 > 0:
+            packages["bathroom_refit"] = {"area_m2": args.bathroom_m2}
+        if args.beam_span_m > 0:
+            packages["structural_opening"] = {"span_m": args.beam_span_m, "load_bearing": True}
+        if args.conservatory_m2 > 0:
+            packages["conservatory_upgrade"] = {"area_m2": args.conservatory_m2, "insulated_roof": True, "low_g_glazing": True}
+        if args.decorate_m2 > 0:
+            packages["plaster_and_decorate"] = {"area_m2": args.decorate_m2}
+        if not packages:
+            packages = {"kitchen_refit": {"area_m2": 16.0, "include_appliances": True}, "plaster_and_decorate": {"area_m2": 45.0}}
+        result = pricing.estimate_renovation_budget({
+            "market": args.market,
+            "tier": args.tier,
+            "contingency_pct": args.contingency,
+            "packages": packages,
+        })
+        if args.svg:
+            args.svg.parent.mkdir(parents=True, exist_ok=True)
+            args.svg.write_text(pricing.render_budget_svg(result), encoding="utf-8")
+            result["svg_written"] = str(args.svg.resolve())
+        print(json.dumps(result, indent=2))
         return
 
 

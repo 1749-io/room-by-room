@@ -242,6 +242,30 @@ TOOLS: list[dict[str, Any]] = [
             "required": ["tasks"],
         },
     },
+    {
+        "name": "audit_ergonomics",
+        "description": "Run 10 millimetre-grounded architectural ergonomic and clearance checks (work triangle, island aisles, chair pull-back, door swings, 1,500 mm turning circle, glazing ratio) on any house_spec JSON, returning a livability score (0-100) and optional SVG scorecard.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec": {"type": "object", "description": "Parametric house_spec v1 object."},
+                "spec_path": {"type": "string", "description": "Alternative path to a JSON spec file."},
+                "svg_path": {"type": "string", "description": "Optional path to write the ergonomic scorecard SVG."},
+            },
+        },
+    },
+    {
+        "name": "estimate_renovation_budget",
+        "description": "Calculate dated multi-market (UK GBP, US USD, EU EUR, CA CAD, AU AUD) low/mid/high planning allowances across renovation work packages, professional fees, contingency reserve and VAT/tax, with optional SVG breakdown chart.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "scope": {"type": "object", "description": "Budget scope object (market, tier, packages, contingency_pct, include_professional_fees)."},
+                "svg_path": {"type": "string", "description": "Optional path to write the budget breakdown SVG."},
+            },
+            "required": ["scope"],
+        },
+    },
 ]
 
 PROMPTS: list[dict[str, Any]] = [
@@ -544,6 +568,34 @@ class RoomByRoomMCPServer:
                 svg_dest = Path(args["svg_path"]).resolve()
                 svg_dest.parent.mkdir(parents=True, exist_ok=True)
                 svg_dest.write_text(physics.render_gantt_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
+
+        if name == "audit_ergonomics":
+            from room_by_room import ergonomics
+
+            if "spec" in args and args["spec"] is not None:
+                spec = args["spec"]
+            elif args.get("spec_path"):
+                spec = json.loads(Path(args["spec_path"]).read_text(encoding="utf-8-sig"))
+            else:
+                raise ValueError("Supply either 'spec' or 'spec_path'")
+            result = ergonomics.audit_ergonomics(spec)
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(ergonomics.render_ergonomics_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
+
+        if name == "estimate_renovation_budget":
+            from room_by_room import pricing
+
+            result = pricing.estimate_renovation_budget(args["scope"])
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(pricing.render_budget_svg(result), encoding="utf-8")
                 result["svg_written"] = str(svg_dest)
             return result
 
