@@ -18,10 +18,10 @@ from typing import Any
 import webbrowser
 from xml.sax.saxutils import escape
 
-from room_by_room import units as units_mod
+from room_by_room import _pkgdata, units as units_mod
 from room_by_room.parametric.compiler import compile_house
 
-DEMO_SPECS_DIR = Path(__file__).resolve().parents[2] / "examples" / "parametric-demo"
+DEMO_SPECS_DIR = _pkgdata.find_parametric_examples_dir()
 
 
 def _load_spec(filename: str) -> dict[str, Any]:

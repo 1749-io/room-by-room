@@ -103,9 +103,13 @@ def _load_asset_catalogue() -> dict[str, dict[str, list[int]]]:
     if _CATALOGUE_CACHE is not None:
         return _CATALOGUE_CACHE
 
-    repo_root = Path(__file__).resolve().parents[1]
-    cat_path = repo_root / "skills" / "blender-interiors" / "scripts" / "room_assets" / "catalogue.json"
+    from room_by_room import _pkgdata
+
     loaded: dict[str, dict[str, list[int]]] = {}
+    try:
+        cat_path = _pkgdata.find_asset_catalogue()
+    except FileNotFoundError:
+        cat_path = Path(__file__).resolve().parents[1] / "skills" / "blender-interiors" / "scripts" / "room_assets" / "catalogue.json"
     if cat_path.is_file():
         try:
             raw = json.loads(cat_path.read_text(encoding="utf-8-sig"))

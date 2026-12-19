@@ -88,7 +88,12 @@ def _repo_root() -> Path:
 
 
 def _default_room_assets_scripts_dir() -> Path:
-    return _repo_root() / "skills" / "blender-interiors" / "scripts"
+    from room_by_room import _pkgdata
+
+    try:
+        return _pkgdata.find_room_assets_scripts_dir()
+    except FileNotFoundError:
+        return _repo_root() / "skills" / "blender-interiors" / "scripts"
 
 
 def _normalise_camera_angle(camera_angle: str) -> str:

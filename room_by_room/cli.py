@@ -30,6 +30,8 @@ NEW_COMMANDS = {
     "ifc",
     "parse-listing",
     "render",
+    "diff",
+    "consents",
 }
 
 
@@ -156,6 +158,27 @@ def _build_parser() -> argparse.ArgumentParser:
     p_ren.add_argument("--height", type=int, default=800)
     p_ren.add_argument("--samples", type=int, default=16)
     p_ren.add_argument("--blend", type=Path, default=None, help="Optional path to also save the generated .blend file")
+
+    p_diff = sub.add_parser("diff", help="Compare before vs after house_spec JSON revisions and generate a red/green alteration SVG")
+    p_diff.add_argument("before", type=Path, help="Path to baseline house_spec JSON")
+    p_diff.add_argument("after", type=Path, help="Path to proposed house_spec JSON")
+    p_diff.add_argument("--units", choices=("metric", "imperial"), default=None)
+    p_diff.add_argument("--svg", type=Path, default=None, help="Optional path to write the red/green alteration plan SVG")
+
+    p_con = sub.add_parser("consents", help="Run UK (GPDO / Party Wall / Building Regs) & US (IRC / HOA) planning & consents pre-screening")
+    p_con.add_argument("--jurisdiction", choices=("UK", "UK_ENGLAND", "UK_SCOTLAND", "UK_WALES", "UK_NI", "US"), default="UK_ENGLAND")
+    p_con.add_argument("--property-type", choices=("detached", "semi_detached", "terraced", "flat_or_maisonette"), default="semi_detached")
+    p_con.add_argument("--works", nargs="+", default=["rear_extension"], help="Work types (e.g. rear_extension internal_structural_wall loft_conversion)")
+    p_con.add_argument("--rear-projection-m", type=float, default=0.0)
+    p_con.add_argument("--loft-volume-m3", type=float, default=0.0)
+    p_con.add_argument("--listed", action="store_true")
+    p_con.add_argument("--conservation", action="store_true")
+    p_con.add_argument("--article-4", action="store_true")
+    p_con.add_argument("--party-wall", action="store_true")
+    p_con.add_argument("--excavation-3m", action="store_true")
+    p_con.add_argument("--hoa", action="store_true")
+    p_con.add_argument("--historic-district", action="store_true")
+    p_con.add_argument("--svg", type=Path, default=None, help="Optional path to write the consents decision SVG")
 
     return parser
 
@@ -411,6 +434,41 @@ def main(argv: list[str] | None = None) -> None:
             camera_angle=args.camera,
             output_blend=args.blend,
         )
+        print(json.dumps(result, indent=2))
+        return
+
+    if args.command == "diff":
+        from room_by_room.parametric import diff as diff_mod
+
+        result = diff_mod.diff_house_specs(args.before, args.after, units=args.units)
+        if args.svg:
+            args.svg.parent.mkdir(parents=True, exist_ok=True)
+            args.svg.write_text(diff_mod.render_diff_svg(result), encoding="utf-8")
+            result["svg_written"] = str(args.svg.resolve())
+        print(json.dumps(result, indent=2))
+        return
+
+    if args.command == "consents":
+        from room_by_room import consents
+
+        result = consents.screen_consents({
+            "jurisdiction": args.jurisdiction,
+            "property_type": args.property_type,
+            "works": list(args.works),
+            "rear_projection_m": args.rear_projection_m,
+            "loft_added_volume_m3": args.loft_volume_m3,
+            "listed_building": args.listed,
+            "conservation_area": args.conservation,
+            "article_4_direction": args.article_4,
+            "cuts_into_party_wall": args.party_wall,
+            "excavation_within_3m_of_neighbour": args.excavation_3m,
+            "us_hoa": args.hoa,
+            "us_historic_district": args.historic_district,
+        })
+        if args.svg:
+            args.svg.parent.mkdir(parents=True, exist_ok=True)
+            args.svg.write_text(consents.render_consents_svg(result), encoding="utf-8")
+            result["svg_written"] = str(args.svg.resolve())
         print(json.dumps(result, indent=2))
         return
 
