@@ -1,0 +1,85 @@
+{
+  "slug": "handover",
+  "title": "Prepare Architect, Decorator and Trade Handover Packs",
+  "meta_title": "Prepare Architect, Decorator and Trade Handover Packs | Room by Room",
+  "description": "Generate verified, recipient-specific offline HTML, PDF, Excel, PowerPoint and IFC4 handover packs for homeowners, architects, buyers, decorators and builders.",
+  "category": "Workflow",
+  "reading_time": "7 min read",
+  "hero_image": "assets/ryecroft/pack-start.jpg",
+  "hero_alt": "Offline Start here.html reader for the Ryecroft dining room handover pack",
+  "hero_caption": "Every recipient ZIP opens locally in any browser via Start here.html, linking only the verified drawings, schedules and holds relevant to that trade.",
+  "summary": "Stop sending decorators 40-page architect PDFs or burying a builder in unversioned chat screenshots. Issue clean, self-contained, SHA-256 verified ZIP packs tailored to each recipient from the exact same approved room revision.",
+  "howto_total_time": "PT25M",
+  "howto_steps": [
+    {
+      "name": "Verify every room stage and revision ID",
+      "text": "Check that the CAD drawing, Blender camera, final AI concept photo, decorator schedule and shopping list all reference the exact same approved revision ID."
+    },
+    {
+      "name": "Run the decorator and visual release gates",
+      "text": "Run python house.py check-decorator and verify that purchase holds, unmeasured site checks and provisional colour samples are prominently labelled."
+    },
+    {
+      "name": "Build the complete house archive and standalone recipient packs",
+      "text": "Generate the master house pack (HTML reader, PDF drawings, editable XLSX cost and shopping workbooks, PPTX presentation and IFC4/CAD models) plus standalone single-trade ZIPs."
+    },
+    {
+      "name": "Inspect every pack offline as the recipient",
+      "text": "Extract the ZIP, open Start here.html in a local browser, check every link against Link-register.csv and open editable spreadsheets and slides to verify formulas and layout."
+    },
+    {
+      "name": "Hand over with explicit next actions and professional holds",
+      "text": "List the specific site checks each trade owns before ordering materials or starting construction."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-recipient-packs",
+      "heading": "Why one giant folder of files creates mistakes on site",
+      "body_html": "<p>When you email a decorator a messy folder containing three old floor plans, a 60-row budget spreadsheet and seven concept renders, someone eventually paints the wrong wall or orders an outdated shelf length. Different people on a renovation need completely different views of the exact same single source of truth:</p><ul><li><strong>Homeowner presentation:</strong> Room-by-room visual walkthrough, before/after plans, verified concept photos, open choices and total budget summary (HTML + editable PowerPoint deck).</li><li><strong>Architect pack:</strong> Editable existing and proposed FreeCAD / IFC4 models, dimensioned drawings, openings register, assumptions log and unresolved structural or consent questions.</li><li><strong>Buyer brief:</strong> Pre-purchase feasibility, high-level cost ranges, disruption timeline and a prioritised viewing or survey checklist.</li><li><strong>Decorator finishes:</strong> Surface-by-surface schedule (walls, ceiling, woodwork, joinery), paint brands, sheen levels, sample approval status and primer notes.</li><li><strong>Shopping, costs &amp; programme:</strong> Editable Excel workbooks with live formulas, dated product links, explicit purchase holds and phased site schedules.</li></ul><p>Inspect all nine live standalone packs right now in the <a href=\"{{root}}case-studies/alder-cottage/index.html#downloads\">Alder Cottage Library downloads section</a>.</p>"
+    },
+    {
+      "id": "step-1-gates",
+      "heading": "1. Lock revision alignment and run pre-release checks",
+      "body_html": "<p>Every handover pack carries a cryptographic <code>Link-register.csv</code> matching each included file's exact SHA-256 hash so nothing drifts silently between drafting and issue. Before assembling a pack, install the pack dependencies and verify the decorator and visual release gates:</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"handover-cli-1\">Copy</button><pre><code id=\"handover-cli-1\">python -m pip install -r requirements/packs.txt\npython house.py check-decorator \"Maple Cottage\" \"Library\" --input-revision R3\npython examples/furnished-room/select_component.py decorator-finishes \"Decorator-pack.zip\"\npython examples/furnished-room/select_component.py architect-pack \"Architect-pack.zip\"</code></pre></div><p>Using <code>select_component.py</code> (pure Python standard library, works completely offline), you can extract a single recipient ZIP from a master house handover archive at any time and verify its SHA-256 hash matches the issued register byte for byte.</p>"
+    },
+    {
+      "id": "step-2-prompt",
+      "heading": "2. Prompt your agent for a clean single-trade issue",
+      "body_html": "<div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Trade Handover Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"handover-prompt-1\">Copy</button><blockquote id=\"handover-prompt-1\">Prepare the decorator finishes pack and architect pack from approved revision R7 of the dining room and library. List every surface, colour code, sheen and sample awaiting physical approval. Keep the shelf fixing and socket checks marked as an explicit installer hold before ordering. Confirm every linked drawing, spreadsheet and photograph belongs to R7 and verify the extracted Start here.html offline.</blockquote></div>"
+    },
+    {
+      "id": "step-3-inspect-as-recipient",
+      "heading": "3. Inspect every pack as the person receiving it",
+      "body_html": "<p>Before emailing a ZIP to an architect, joiner or decorator, always extract it into a fresh folder and walk through it as if you had never seen the project before. Room by Room includes an automated Chromium smoke test (<code>tools/smoke_pack_browser.py</code>) that clicks through every link inside an extracted offline pack to confirm zero broken relative paths or missing images.</p><figure><img src=\"{{root}}assets/ryecroft/pack-review.jpg\" width=\"900\" height=\"490\" loading=\"lazy\" alt=\"Room review page inside an offline handover pack showing verified dimensions and open checks\"><figcaption>A clean offline room review page puts the verified dimensions, key decisions and remaining site holds front and centre.</figcaption></figure><p>Check four things in every recipient archive:</p><ol><li><strong>Standalone readability:</strong> Does <code>Start here.html</code> open smoothly offline on both desktop and phone without needing internet access or special software?</li><li><strong>Explicit holds:</strong> Are unresolved site checks (such as shelf wall fixings, socket moves, steel padstones or paint sample sign-off) bold and impossible to miss before ordering?</li><li><strong>Recalculated spreadsheets:</strong> Do Excel formulas sum cleanly when opened in Microsoft Excel or LibreOffice Calc with zero <code>#REF!</code> or <code>#VALUE!</code> errors?</li><li><strong>No private clutter:</strong> Does the trade ZIP contain only what that recipient needs, excluding unrelated private rooms or personal financial notes?</li></ol>"
+    },
+    {
+      "id": "step-4-ifc-and-cad",
+      "heading": "4. Hand off editable IFC4 and FreeCAD files to architects",
+      "body_html": "<p>Architects and structural engineers dislike redrawing PDFs from scratch. Including both the native <code>.FCStd</code> file and a verified <code>IFC4</code> BIM export (reopened and checked with <code>IfcOpenShell</code> to verify unit scale and element counts, as done for the 45 elements in Ryecroft Road) lets your professional team import your design intent directly into Revit, ArchiCAD, Vectorworks or FreeCAD and focus their fee on structural engineering, building control compliance and detailed joinery.</p>"
+    }
+  ],
+  "checklist": [
+    "All drawings, cameras, concept photos, cost workbooks and schedules match the exact same revision ID",
+    "check-decorator and handover gates passed with zero unlabelled provisional colours or dimensions",
+    "Outstanding site measurements and installer holds highlighted prominently before ordering",
+    "Extracted ZIP verified offline via Start here.html on desktop and mobile widths",
+    "Excel workbooks and PowerPoint slides opened and recalculated cleanly with zero formula errors",
+    "IFC4 export reopened with IfcOpenShell to verify units (metres) and element count"
+  ],
+  "faqs": [
+    {
+      "q": "Do my tradespeople need Python, FreeCAD or Blender to open a handover pack?",
+      "a": "No. Every handover ZIP extracts cleanly on Windows, macOS or mobile and opens via Start here.html in any standard web browser, linking directly to printable PDFs, standard Excel (.xlsx) spreadsheets and PowerPoint (.pptx) decks. Native .FCStd, .ifc and .blend files are included separately for architects and 3D specialists."
+    },
+    {
+      "q": "How do I send only the decorator instructions without sharing my whole-house budget?",
+      "a": "Issue the standalone decorator-finishes ZIP (as demonstrated in Alder Cottage). It includes only the surface finish schedule, relevant room references and open colour sample checks, leaving budgets and unrelated rooms completely out."
+    },
+    {
+      "q": "Why does Room by Room verify handover ZIPs with SHA-256 hashes?",
+      "a": "Hashing every file in Link-register.csv guarantees that the drawing PDF, shopping list and room review inside a standalone trade ZIP are byte-for-byte identical to the approved master house issue."
+    }
+  ],
+  "related": ["whole-house", "furnish", "floor-plan-to-3d"]
+}

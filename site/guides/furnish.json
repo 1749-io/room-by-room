@@ -1,0 +1,85 @@
+{
+  "slug": "furnish",
+  "title": "From Checked CAD to Furnished Blender Scene and Verified AI Concept Photo",
+  "meta_title": "From Checked CAD to Furnished Blender Scene and Verified AI Photo | Room by Room",
+  "description": "Transfer your approved FreeCAD shell into Blender with sub-millimetre precision, furnish with real product sizes, audit colour palettes and verify AI concept photos pixel for pixel.",
+  "category": "Workflow",
+  "reading_time": "8 min read",
+  "hero_image": "assets/ryecroft/CAM-DINING-01.jpg",
+  "hero_alt": "Reopened Blender dining room camera showing verified 3.65 m room width, six chairs, two pendant lights and retained fireplace",
+  "hero_caption": "A dimension-verified Blender camera (CAM-DINING-01) serves as the sole image anchor for the final AI concept photograph.",
+  "summary": "Keep photorealistic AI room concepts honest by transferring your checked FreeCAD shell into Blender, building furniture to exact supplier dimensions, reconciling the shopping schedule and auditing every AI photo beside its native 3D camera.",
+  "howto_total_time": "PT40M",
+  "howto_steps": [
+    {
+      "name": "Verify the CAD to Blender geometry transfer",
+      "text": "Export the approved FreeCAD revision into a clean Blender scene, save and reopen the .blend file, and verify room widths and landmark coordinates match CAD within strict tolerances."
+    },
+    {
+      "name": "Furnish using exact shopping schedule dimensions",
+      "text": "Build or place each piece from the deterministic Blender parametric asset catalogue (or supplier dimensions) so every item ID, variant, count and orientation matches shopping.csv."
+    },
+    {
+      "name": "Inspect reverse views, window coverings and palettes",
+      "text": "Check behind the main camera for doors and radiators, verify curtain linings from inside and outside views, and run the room-palette colour review before any AI call."
+    },
+    {
+      "name": "Run the fully dressed walkthrough gate",
+      "text": "After placing the final rug, lamp or plant, retest every seat, operating front and walking route against the reopened Blender scene."
+    },
+    {
+      "name": "Generate and pixel-audit the final AI concept photo",
+      "text": "Pass the reviewed Blender camera as the sole image input to your image-editing tool, then inspect the output side by side for altered openings, furniture counts or colour drift."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-blender-middle-layer",
+      "heading": "Why Blender is the missing link between CAD and trustworthy AI photos",
+      "body_html": "<p>Plain FreeCAD views look mechanical and cold, making it hard for homeowners to judge warmth, timber tone or daylight atmosphere. Conversely, pure text-to-image AI renders look glossy but invent windows, move structural piers and swap real 740 mm armchairs for tiny imaginary stools. Using Blender as the geometry-locked middle stage delivers the best of both worlds.</p><p>In the <a href=\"{{root}}case-studies/ryecroft-road/index.html\">Ryecroft Road run</a>, all 45 architectural elements moved from FreeCAD into Blender with a worst-case dimensional difference of just <strong>0.005 mm</strong>. Every single piece of furniture, from the six dining chairs to the two 740 &times; 790 &times; 820 mm rattan armchairs in the conservatory, was modelled to its exact scheduled size and verified by an automated chair-facing gate so no seat faced a wall by mistake.</p>"
+    },
+    {
+      "id": "step-1-transfer-and-assets",
+      "heading": "1. Transfer the approved shell and browse parametric assets",
+      "body_html": "<p>Never furnish an unreviewed shell. First verify the layout gate, then inspect the built-in parametric Blender furniture and fitting library using the CLI or MCP server:</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"furnish-cli-1\">Copy</button><pre><code id=\"furnish-cli-1\">python house.py check-render \"Maple Cottage\" \"Dining room\" blender --input-revision R3\npython -m room_by_room.cli assets\npython -m room_by_room.cli assets --module seating</code></pre></div><p>Room by Room ships a deterministic parametric Blender asset catalogue covering seating, tables, fittings and garden context (11 core parametric builders tested automatically in headless Blender on every CI commit). Because each object is generated parametrically to exact millimetres, swapping a 1,800 mm dining table for a 1,600 mm table updates both the 3D mesh and the clearance check without hunting through unreliable third-party 3D downloads.</p>"
+    },
+    {
+      "id": "step-2-furnish-and-palette",
+      "heading": "2. Reconcile product variants, lighting and colour palettes",
+      "body_html": "<p>Link every visible object in Blender to an explicit row in <code>shopping.csv</code> recording item ID, supplier link, exact variant finish, dimensions, quantity, unit price and purchase status (<code>reuse</code>, <code>shortlist</code>, <code>buy</code>, <code>quote</code> or <code>hold</code>). In <a href=\"{{root}}case-studies/alder-cottage/index.html\">Alder Cottage</a>, the two 875 mm oiled oak shelves (<code>L02</code>) appear in the furnished camera and concept photo while staying explicitly on <strong>purchase hold</strong> until the installer confirms wall fixings and socket placement.</p><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Furnishing &amp; Camera Review Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"furnish-prompt-1\">Copy</button><blockquote id=\"furnish-prompt-1\">Transfer the accepted CAD revision R3 of the dining room into Blender and verify room width read-back. Furnish from shopping.csv (6 oak dining chairs, 2 linen pendants, retained fireplace and sideboard). Render CAM-DINING-01 from eye level (1.50 m) plus a reverse view showing the kitchen doorway and head reveal. Run the room-palette colour review before making any AI concept photo.</blockquote></div><p>Before generating final AI photos, record a <code>room-palette</code> check across walls, flooring, upholstery, joinery and metals. If a dark walnut table disappears into dark flooring or two cool and warm whites clash under north daylight, fix the finish in Blender first rather than hoping an image generator masks the clash.</p>"
+    },
+    {
+      "id": "step-3-dressed-walkthrough",
+      "heading": "3. Run the fully dressed walkthrough before releasing cameras",
+      "body_html": "<p>Rooms often pass clean CAD checks and fail only after the final styling pass adds a standard lamp, rug or indoor olive tree right inside a doorway arc. After the very last accessory is placed, Room by Room runs a <strong>fully dressed walkthrough</strong> against the reopened <code>.blend</code> file: every seat, cupboard door, window reveal and walking route is checked again before marking the Blender stage as passed.</p><figure><img src=\"{{root}}assets/ryecroft/photo-dining.jpg\" width=\"1400\" height=\"788\" loading=\"lazy\" alt=\"Audited AI concept photograph of the Ryecroft dining room matching CAM-DINING-01\"><figcaption>The audited AI concept for Ryecroft dining room: 6 chairs, 2 pendant lights, retained fireplace, radiator and garden view match CAM-DINING-01 position for position.</figcaption></figure>"
+    },
+    {
+      "id": "step-4-ai-audit",
+      "heading": "4. Generate and pixel-audit the final AI concept photo",
+      "body_html": "<p>Pass the verified Blender camera PNG as the <strong>sole image input</strong> to your reference-image editing tool, instructing it to add realistic material micro-texture (linen weave, oak grain, natural plaster sheen, glass reflections and soft garden foliage) while locking every wall, doorway, window mullion and furniture silhouette rigidly to the input camera.</p><p>Then inspect the AI output side by side against the Blender camera using this strict rejection rule:</p><ul><li><strong>Hold and regenerate immediately</strong> if the AI erases a door, changes a window mullion count, adds an extra dining chair, shrinks a table or alters a radiator position.</li><li><strong>Check adjoining rooms and reflections:</strong> Look through open doorways and glazed partitions to confirm the next room's paint, curtains and exterior trees stay consistent across views.</li><li><strong>Log every call:</strong> Keep the source camera hash, AI output hash, reviewer notes and known limits in <code>review.json</code> so tradespeople know the photo illustrates finishes while the CAD drawing governs dimensions.</li></ul>"
+    }
+  ],
+  "checklist": [
+    "check-render blender passed against the latest approved CAD revision",
+    "Reopened .blend scene read back to confirm room widths and landmark coordinates match CAD",
+    "Every visible furniture item reconciled 1-to-1 against shopping.csv IDs, quantities and sizes",
+    "Reverse camera inspected to verify doorways, door heads and items behind the main view",
+    "room-palette review and fully dressed walkthrough completed before AI concept generation",
+    "Final AI photo audited side by side against the exact Blender camera with zero altered openings"
+  ],
+  "faqs": [
+    {
+      "q": "Why not generate the AI room image directly from a 2D floor plan?",
+      "a": "2D plans do not constrain eye-level perspective, ceiling height, window head heights or lighting direction. Image models hallucinate proportions when jumping straight from 2D plans. Rendering a dimension-accurate eye-level camera in Blender locks perspective and scale completely before AI adds photographic texture."
+    },
+    {
+      "q": "Can an item appear in my AI concept photo if I have not confirmed measurements for ordering yet?",
+      "a": "Yes. Room by Room separates design illustration from purchase sign-off. As shown in Alder Cottage, shelves or bespoke joinery can appear in the concept photograph while carrying an explicit purchase hold on the shopping schedule and buyer brief."
+    },
+    {
+      "q": "What if my AI agent does not have an image-editing tool attached?",
+      "a": "Leave the final-ai stage marked pending and rely on clean Cycles or EEVEE Blender renders plus your dimensioned CAD drawings. Room by Room never forces an unverified AI image when image-editing capability is unavailable."
+    }
+  ],
+  "related": ["layout", "ai-interior-design-open-source", "handover"]
+}

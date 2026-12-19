@@ -1,0 +1,251 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{root}}index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Interactive Playground</span>
+    </nav>
+    <div class="eyebrow">100% Client-Side Browser Tools · Zero Backend</div>
+    <h1>Room Clearance Sandbox &amp; Prompt Studio</h1>
+    <p class="lead">Test how furniture, pulled-back dining chairs and door swings interact in real time before opening FreeCAD, then generate a structured brief prompt tailored to your home, unit system and AI coding agent.</p>
+  </div>
+</section>
+
+<section class="section section-alt" id="clearance-sandbox">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Tool 1 · Live Geometric Clearance Check</div>
+        <h2>Interactive Room &amp; Door Clearance Sandbox</h2>
+        <p class="lead">Drag the table, sideboard or armchairs directly on the floor plan. Switch between inward hinged and sliding doors, toggle Metric (mm) and Imperial (ft-in), and watch clash, pull-back and carrying-shopping clearance recalculate at 60 fps.</p>
+      </div>
+    </div>
+
+    <div class="sandbox-shell">
+      <div class="canvas-frame">
+        <div class="canvas-toolbar">
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary btn-sm" data-nudge="left" aria-label="Move selected item left">&larr; Left</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-nudge="up" aria-label="Move selected item up">&uarr; Up</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-nudge="down" aria-label="Move selected item down">&darr; Down</button>
+            <button type="button" class="btn btn-secondary btn-sm" data-nudge="right" aria-label="Move selected item right">Right &rarr;</button>
+          </div>
+          <button type="button" class="btn btn-ghost btn-sm" data-nudge="reset">Reset Preset</button>
+        </div>
+
+        <canvas id="sandbox-canvas" class="sandbox-canvas" width="760" height="522" aria-label="Interactive room layout canvas with draggable furniture, door swing and walking route"></canvas>
+
+        <div class="callout" style="margin-top:1rem;margin-bottom:0;">
+          <strong>Live engineering verdict:</strong> <span id="sb-out-summary">Checking layout geometry...</span>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <div class="control-group">
+          <label for="sb-preset">Room preset</label>
+          <select id="sb-preset">
+            <option value="pinched">Pinched Dining Room (demonstrates clash &amp; pinch)</option>
+            <option value="fixed">Fixed Permitted Layout (sliding doors, passes all checks)</option>
+            <option value="conservatory">Conservatory Armchairs (Ryecroft rattan pair + 1,540 mm slider)</option>
+          </select>
+        </div>
+
+        <div class="grid-2" style="gap:0.75rem;">
+          <div class="control-group">
+            <label for="sb-door-type">Garden doorway</label>
+            <select id="sb-door-type">
+              <option value="hinged">Inward Hinged (838 mm)</option>
+              <option value="sliding">Sliding Doors (1,540 mm)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="sb-units">Display units</label>
+            <select id="sb-units">
+              <option value="metric">Metric (mm / m)</option>
+              <option value="imperial">Imperial (ft-in)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="sb-table-len">
+            <span>Primary table length</span>
+            <strong id="sb-table-len-out">1,900 mm</strong>
+          </label>
+          <input id="sb-table-len" type="range" min="900" max="2400" step="50" value="1900">
+        </div>
+
+        <div class="control-group">
+          <label for="sb-table-wid">
+            <span>Primary table width</span>
+            <strong id="sb-table-wid-out">950 mm</strong>
+          </label>
+          <input id="sb-table-wid" type="range" min="500" max="1100" step="25" value="950">
+        </div>
+
+        <div class="verdict-list" aria-live="polite">
+          <div class="verdict-row">
+            <span>Door movement</span>
+            <span id="sb-out-door">Checking</span>
+          </div>
+          <div class="verdict-row">
+            <span>Chair pull-back</span>
+            <span id="sb-out-chairs">Checking</span>
+          </div>
+          <div class="verdict-row">
+            <span>Carrying shopping route</span>
+            <span id="sb-out-route">Checking</span>
+          </div>
+        </div>
+
+        <div>
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0.4rem;">Export this layout directly to <code>room-by-room compile</code>:</p>
+          <div class="code-block-wrap">
+            <button type="button" class="copy-btn" data-copy-target="sb-spec-preview">Copy JSON</button>
+            <pre style="max-height:11.5rem;"><code id="sb-spec-preview"></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="prompt-studio">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Tool 2 · Agent Intake Prompt Builder</div>
+        <h2>Renovation Prompt Generator</h2>
+        <p class="lead">Configure your room, property market, unit preference and constraints. Copy the generated prompt straight into Claude Code, Codex, Cursor or Antigravity to kick off a disciplined, measurement-first Room by Room session.</p>
+      </div>
+    </div>
+
+    <div class="prompt-gen-grid" id="prompt-generator">
+      <form class="control-panel" onsubmit="return false;">
+        <div class="grid-2" style="gap:0.85rem;">
+          <div class="control-group">
+            <label for="pg-house">Project / House name</label>
+            <input id="pg-house" type="text" value="Maple Cottage" autocomplete="off">
+          </div>
+          <div class="control-group">
+            <label for="pg-room">Room or scope</label>
+            <select id="pg-room">
+              <option value="Kitchen & Dining Room">Kitchen &amp; Dining Room</option>
+              <option value="Conservatory / Garden Room">Conservatory / Garden Room</option>
+              <option value="Living Room / Lounge">Living Room / Lounge</option>
+              <option value="Home Library / Study">Home Library / Study</option>
+              <option value="Bathroom / Ensuite">Bathroom / Ensuite</option>
+              <option value="Whole-House Renovation">Whole-House Renovation</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:0.85rem;">
+          <div class="control-group">
+            <label for="pg-market">Property market</label>
+            <select id="pg-market">
+              <option value="UK">United Kingdom (UK)</option>
+              <option value="US">United States (US)</option>
+              <option value="EU">European Union (EU)</option>
+              <option value="CA">Canada (CA)</option>
+              <option value="AU">Australia (AU)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="pg-units">Units</label>
+            <select id="pg-units">
+              <option value="metric (mm / m)">Metric (mm / m)</option>
+              <option value="imperial (ft-in)">Imperial (ft-in)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="pg-input">Starting material</label>
+          <select id="pg-input">
+            <option value="Property listing floor plan and photographs (Rightmove / Zillow)">Property listing floor plan &amp; photos (Rightmove / Zillow)</option>
+            <option value="Measured hand sketch with room dimensions and door swings">Hand-drawn sketch with tape-measured walls</option>
+            <option value="Architect PDF plan or existing FreeCAD / IFC model">Existing PDF drawing, FreeCAD or IFC4 file</option>
+            <option value="Photos only (need a viewing measurement checklist first)">Photos only (generate viewing measurement checklist)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="pg-goal">Primary decision or goal</label>
+          <select id="pg-goal">
+            <option value="Check whether removing the internal wall works structurally and improves daily routes">Check wall removal feasibility &amp; open-plan dining layout</option>
+            <option value="Diagnose summer overheating and winter cold to make the room usable all year">Fix an overheating / cold conservatory or sunroom</option>
+            <option value="Compare furniture layouts, door swings and sightlines before furnishing in Blender">Test furniture layout, door swings &amp; seated sightlines</option>
+            <option value="Furnish the accepted layout in Blender and create pixel-checked AI concept photos">Furnish in Blender &amp; produce verified AI concept photos</option>
+            <option value="Sequence works across rooms while keeping a working kitchen and bathroom every night">Plan whole-house phasing while living in the property</option>
+            <option value="Produce standalone handover ZIP packs for homeowner, architect, decorator and builder">Generate architect, decorator &amp; trade handover packs</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="pg-harness">AI coding agent</label>
+          <select id="pg-harness">
+            <option value="Claude Code">Claude Code</option>
+            <option value="Codex">Codex</option>
+            <option value="Cursor">Cursor</option>
+            <option value="Antigravity">Antigravity</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Household constraints &amp; gates</label>
+          <div class="check-grid">
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Keep existing sink, drainage stack and cooker position fixed" checked>
+              <span>Keep plumbing &amp; cooker fixed</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Verify at least 850 mm (33.5 in) clear route width while chairs are occupied" checked>
+              <span>850 mm / 33.5 in route check</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Hold photorealistic AI renders until the FreeCAD occupied plan passes review" checked>
+              <span>CAD review before AI renders</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Retain surrounding garden trees and test summer glare and shading">
+              <span>Keep garden trees &amp; test shade</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Household will remain living in the house throughout construction">
+              <span>Living in house during works</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Export IFC4 model and editable shopping &amp; cost spreadsheets at handover">
+              <span>Include IFC4 &amp; cost schedule</span>
+            </label>
+          </div>
+        </div>
+      </form>
+
+      <div style="display:grid;gap:1.25rem;">
+        <div class="control-panel">
+          <h3>Your tailored Room by Room prompt</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0;">Paste this directly into your agent chat after opening the <code>room-by-room</code> repository folder.</p>
+          <div class="code-block-wrap">
+            <button type="button" class="copy-btn" data-copy-target="pg-prompt-out">Copy Prompt</button>
+            <pre style="white-space:pre-wrap;"><code id="pg-prompt-out"></code></pre>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <h3>Connect your chosen agent harness</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0;">Run once from the repository root to print the exact MCP configuration snippet.</p>
+          <div class="code-block-wrap">
+            <button type="button" class="copy-btn" data-copy-target="pg-cmd-out">Copy Command</button>
+            <pre><code id="pg-cmd-out"></code></pre>
+          </div>
+          <div class="btn-row" style="margin-top:0.5rem;">
+            <a class="btn btn-secondary btn-sm" href="{{root}}guides/start.html">Read Intake Guide</a>
+            <a class="btn btn-secondary btn-sm" href="{{root}}guides/freecad-blender-mcp.html">MCP Setup Guide</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  {{robots_meta}}
+  <link rel="canonical" href="{{canonical_url}}">
+  <link rel="icon" type="image/svg+xml" href="{{root}}favicon.svg">
+  <meta name="theme-color" content="#163c32">
+
+  <meta property="og:type" content="{{og_type}}">
+  <meta property="og:site_name" content="Room by Room">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:url" content="{{canonical_url}}">
+  <meta property="og:image" content="{{og_image}}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Room by Room: FreeCAD CAD, Blender 3D and verified AI concept photo for Ryecroft Road">
+
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{title}}">
+  <meta name="twitter:description" content="{{description}}">
+  <meta name="twitter:image" content="{{og_image}}">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=JetBrains+Mono:wght@400;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{root}}assets/style.css">
+  {{extra_head}}
+  {{json_ld}}
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container nav-bar">
+      <a class="brand-link" href="{{root}}index.html">
+        <img class="brand-logo" src="{{root}}assets/brand/room-by-room.svg" width="34" height="34" alt="">
+        <span>Room by Room</span>
+      </a>
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="primary-nav" data-nav-toggle>
+        Menu
+      </button>
+      <nav aria-label="Primary">
+        <ul class="nav-links" id="primary-nav">
+          <li><a href="{{root}}case-studies/ryecroft-road/index.html"{{nav_cases}}>Case Studies</a></li>
+          <li><a href="{{root}}playground/index.html"{{nav_playground}}>Playground</a></li>
+          <li><a href="{{root}}guides/index.html"{{nav_guides}}>Guides</a></li>
+          <li><a href="{{root}}case-studies/alder-cottage/index.html#downloads"{{nav_downloads}}>Downloads</a></li>
+          <li><a class="nav-cta" href="https://github.com/1749-io/room-by-room" rel="noopener">GitHub</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main-content">
+    {{content}}
+  </main>
+
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <div class="footer-brand">
+            <img class="brand-logo" src="{{root}}assets/brand/room-by-room.svg" width="32" height="32" alt="">
+            <span>Room by Room</span>
+          </div>
+          <p>Open-source home renovation planning toolkit for AI coding agents. Built by 1749 under the MIT licence. Works with metric and imperial dimensions across UK, US, EU, Canadian and Australian homes.</p>
+          <p><small>All worked houses on this site are fictional examples produced with real runs of FreeCAD, Blender, Shapely, NetworkX, QGIS, pvlib, EnergyPlus, PyNite and CalculiX. Verify dimensions, structure and permissions with qualified professionals before building.</small></p>
+        </div>
+        <div class="footer-col">
+          <h3>Worked Studies</h3>
+          <ul>
+            <li><a href="{{root}}case-studies/ryecroft-road/index.html">Ryecroft Road (Full House)</a></li>
+            <li><a href="{{root}}case-studies/orchard-fold/index.html">Orchard Fold (Conservatory)</a></li>
+            <li><a href="{{root}}case-studies/alder-cottage/index.html">Alder Cottage (Library Packs)</a></li>
+            <li><a href="{{root}}playground/index.html">Live Clearance Playground</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>Planning Guides</h3>
+          <ul>
+            <li><a href="{{root}}guides/index.html">All 10 Renovation Guides</a></li>
+            <li><a href="{{root}}guides/start.html">Start from a Floor Plan</a></li>
+            <li><a href="{{root}}guides/freecad-blender-mcp.html">FreeCAD &amp; Blender MCP Setup</a></li>
+            <li><a href="{{root}}guides/structural-wall-removal.html">Kitchen Wall Removal Checks</a></li>
+            <li><a href="{{root}}guides/ai-interior-design-open-source.html">Open-Source AI Interior Design</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h3>More from 1749</h3>
+          <ul>
+            <li><a href="https://github.com/1749-io/room-by-room" rel="noopener">Room by Room on GitHub</a></li>
+            <li><a href="https://getsimba.ai/" rel="noopener">Simba Marketing Platform</a></li>
+            <li><a href="https://docs.simba-mmm.com/" rel="noopener">Simba Documentation</a></li>
+            <li><a href="https://github.com/1749-io/simba-mcp" rel="noopener">Simba MCP Server</a></li>
+            <li><a href="https://github.com/pymc-labs/pymc-marketing" rel="noopener">PyMC-Marketing</a></li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span>Room by Room · MIT Licence · Maintained by <a href="https://getsimba.ai/" rel="noopener">1749</a></span>
+        <span><a href="{{root}}sitemap.xml">Sitemap</a> · <a href="https://github.com/1749-io/room-by-room/blob/main/LICENSE" rel="noopener">MIT Licence</a> · <a href="https://github.com/1749-io/room-by-room/issues" rel="noopener">Report an issue</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="{{root}}assets/app.js" defer></script>
+  {{extra_scripts}}
+</body>
+</html>

@@ -1,0 +1,116 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{root}}index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{root}}index.html#case-studies">Case Studies</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Alder Cottage Library</span>
+    </nav>
+    <div class="eyebrow">Fictional Worked Example · Revision LIB-FURN-01</div>
+    <h1>Alder Cottage Library: occupied plan, verified concept &amp; nine trade handover packs</h1>
+    <p class="lead">One reader wants to reach the north bookcase while another sits by the south window. The accepted 3.8 &times; 3.0 m layout keeps the oak reading chair in sage linen, clears the west hall door swing by 1,770 mm and adds two 875 mm oiled oak shelves.</p>
+    <div class="btn-row" style="margin-top:1.25rem;">
+      <a class="btn btn-primary" href="#downloads">Jump to All 9 Trade ZIP Packs &darr;</a>
+      <a class="btn btn-secondary" href="{{root}}alder/plan.pdf">Open Full Library Plan (PDF)</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="grid-2" style="align-items:start;">
+      <div>
+        <div class="eyebrow">1. Occupied CAD Drawing</div>
+        <h2>Door swing, seated reader &amp; bookcase access on one sheet</h2>
+        <figure class="card" style="margin:0;">
+          <div class="card-media contain">
+            <a href="{{root}}alder/plan.pdf">
+              <img src="{{root}}alder/plan.png" width="1600" height="1131" alt="Occupied Alder Cottage library plan showing hall door swing, sage chair beside the south window and clear 546 mm margin to the bookcase">
+            </a>
+          </div>
+          <div class="card-body">
+            <p>The reference 550 mm walking route from the parked hall door passes the occupied reading chair with <strong>546.1 mm to spare</strong>. Full door swing clears the chair by 1,769.6 mm and the bookcase by 1,594.9 mm.</p>
+            <div class="card-footer">
+              <a href="{{root}}alder/plan.pdf">Open full dimensioned drawing (PDF)</a>
+              <span>&rarr;</span>
+            </div>
+          </div>
+        </figure>
+      </div>
+
+      <div>
+        <div class="eyebrow">2. Blender Camera vs Verified AI Concept</div>
+        <h2>Every shelf join, mullion and chair arm checked side by side</h2>
+        <div class="compare-slider aspect-3-2" data-compare>
+          <figure class="compare-layer">
+            <img src="{{root}}alder/library-camera.png" width="1536" height="1024" loading="lazy" alt="Native Blender camera of Alder Cottage library facing east from the hall">
+          </figure>
+          <figure class="compare-layer compare-after">
+            <img src="{{root}}alder/library-concept.png" width="1536" height="1024" loading="lazy" alt="Verified AI concept photograph of Alder Cottage library matching the Blender camera">
+          </figure>
+          <span class="compare-badge compare-badge-left">Blender Camera</span>
+          <span class="compare-badge compare-badge-right">Verified AI Concept</span>
+          <div class="compare-divider" aria-hidden="true"></div>
+          <div class="compare-handle" aria-hidden="true">&harr;</div>
+          <input class="compare-range" type="range" min="2" max="98" value="50" aria-label="Compare Alder Cottage Blender camera with AI concept photograph">
+        </div>
+        <p style="font-size:0.89rem;color:var(--muted);margin-top:0.65rem;">The two 875 mm oiled oak shelves meet at the central upright 1,375 mm above the floor. The west door is behind the camera and inspected in a separate reverse camera view.</p>
+
+        <div class="callout callout-warn" style="margin-top:1.1rem;">
+          <strong>Before ordering (explicit installer hold):</strong> The installer must still confirm shelf wall fixings and the socket position on site before the two oiled oak boards are ordered or fitted. Purchase holds stay visible across the shopping schedule and buyer brief.
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="downloads">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Recipient-Specific Handover Archives</div>
+        <h2>Download any standalone trade pack or the complete house handover</h2>
+        <p class="lead">Every ZIP below is deterministically reconstructed from the reviewed Alder Cottage archive and verified by SHA-256 hash at build time. Extract any ZIP and open <code>Start here.html</code> offline in your browser.</p>
+      </div>
+      <a class="btn btn-primary" href="{{root}}downloads/Alder-Cottage-furnished-handover.zip" download>Download Complete Handover (ZIP) &darr;</a>
+    </div>
+
+    <div class="pack-grid">
+      {{packs_html}}
+    </div>
+
+    <div class="table-wrap" style="margin-top:2.25rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>FreeCAD clearance check (reopened model)</th>
+            <th class="num">Measured result</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Full hall door swing to retained oak reading chair (L01)</td>
+            <td class="num">1,769.6 mm</td>
+          </tr>
+          <tr>
+            <td>Full hall door swing to existing painted bookcase</td>
+            <td class="num">1,594.9 mm</td>
+          </tr>
+          <tr>
+            <td>Full hall door swing to floor lamp</td>
+            <td class="num">2,564.9 mm</td>
+          </tr>
+          <tr>
+            <td>Open door leaf clearance to head reveal</td>
+            <td class="num">6.0 mm</td>
+          </tr>
+          <tr>
+            <td>Selected oiled oak shelf boards (L02, quantity 2)</td>
+            <td class="num">875 mm each</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>

@@ -1,0 +1,85 @@
+{
+  "slug": "whole-house",
+  "title": "Plan a Whole-House Renovation While Living in It",
+  "meta_title": "Plan a Whole-House Renovation While Living in It | Room by Room",
+  "description": "Sequence multi-room renovations without losing essential bathrooms, cooking facilities or safe routes. Compare disruption, shared service isolations and schedule slip contingencies.",
+  "category": "Workflow",
+  "reading_time": "7 min read",
+  "hero_image": "assets/ryecroft/programme.jpg",
+  "hero_alt": "Ryecroft Road 42 working day construction programme showing 33 days without a kitchen",
+  "hero_caption": "A clear bar-chart programme highlights not just total duration (42 working days / 8.4 weeks) but exact household disruption (33 days without a kitchen).",
+  "summary": "Coordinate multi-room work, shared plumbing and electrical isolations, material storage and contractor access so your household always keeps a working bathroom, temporary kitchen and safe sleeping space even when a trade slips by a week.",
+  "howto_total_time": "PT30M",
+  "howto_steps": [
+    {
+      "name": "Map shared services and room dependencies",
+      "text": "Record which rooms share a soil stack, hot water cylinder, consumer unit circuit or load-bearing wall so hidden cross-room dependencies are visible before quoting."
+    },
+    {
+      "name": "Define non-negotiable household minimums",
+      "text": "State the minimum daily facilities required while living on site: one working WC and shower every night, temporary cooking and washing-up space, safe access and dust isolation."
+    },
+    {
+      "name": "Sequence work in phases with explicit handover gates",
+      "text": "Prevent demolition of the second bathroom or main kitchen until the first phase passes commissioning, water pressure and snag checks."
+    },
+    {
+      "name": "Stress-test a five-day or two-week trade delay",
+      "text": "Simulate what happens if steel fabrication, glazing lead times or tiling slips, and mark the exact hold point where the next room must wait."
+    },
+    {
+      "name": "Reconcile shared shopping and whole-house cost allowances",
+      "text": "Combine multi-room flooring, skirting, paint and contractor preliminaries into one master budget so tenders are compared like-for-like."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-phasing-breaks",
+      "heading": "Why whole-house renovations unravel when rooms are planned in isolation",
+      "body_html": "<p>Planning a kitchen, bathroom and loft room separately almost always produces expensive clashes on site. A builder opens the downstairs ceiling to run a steel beam for the kitchen knock-through just two weeks after the upstairs bathroom floor was tiled; two bathrooms are ripped out simultaneously to save a plumber one visit, leaving a family of four with no shower for ten days when bespoke glass screens arrive late; or pallets of tiles occupy the only clear corridor to the front door.</p><p>Room by Room coordinates whole-house projects through a shared dependency ledger and local construction programme before tenders go out. In the <a href=\"{{root}}case-studies/ryecroft-road/index.html\">Ryecroft Road study</a>, modelling the construction sequence upfront revealed <strong>42 working days on site (8.4 weeks)</strong> and explicitly flagged <strong>33 working days (6.6 weeks) without a working kitchen</strong> so the buyers could budget for temporary catering or move-in timing before making an offer.</p>"
+    },
+    {
+      "id": "step-1-dependencies",
+      "heading": "1. Inventory shared services, storage and household minimums",
+      "body_html": "<p>Before sketching a Gantt chart, list every shared infrastructure link across the house:</p><ul><li><strong>Wet services:</strong> Shared soil stacks, rising mains, hot-water manifolds and underfloor heating zones. Note which isolations turn off the entire house for a few hours vs multiple days.</li><li><strong>Structural paths:</strong> Load-bearing walls, floor joist span directions and ceiling zones that need opening from below to install steel beams or waste pipes.</li><li><strong>Contractor logistics:</strong> Where skips, timber lengths, plasterboard sheets and kitchen carcasses will sit without blocking fire escapes, parking or daily household routes.</li><li><strong>Non-negotiable nightly facilities:</strong> Working toilet, hot shower, cold drinking water, power to fridge-freezer and dust-sealed bedrooms.</li></ul><p>You can replay Room by Room's built-in occupied two-bathroom sequencing and tender comparison examples directly with standard Python:</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"whole-cli-1\">Copy</button><pre><code id=\"whole-cli-1\">python examples/whole-house-changes/replay.py bathrooms\npython examples/whole-house-changes/replay.py quotes\npython examples/multi-room-shopping/replay.py ./maple-purchasing-demo</code></pre></div>"
+    },
+    {
+      "id": "step-2-prompt",
+      "heading": "2. Prompt your agent to phase rooms and test schedule slip",
+      "body_html": "<div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Whole-House Phasing Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"whole-prompt-1\">Copy</button><blockquote id=\"whole-prompt-1\">We will live in Willow Terrace while renovating the main bathroom, ensuite and kitchen-dining room over 12 weeks. Keep at least one working bathroom with hot water available every evening, and set up a temporary kitchenette in the utility room during steel and kitchen works. Build a phase-by-phase programme, mark every water or power isolation window, and test what happens if the first bathroom handover slips by 10 working days.</blockquote></div><p>Notice the final clause: <strong>test a 10-day slip</strong>. A resilient schedule does not assume zero delays; it inserts an explicit hold gate so demolition of Bathroom B cannot start until Bathroom A passes waterproofing, plumbing pressure test and sanitaryware commissioning.</p>"
+    },
+    {
+      "id": "step-3-tenders-and-shared-orders",
+      "heading": "3. Compare builder quotes and reconcile multi-room shopping",
+      "body_html": "<p>Builder tenders often look wildly different simply because Contractor A included skip hire, dust protection, temporary plumbing and steel padstones while Contractor B tucked them into exclusions. Room by Room normalises builder quotes line by line into comparable inclusions, exclusions and provisional sums inside <code>budget.csv</code> and editable Excel cost workbooks.</p><p>Likewise, ordering engineered oak flooring, paint finishes, door ironmongery and lighting across three rooms at once avoids dye-lot mismatches and duplicate delivery fees. The toolkit reconciles shared items across room schedules automatically so you never double-count a shared door frame or miss wastage allowances (typically 10% for tiles and flooring).</p>"
+    },
+    {
+      "id": "step-4-living-through",
+      "heading": "4. Protect daily life with dust zones and weekly sign-off gates",
+      "body_html": "<p>Living on a building site drains morale fastest when dust and uncertainty creep into living rooms. Pair your technical programme with three practical site rules agreed in writing before day one:</p><ol><li><strong>Zip-wall dust barriers &amp; floor protection:</strong> Fit temporary polythene zip doors and breathable floor protection between active work zones and sleeping areas before demolition starts.</li><li><strong>48-hour isolation notice:</strong> Require contractors to confirm whole-house water or electrical shut-offs two days ahead so meals, remote work calls and bathing can be planned around them.</li><li><strong>No-overlap commissioning hold:</strong> Tie phase-two strip-out to a documented inspection of phase-one essentials, not an optimistic calendar date.</li></ol>"
+    }
+  ],
+  "checklist": [
+    "Shared plumbing stacks, heating zones, electrical circuits and load-bearing paths mapped across rooms",
+    "Non-negotiable nightly household facilities (WC, shower, temporary kitchen, safe route) written into the brief",
+    "Material storage, skip placement and contractor entry route checked against household daily access",
+    "Schedule stress-tested against a 5 to 10 working day delay with explicit demolition hold gates",
+    "Builder quotes normalised for inclusions, exclusions, preliminaries and provisional sums",
+    "Shared multi-room finishes (flooring, ironmongery, paint) reconciled in one master shopping list"
+  ],
+  "faqs": [
+    {
+      "q": "Should we stay in the house or rent short-term during a kitchen knock-through?",
+      "a": "Model the exact number of kitchen-less and high-dust days first. If structural steel, floor levelling and new services leave you without a kitchen for 6 to 8 weeks, comparing the cost of a short-term let against temporary kitchen setup, extra contractor phasing time and household stress often makes the decision obvious."
+    },
+    {
+      "q": "Can Room by Room export programmes to OpenProject or Excel?",
+      "a": "Yes. The toolkit generates local programmes, visual timeline charts and editable Excel workbooks out of the box, and integrates with OpenProject when a hosted Gantt schedule is requested."
+    },
+    {
+      "q": "How do I stop builders starting phase two before phase one is usable?",
+      "a": "Put an explicit commissioning gate in the scope of works and payment schedule: phase two strip-out starts only after phase one passes plumbing test, electrical certificate (where applicable) and practical usability sign-off."
+    }
+  ],
+  "related": ["handover", "structural-wall-removal", "start"]
+}

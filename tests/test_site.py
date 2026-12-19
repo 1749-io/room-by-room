@@ -1,0 +1,457 @@
+"""Verification suite for the Room by Room static website and build pipeline."""
+
+from __future__ import annotations
+
+from functools import partial
+from html.parser import HTMLParser
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+import json
+from pathlib import Path
+import re
+from tempfile import TemporaryDirectory
+import threading
+import unittest
+from urllib.parse import unquote, urlsplit
+import xml.etree.ElementTree as ET
+import zipfile
+
+from PIL import Image
+
+from tools import build_site
+
+ROOT = Path(__file__).resolve().parents[1]
+BASE_URL = "https://roombyroom.1749.io/"
+
+CANONICAL_REL_PATHS = (
+    "index.html",
+    "playground/index.html",
+    "case-studies/ryecroft-road/index.html",
+    "case-studies/orchard-fold/index.html",
+    "case-studies/alder-cottage/index.html",
+    "guides/index.html",
+    *(f"guides/{slug}.html" for slug in build_site.GUIDE_ORDER),
+)
+
+LEGACY_REDIRECTS = {
+    "orchard-fold.html": BASE_URL + "case-studies/orchard-fold/",
+    "library.html": BASE_URL + "case-studies/alder-cottage/",
+}
+
+
+class PageInspector(HTMLParser):
+    """Lightweight HTML parser extracting SEO metadata, links, IDs, JSON-LD and body text."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.title_parts: list[str] = []
+        self.in_title = False
+        self.in_json_ld = False
+        self.in_skip_text = 0
+        self.json_ld_buf: list[str] = []
+        self.json_ld_blocks: list[str] = []
+        self.metas: list[dict[str, str]] = []
+        self.links: list[dict[str, str]] = []
+        self.refs: list[tuple[str, str]] = []
+        self.ids: set[str] = set()
+        self.text_parts: list[str] = []
+        self.in_article = False
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        attr_map = {k.lower(): (v or "") for k, v in attrs}
+        if "id" in attr_map and attr_map["id"]:
+            self.ids.add(attr_map["id"])
+        if tag == "title":
+            self.in_title = True
+        elif tag == "meta":
+            self.metas.append(attr_map)
+        elif tag == "link":
+            self.links.append(attr_map)
+            if attr_map.get("rel") in {"stylesheet", "icon"} and attr_map.get("href"):
+                self.refs.append((tag, attr_map["href"]))
+        elif tag == "script":
+            self.in_skip_text += 1
+            if attr_map.get("type") == "application/ld+json":
+                self.in_json_ld = True
+                self.json_ld_buf = []
+            elif attr_map.get("src"):
+                self.refs.append((tag, attr_map["src"]))
+        elif tag in {"style", "noscript"}:
+            self.in_skip_text += 1
+        elif tag == "article" and "guide-article" in attr_map.get("class", ""):
+            self.in_article = True
+
+        for attr_name in ("href", "src", "poster", "data-cad-src", "data-blender-src", "data-photo-src"):
+            if tag in {"a", "img", "video", "source", "track", "div"} and attr_map.get(attr_name):
+                self.refs.append((tag, attr_map[attr_name]))
+
+    def handle_endtag(self, tag: str) -> None:
+        if tag == "title":
+            self.in_title = False
+        elif tag == "script":
+            self.in_skip_text = max(0, self.in_skip_text - 1)
+            if self.in_json_ld:
+                self.json_ld_blocks.append("".join(self.json_ld_buf))
+                self.in_json_ld = False
+        elif tag in {"style", "noscript"}:
+            self.in_skip_text = max(0, self.in_skip_text - 1)
+        elif tag == "article" and self.in_article:
+            self.in_article = False
+
+    def handle_data(self, data: str) -> None:
+        if self.in_title:
+            self.title_parts.append(data)
+        if self.in_json_ld:
+            self.json_ld_buf.append(data)
+        if self.in_article and self.in_skip_text == 0:
+            self.text_parts.append(data)
+
+    @property
+    def title(self) -> str:
+        return "".join(self.title_parts).strip()
+
+    def meta_by_name(self, name: str) -> str | None:
+        for m in self.metas:
+            if m.get("name", "").lower() == name.lower():
+                return m.get("content", "")
+        return None
+
+    def meta_by_prop(self, prop: str) -> str | None:
+        for m in self.metas:
+            if m.get("property", "").lower() == prop.lower():
+                return m.get("content", "")
+        return None
+
+    @property
+    def canonical(self) -> str | None:
+        for lk in self.links:
+            if lk.get("rel", "").lower() == "canonical":
+                return lk.get("href", "")
+        return None
+
+
+def _extract_ld_types(blocks: list[str]) -> set[str]:
+    found: set[str] = set()
+
+    def walk(node: object) -> None:
+        if isinstance(node, dict):
+            t = node.get("@type")
+            if isinstance(t, str):
+                found.add(t)
+            elif isinstance(t, list):
+                found.update(str(x) for x in t)
+            for v in node.values():
+                walk(v)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    for raw in blocks:
+        walk(json.loads(raw))
+    return found
+
+
+class QuietHandler(SimpleHTTPRequestHandler):
+    def log_message(self, format: str, *args: object) -> None:  # noqa: A002
+        return
+
+    def copyfile(self, source, outputfile) -> None:
+        try:
+            super().copyfile(source, outputfile)
+        except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+            return
+
+
+class SiteBuildTests(unittest.TestCase):
+    temp_dir: TemporaryDirectory[str]
+    site_dir: Path
+    parsed_pages: dict[Path, PageInspector]
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.temp_dir = TemporaryDirectory()
+        cls.site_dir = (Path(cls.temp_dir.name) / "site").resolve()
+        cls.summary = build_site.build(cls.site_dir, base_url=BASE_URL)
+        cls.parsed_pages = {}
+        for html_file in sorted(cls.site_dir.rglob("*.html")):
+            resolved = html_file.resolve()
+            parser = PageInspector()
+            parser.feed(resolved.read_text(encoding="utf-8"))
+            cls.parsed_pages[resolved] = parser
+
+    @classmethod
+    def tearDownClass(cls) -> None:
+        cls.temp_dir.cleanup()
+
+    def test_root_files_and_binary_assets_exist(self) -> None:
+        self.assertEqual((self.site_dir / "CNAME").read_text(encoding="utf-8").strip(), "roombyroom.1749.io")
+        self.assertTrue((self.site_dir / ".nojekyll").is_file())
+        self.assertTrue((self.site_dir / "favicon.svg").is_file())
+        self.assertTrue((self.site_dir / "_worker.js").is_file())
+        self.assertTrue((self.site_dir / "_routes.json").is_file())
+
+        robots = (self.site_dir / "robots.txt").read_text(encoding="utf-8")
+        self.assertIn("Allow: /", robots)
+        self.assertIn(f"Sitemap: {BASE_URL}sitemap.xml", robots)
+
+        og_card = self.site_dir / "og-card.png"
+        self.assertTrue(og_card.is_file())
+        with Image.open(og_card) as img:
+            self.assertEqual(img.size, (1200, 630))
+
+        # Orchard Fold assets and native models
+        for rel in (
+            "orchard/camera.png",
+            "orchard/concept.png",
+            "orchard/results.json",
+            "orchard/hourly.csv",
+            "orchard/walkthrough-v3.mp4",
+            "orchard/walkthrough-v3.vtt",
+            "orchard/survey.json",
+            "orchard/method.txt",
+            "examples/conservatory/reference/Orchard-Fold.FCStd",
+            "examples/conservatory/reference/Orchard-Fold.blend",
+        ):
+            self.assertTrue((self.site_dir / rel).is_file(), f"Missing Orchard asset: {rel}")
+
+        # Alder Cottage rendered PDF/PNG + all 9 standalone ZIPs + complete handover ZIP
+        self.assertTrue((self.site_dir / "alder" / "plan.pdf").is_file())
+        with Image.open(self.site_dir / "alder" / "plan.png") as plan_img:
+            self.assertGreaterEqual(plan_img.width, 1500)
+
+        expected_zips = [
+            "Alder-Cottage-furnished-handover.zip",
+            *(f"Alder-Cottage-{key}.zip" for key, _, _ in build_site.ALDER_PACKS),
+        ]
+        for zname in expected_zips:
+            zpath = self.site_dir / "downloads" / zname
+            self.assertTrue(zpath.is_file(), f"Missing Alder ZIP: {zname}")
+            with zipfile.ZipFile(zpath) as zf:
+                names = set(zf.namelist())
+                self.assertIn("Start here.html", names)
+                self.assertIn("Link-register.csv", names)
+
+    def test_seo_metadata_uniqueness_and_json_ld(self) -> None:
+        titles: dict[str, str] = {}
+        descriptions: dict[str, str] = {}
+        canonical_owners: dict[str, str] = {}
+
+        for html_file, page in self.parsed_pages.items():
+            rel = html_file.relative_to(self.site_dir).as_posix()
+
+            # Unique title & description on every HTML file
+            self.assertTrue(page.title, f"{rel}: missing <title>")
+            self.assertNotIn(page.title, titles, f"Duplicate <title> on {rel} and {titles.get(page.title)}")
+            titles[page.title] = rel
+
+            desc = page.meta_by_name("description")
+            self.assertTrue(desc and len(desc) >= 40, f"{rel}: missing or short meta description")
+            self.assertNotIn(desc, descriptions, f"Duplicate description on {rel} and {descriptions.get(desc)}")
+            descriptions[desc] = rel
+
+            # Canonical URL check
+            self.assertTrue(page.canonical and page.canonical.startswith(BASE_URL), f"{rel}: bad canonical {page.canonical}")
+            if rel in LEGACY_REDIRECTS:
+                self.assertEqual(page.canonical, LEGACY_REDIRECTS[rel])
+                self.assertIn("noindex", page.meta_by_name("robots") or "")
+            else:
+                self.assertNotIn(page.canonical, canonical_owners, f"Duplicate canonical {page.canonical} on {rel}")
+                canonical_owners[page.canonical] = rel
+
+            # Full Open Graph and Twitter Card tags
+            for og_prop in ("og:type", "og:site_name", "og:title", "og:description", "og:url", "og:image", "og:image:width", "og:image:height"):
+                self.assertTrue(page.meta_by_prop(og_prop), f"{rel}: missing {og_prop}")
+            self.assertEqual(page.meta_by_name("twitter:card"), "summary_large_image", f"{rel}: missing twitter:card")
+            self.assertTrue(page.meta_by_name("twitter:title"), f"{rel}: missing twitter:title")
+            self.assertTrue(page.meta_by_name("twitter:description"), f"{rel}: missing twitter:description")
+            self.assertTrue(page.meta_by_name("twitter:image"), f"{rel}: missing twitter:image")
+
+            # Valid parseable JSON-LD on every page
+            self.assertGreaterEqual(len(page.json_ld_blocks), 1, f"{rel}: missing JSON-LD")
+            types = _extract_ld_types(page.json_ld_blocks)
+            if rel == "index.html":
+                self.assertTrue({"Organization", "SoftwareApplication", "VideoObject"}.issubset(types), types)
+            elif rel.startswith("guides/") and rel != "guides/index.html":
+                self.assertTrue({"HowTo", "FAQPage", "BreadcrumbList"}.issubset(types), f"{rel}: {types}")
+            elif rel.startswith("case-studies/"):
+                self.assertTrue({"Article", "BreadcrumbList"}.issubset(types), f"{rel}: {types}")
+
+    def test_sitemap_contains_exact_canonical_pages(self) -> None:
+        tree = ET.parse(self.site_dir / "sitemap.xml")
+        ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+        locs = [el.text for el in tree.findall("sm:url/sm:loc", ns)]
+
+        expected = []
+        for rel in CANONICAL_REL_PATHS:
+            if rel == "index.html":
+                expected.append(BASE_URL)
+            elif rel.endswith("/index.html"):
+                expected.append(BASE_URL + rel[:-len("index.html")])
+            else:
+                expected.append(BASE_URL + rel)
+
+        self.assertEqual(locs, expected)
+        self.assertNotIn(BASE_URL + "404.html", locs)
+        self.assertNotIn(BASE_URL + "orchard-fold.html", locs)
+        self.assertNotIn(BASE_URL + "library.html", locs)
+
+    def test_zero_broken_internal_links_missing_assets_or_placeholders(self) -> None:
+        for html_file, page in self.parsed_pages.items():
+            raw = html_file.read_text(encoding="utf-8")
+            rel = html_file.relative_to(self.site_dir).as_posix()
+            self.assertNotRegex(raw, r"\{\{[a-z_]+\}\}", f"{rel}: unexpanded template placeholder found")
+
+            for tag, raw_ref in page.refs:
+                parsed = urlsplit(raw_ref)
+                if parsed.scheme in {"http", "https", "mailto", "data"} or parsed.netloc:
+                    continue
+                target_path = (html_file.parent / unquote(parsed.path)).resolve() if parsed.path else html_file.resolve()
+                if target_path.is_dir():
+                    target_path = target_path / "index.html"
+                self.assertTrue(
+                    target_path.is_relative_to(self.site_dir.resolve()),
+                    f"{rel}: ref escapes site root: {raw_ref}",
+                )
+                self.assertTrue(
+                    target_path.is_file(),
+                    f"{rel}: broken local reference in <{tag}>: {raw_ref} -> {target_path}",
+                )
+                if parsed.fragment and target_path in self.parsed_pages:
+                    self.assertIn(
+                        parsed.fragment,
+                        self.parsed_pages[target_path].ids,
+                        f"{rel}: missing #{parsed.fragment} anchor in {target_path.name}",
+                    )
+
+    def test_guides_have_substantive_depth_and_zero_em_dashes(self) -> None:
+        for slug in build_site.GUIDE_ORDER:
+            g_file = self.site_dir / "guides" / f"{slug}.html"
+            words = re.findall(r"[A-Za-z0-9]+", " ".join(self.parsed_pages[g_file].text_parts))
+            self.assertGreaterEqual(len(words), 700, f"Guide {slug} is unexpectedly short ({len(words)} words)")
+
+        # Enforce zero em dashes across all generated HTML/CSS/JS and owned source files
+        for out_file in list(self.site_dir.rglob("*.html")) + list(self.site_dir.rglob("*.css")) + list(self.site_dir.rglob("*.js")):
+            if out_file.name == "_worker.js":
+                continue
+            text = out_file.read_text(encoding="utf-8")
+            self.assertNotIn("\u2014", text, f"Em dash found in generated file: {out_file}")
+
+        owned_sources = [
+            ROOT / "tools" / "build_site.py",
+            ROOT / ".github" / "workflows" / "pages.yml",
+            ROOT / "tests" / "test_site.py",
+            *sorted((ROOT / "site").rglob("*.*")),
+        ]
+        for src in owned_sources:
+            self.assertNotIn("\u2014", src.read_text(encoding="utf-8-sig"), f"Em dash found in source: {src}")
+
+    def test_playwright_responsive_and_interactive_widgets(self) -> None:
+        try:
+            from playwright.sync_api import sync_playwright
+        except ImportError:
+            self.skipTest("playwright package not installed in this environment")
+
+        handler = partial(QuietHandler, directory=str(self.site_dir))
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        port = server.server_address[1]
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+
+        try:
+            with sync_playwright() as p:
+                try:
+                    browser = p.chromium.launch()
+                except Exception as exc:  # pragma: no cover - skips cleanly if browser binary absent
+                    self.skipTest(f"Chromium binary unavailable for Playwright check: {exc}")
+
+                try:
+                    base = f"http://127.0.0.1:{port}"
+                    check_paths = (
+                        "/",
+                        "/playground/",
+                        "/case-studies/ryecroft-road/",
+                        "/case-studies/orchard-fold/",
+                        "/case-studies/alder-cottage/",
+                        "/guides/",
+                        "/guides/start.html",
+                    )
+
+                    # Block external font/video network calls during offline unit test verification
+                    def route_filter(route):
+                        if route.request.url.startswith(base):
+                            route.continue_()
+                        else:
+                            route.abort()
+
+                    for width, height in ((1440, 900), (375, 812)):
+                        ctx = browser.new_context(viewport={"width": width, "height": height})
+                        page = ctx.new_page()
+                        page.route("**/*", route_filter)
+                        errors: list[str] = []
+                        failed_local: list[str] = []
+                        page.on("pageerror", lambda err: errors.append(str(err)))
+                        page.on(
+                            "response",
+                            lambda resp: failed_local.append(f"{resp.status} {resp.url}")
+                            if resp.url.startswith(base) and resp.status >= 400
+                            else None,
+                        )
+
+                        for path in check_paths:
+                            page.goto(base + path, wait_until="domcontentloaded")
+                            page.wait_for_load_state("networkidle")
+                            overflow = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                            self.assertLessEqual(overflow, 1, f"Horizontal overflow ({overflow}px) on {path} at {width}px")
+
+                        self.assertEqual(errors, [], f"Uncaught JS errors at {width}px: {errors}")
+                        self.assertEqual(failed_local, [], f"Failed local requests at {width}px: {failed_local}")
+                        ctx.close()
+
+                    # Interactive widget verification on desktop
+                    ctx = browser.new_context(viewport={"width": 1280, "height": 860})
+                    page = ctx.new_page()
+                    page.route("**/*", route_filter)
+
+                    # 1. Homepage 3-stage widget & quickstart tabs
+                    page.goto(base + "/", wait_until="networkidle")
+                    page.click('[data-stage-pick="blender"]')
+                    self.assertIn("0.005 mm", page.locator("[data-stage-caption]").inner_text())
+                    page.click("#tab-claude")
+                    self.assertFalse(page.locator("#panel-claude").is_hidden())
+
+                    # 2. Playground sandbox & prompt generator
+                    page.goto(base + "/playground/", wait_until="networkidle")
+                    page.select_option("#sb-preset", "fixed")
+                    self.assertIn("PASS", page.locator("#sb-out-door").inner_text())
+                    page.select_option("#sb-units", "imperial")
+                    self.assertIn("'", page.locator("#sb-table-len-out").inner_text())
+                    page.fill("#pg-house", "Cedar Villa")
+                    self.assertIn("Cedar Villa", page.locator("#pg-prompt-out").inner_text())
+
+                    # 3. Orchard Fold 8,760-hour explorer
+                    page.goto(base + "/case-studies/orchard-fold/", wait_until="networkidle")
+                    page.click('[data-case-key="Original"]')
+                    self.assertEqual(page.locator("[data-kpi-peak]").inner_text(), "67.2 °C")
+                    self.assertEqual(page.locator('[data-season-val="Summer"]').inner_text(), "11.5%")
+                    page.click('[data-case-key="All-season design"]')
+                    self.assertEqual(page.locator("[data-kpi-peak]").inner_text(), "25.0 °C")
+                    self.assertEqual(page.locator('[data-season-val="Summer"]').inner_text(), "100.0%")
+
+                    # 4. Guides search filter
+                    page.goto(base + "/guides/", wait_until="networkidle")
+                    page.fill("[data-guide-search]", "EnergyPlus")
+                    self.assertNotIn("Showing 10", page.locator("[data-guide-count]").inner_text())
+
+                    # 5. Legacy redirect preserving hash
+                    page.goto(base + "/library.html#downloads", wait_until="networkidle")
+                    self.assertTrue(page.url.endswith("/case-studies/alder-cottage/#downloads"), page.url)
+
+                    ctx.close()
+                finally:
+                    browser.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main()
