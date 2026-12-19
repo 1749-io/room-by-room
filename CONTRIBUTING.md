@@ -17,7 +17,7 @@ Use a new output directory for each replay. Open the printed `Start here.html`. 
 
 | Location | Responsibility |
 | --- | --- |
-| [house.py](house.py) and [room_by_room/](room_by_room/) | Core project CLI (`room-by-room`), zero-dependency MCP server (`mcp_server.py`), environment checker (`doctor.py`), metric/imperial units (`units.py`), declarative parametric 2D/3D compiler (`parametric/`), visual local House Studio (`studio/`), revision safety and route/opening checks. |
+| [house.py](house.py) and [room_by_room/](room_by_room/) | Core project CLI (`room-by-room`), 15-tool zero-dependency MCP server (`mcp_server.py`), environment checker (`doctor.py`), metric/imperial units (`units.py`), declarative parametric 2D/3D compiler (`parametric/`), pure-Python physics pre-checks (`physics/`), visual local House Studio (`studio/`), revision safety and route/opening checks. |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [.claude-plugin/](.claude-plugin/) and [skills/](skills/) | Cross-harness agent instructions, plugin manifests and task-specific skills (including the 54-asset deterministic Blender library). |
 | [templates/](templates/) | The house dashboard, brief, room files and registers created by the CLI. Keep existing houses readable when adding a field. |
 | [tools/](tools/) and [site/](site/) | Static website generator (`build_site.py`), recipient pack renderers, and CI verification scripts (`check_docs.py`, `check_public_tree.py`, `check_workflow_changes.py`). |
@@ -30,6 +30,7 @@ Use a new output directory for each replay. Open the printed `Start here.html`. 
 
 | When the homeowner asks for | Start here | Evidence for the handover |
 | --- | --- | --- |
+| A floor plan, listing or sketch turned into an instant 2D/3D layout | [Parametric floorplan](skills/parametric-floorplan/SKILL.md) | Validated `house_spec` JSON, 2D SVG plan, offline 3D viewer, route clearances and FreeCAD/Blender scripts |
 | A change, trade-off or survey decision | [Renovation pack](skills/renovation-pack/SKILL.md) | Brief, permissions, responsible decision-maker and next evidence |
 | A measured alteration or occupied layout | [FreeCAD renovation](skills/freecad-renovation/SKILL.md) | Reopened native geometry, checked plan and section where required |
 | Does the furnished room work for the people using it? | [Living in the Room](skills/living-in-the-room/SKILL.md) | Occupied use, obstacle and photo findings |

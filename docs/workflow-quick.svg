@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1060" role="document" aria-labelledby="title description" height="8001" viewBox="0 0 1060 8001">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1060" role="document" aria-labelledby="title description" height="8023" viewBox="0 0 1060 8023">
   <title id="title">Room design at a glance</title>
   <desc id="description">A quick reference for the renovation-pack, FreeCAD and Blender skills, including the occupied walkthrough and correction paths.</desc>
   <style>a { cursor: pointer } a:focus, a:hover { outline: 2px solid #165D52 } a:hover .node text, a:focus .node text { text-decoration: underline }</style>
-  <rect x="0" y="0" width="1060" height="8001" fill="#FAF8F2" rx="0" />
+  <rect x="0" y="0" width="1060" height="8023" fill="#FAF8F2" rx="0" />
   <rect x="0" y="0" width="1060" height="131" fill="#173D39" rx="0" />
   <text x="48" y="34" fill="#C7DFCE" font-size="13" font-family="Arial, Helvetica, sans-serif" font-weight="bold" letter-spacing="2.6">HOUSE RENOVATIONS</text>
   <text x="48" y="86" fill="#FFFFFF" font-size="43" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Room design at a glance</text>
@@ -1101,18 +1101,19 @@
       <text x="897" y="7751" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
     <text x="48" y="7780" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="7780" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD BIM and TechDraw overlay the storeys and section the opening. For a commissioned</text>
-    <text x="170" y="7802" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">analysis with verified inputs, PyNite models the beam or frame and FreeCAD FEM runs CalculiX to</text>
-    <text x="170" y="7824" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">inspect stress and deflection. Return support dimensions to the occupied plan.</text>
+    <text x="170" y="7780" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD BIM and TechDraw overlay the storeys and section the opening. Use `room-by-room physics</text>
+    <text x="170" y="7802" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">beam` for an immediate trial UK UB or US W-shape pre-check SVG. For a commissioned analysis</text>
+    <text x="170" y="7824" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">with verified inputs, PyNite models the beam or frame and FreeCAD FEM runs CalculiX to inspect</text>
+    <text x="170" y="7846" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">stress and deflection. Return support dimensions to the occupied plan.</text>
   </g>
   <g id="orchard-house">
-    <text x="48" y="7876" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Orchard House</text>
+    <text x="48" y="7898" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Orchard House</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="7876" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="7898" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="7905" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="7905" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD MCP inserts the returned pier. Shapely and NetworkX retest the occupied route. The</text>
-    <text x="170" y="7927" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">tender comparison and bathroom programme carry the resulting cost and timing into the house</text>
-    <text x="170" y="7949" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">decision.</text>
+    <text x="48" y="7927" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="7927" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD MCP inserts the returned pier. Shapely and NetworkX retest the occupied route. The</text>
+    <text x="170" y="7949" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">tender comparison and bathroom programme carry the resulting cost and timing into the house</text>
+    <text x="170" y="7971" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">decision.</text>
   </g>
 </svg>

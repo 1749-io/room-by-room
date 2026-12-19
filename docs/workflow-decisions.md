@@ -212,7 +212,7 @@ Where the commission extends to construction, record variations, as-built change
 
 | Route | What happens |
 | --- | --- |
-| Tools | FreeCAD BIM and TechDraw overlay the storeys and section the opening. For a commissioned analysis with verified inputs, PyNite models the beam or frame and FreeCAD FEM runs CalculiX to inspect stress and deflection. Return support dimensions to the occupied plan. |
+| Tools | FreeCAD BIM and TechDraw overlay the storeys and section the opening. Use `room-by-room physics beam` for an immediate trial UK UB or US W-shape pre-check SVG. For a commissioned analysis with verified inputs, PyNite models the beam or frame and FreeCAD FEM runs CalculiX to inspect stress and deflection. Return support dimensions to the occupied plan. |
 | Check | “Can we open the kitchen up?” triggers a structural review even if nobody mentions a beam. Overlay the affected storeys and cut a section through the proposed opening. Identify the upper wall, floor and roof, unknown bearings, supports below, cabinets and routes. |
 | Next review or output | Engineer enquiry / Proposed CAD |
 | Return destinations | Existing CAD / Proposed CAD / Whole house |
