@@ -527,11 +527,11 @@
       <text x="897" y="2423" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
     <text x="48" y="2452" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="2452" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack, the 22-tool built-in MCP server (`room-by-room-mcp`), the property listing</text>
-    <text x="170" y="2474" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">dimension parser (`parse_listing_dimensions`), and `room-by-room` / `house.py` start, list,</text>
-    <text x="170" y="2496" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">add-room and doctor capture the original sources, market units, household routines and budget.</text>
-    <text x="170" y="2518" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">The checklist, status, history and local House Studio bring survey evidence and outstanding</text>
-    <text x="170" y="2540" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">reviews together.</text>
+    <text x="170" y="2452" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack, the 24-tool built-in MCP server (`room-by-room-mcp`), the property listing</text>
+    <text x="170" y="2474" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">dimension parser (`parse_listing_dimensions`), the UK/US consents pre-screener</text>
+    <text x="170" y="2496" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">(`screen_planning_consents`), and `room-by-room` / `house.py` start, list, add-room and doctor</text>
+    <text x="170" y="2518" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">capture the original sources, market units, household routines and budget. The checklist,</text>
+    <text x="170" y="2540" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">status, history and local House Studio bring survey evidence and outstanding reviews together.</text>
   </g>
   <g id="scope">
     <text x="48" y="2592" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Scope</text>

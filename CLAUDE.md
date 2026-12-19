@@ -11,6 +11,7 @@ Read [AGENTS.md](AGENTS.md) for the complete renovation workflow, review gates a
    - `compile_floorplan` and `export_ifc4` turn a declarative `house_spec` JSON into a dimensioned 2D SVG plan, an `IfcOpenShell`-verified ISO-10303-21 IFC4 BIM `.ifc` file, an interactive offline 3D WebGL viewer, `.routes.json` clearance checks, and native FreeCAD + Blender build scripts (plus headless cutaway PNGs via `render_blender_cutaway`).
    - `optimise_layout` and `audit_ergonomics` search valid furniture placements (keeping `"fixed"` plumbing/appliances locked) and score clearances, sightlines and turning circles.
    - `analyse_mep` and `physics_*` run zero-dependency pre-checks for lighting/wet zones/drainage/ventilation, trial steel beams, solar shading, PV, thermal comfort and phasing.
+   - `diff_floorplans` compares before vs after `house_spec` revisions with red/green alteration SVGs and fixed-item violation checks, and `screen_planning_consents` pre-screens UK GPDO/Party Wall/Building Regs and US IRC/HOA permits.
    - `list_assets` queries the 54-asset deterministic Blender parametric furniture and fitting catalogue.
    - `export_studio` or `room-by-room studio` opens the live visual House Studio (with embedded Ergonomics & Livability audit badges) for the homeowner.
 3. All task-specific skills live under `skills/` (routing table in [CONTRIBUTING.md](CONTRIBUTING.md#route-a-request)).
