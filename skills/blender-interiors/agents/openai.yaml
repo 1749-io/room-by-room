@@ -1,0 +1,3 @@
+interface:
+  display_name: "Blender Interiors"
+  short_description: "Furnish checked CAD shells in Blender using deterministic room assets and camera checks"

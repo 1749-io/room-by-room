@@ -10,7 +10,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | Renovation Pack and house.py start, list and add-room capture the original sources, household routines and budget. The checklist, status and history commands bring survey evidence and outstanding reviews together. |
+| Tools | Renovation Pack, the built-in MCP server (`room-by-room-mcp`), and `room-by-room` / `house.py` start, list, add-room and doctor capture the original sources, market units, household routines and budget. The checklist, status, history and local House Studio bring survey evidence and outstanding reviews together. |
 | Check | On a new house, preserve the original brief, plans and photos. Create CHECKLIST.md at intake. On resuming, read it with history, dashboard, brief, decisions and room reviews. Record household routines, shared seats and routes, retained pieces, shopping, budget and commissioned outputs. |
 | Next review or output | Scope / Existing CAD / Buyer assessment |
 | Return destinations | Brief |
@@ -48,7 +48,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | FreeCAD MCP builds and reopens the measured shell. BIM and TechDraw show levels, openings and sections. IfcOpenShell checks supplied IFC units and placement. Resolve survey discrepancies against the original evidence. |
+| Tools | FreeCAD MCP (or headless `freecadcmd` scripts emitted by the declarative parametric compiler) builds and reopens the measured shell. BIM and TechDraw show levels, openings and sections. IfcOpenShell checks supplied IFC units and placement. Resolve survey discrepancies against the original evidence. |
 | Check | FreeCAD MCP reopens the baseline. Compare scale, axes, storeys, openings, stairs, services and obstructions with photos, plan and sections. Mark provisional measurements. Assess actual routes through occupied thresholds and report their limiting pinch. |
 | Next review or output | Furniture study / Proposed CAD / Buyer assessment |
 | Return destinations | Existing CAD / Scope |
@@ -60,7 +60,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | Run house.py check-study on the shell revision. Blender MCP places dimensioned furniture in the unrendered scene. The room asset library builds each candidate at its stated size and reads the size back. Return candidate positions to FreeCAD for the occupied test. |
+| Tools | Run house.py check-study on the shell revision. Blender MCP (or headless Blender builds from the parametric compiler) places dimensioned furniture in the unrendered scene. The 54-asset deterministic room library builds each candidate at its stated size and reads the size back. Return candidate positions to FreeCAD for the occupied test. |
 | Check | Run check-study with the actual shell revision and inspect the visual instructions. A render-only hold permits an otherwise authorised viewport study. CAD-only or all-visual instructions keep exploration in FreeCAD. |
 | Next review or output | Proposed CAD |
 | Return destinations | Existing CAD / Furniture study |
@@ -72,7 +72,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | FreeCAD MCP and TechDraw show the occupied plan and sections. Shapely and GEOS measure clearances. NetworkX traces connected journeys. Use check-routes, check-openings and check-layout against the current geometry. |
+| Tools | FreeCAD MCP, TechDraw and the parametric 2D SVG / 3D viewer compiler show the occupied plan and sections. Shapely and GEOS measure clearances. NetworkX traces connected journeys. Use check-routes, check-openings and check-layout against the current geometry. |
 | Check | On one reopened CAD plan show intent, use, journey and whole-room findings together. Test every declared position, actual shared furniture outline, operating fronts, seat views, reach, door swings and simultaneous routes. Check sections for height. Compare permitted options on the same routine. For a highly glazed space, review external shadows, seated glare, summer heat and winter cold before furnishing. |
 | Next review or output | Visual permission / CAD-only issue |
 | Return destinations | Scope / Proposed CAD / Existing CAD |
@@ -98,7 +98,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | Blender MCP places and counts the selected objects. A room asset library stand-in represents a selected product only where it matches that product's distinctive form. After the last accessory, reopen the scene. Living in the Room uses the route solver and opening measurements before the camera is rendered. |
+| Tools | Blender MCP and headless Blender scripts place and count the selected objects using the 54-asset deterministic room library. A library stand-in represents a selected product only where it matches that product's distinctive form. After the last accessory, reopen the scene. Living in the Room uses the route solver and opening measurements before the camera is rendered. |
 | Check | Match CAD units, axes, two identifiable features, boundaries and openings. Trace each seat approach and exit with adjacent places occupied. Test plants, door travel and cupboard access. Once the walkthrough passes, render and inspect the named camera and reverse view for placement, clipping, hidden items and light. |
 | Next review or output | Products |
 | Return destinations | Blender / Existing CAD / Proposed CAD |
@@ -160,7 +160,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | Renovation Pack connects affected rooms, shared routes, quotes, orders and budget. Python tender comparisons and a shopping workbook reconcile quantities, exclusions and allowances. |
+| Tools | Renovation Pack connects affected rooms, shared routes, quotes, orders and budget. Use `room-by-room budget` for dated UK/US/EU/CA/AU planning allowances and `room-by-room audit` for ergonomic clearance checks. Python tender comparisons and a shopping workbook reconcile quantities, exclusions and allowances. |
 | Check | Track shared structure, services, consent, surveys, costs and occupancy on the dashboard. Use the same revision for tender comparisons. Reconcile VAT, exclusions, provisional sums, delivery, substitutions and reserve. Check access, cooking, WC, washing and heat in each affected phase. |
 | Next review or output | Priced package / Occupied works |
 | Return destinations | Whole house / Proposed CAD / Consent |
@@ -172,7 +172,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | Use house.py checklist and save-revision to issue the reviewed work. For a photo pack, check-room-photos and check-house-photos verify the evidence, then pack-house-photos assembles it. PDF and workbook tools prepare the recipient files. |
+| Tools | Use house.py checklist and save-revision to issue the reviewed work, and `room-by-room studio` to present the live or offline House Studio alongside it. For a photo pack, check-room-photos and check-house-photos verify the evidence, then pack-house-photos assembles it. PDF and workbook tools prepare the recipient files. |
 | Check | Inspect the actual exported drawings and presentation. Reopen the native files, test the named camera where commissioned, compare image pairs, reconcile quantities and costs, extract the archive and check the recipient’s scope. |
 | Next review or output | Issued pack / Completion |
 | Return destinations | Handover / Affected review |
@@ -212,7 +212,7 @@ Where the commission extends to construction, record variations, as-built change
 
 | Route | What happens |
 | --- | --- |
-| Tools | FreeCAD BIM and TechDraw overlay the storeys and section the opening. For a commissioned analysis with verified inputs, PyNite models the beam or frame and FreeCAD FEM runs CalculiX to inspect stress and deflection. Return support dimensions to the occupied plan. |
+| Tools | FreeCAD BIM and TechDraw overlay the storeys and section the opening. Use `room-by-room physics beam` for an immediate trial UK UB or US W-shape pre-check SVG. For a commissioned analysis with verified inputs, PyNite models the beam or frame and FreeCAD FEM runs CalculiX to inspect stress and deflection. Return support dimensions to the occupied plan. |
 | Check | “Can we open the kitchen up?” triggers a structural review even if nobody mentions a beam. Overlay the affected storeys and cut a section through the proposed opening. Identify the upper wall, floor and roof, unknown bearings, supports below, cabinets and routes. |
 | Next review or output | Engineer enquiry / Proposed CAD |
 | Return destinations | Existing CAD / Proposed CAD / Whole house |

@@ -29,6 +29,69 @@
       "options": {"seat_height_mm": 485},
       "finishes": {"frame": "oak", "pad": "linen"}
     },
+    "sofa_three_seat": {
+      "summary": "Three-seat upholstered sofa with low plinth, wide arms, three seat cushions and three back cushions.",
+      "module": "seating",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [2200, 950, 840], "min": [1700, 780, 700], "max": [2800, 1150, 1020]},
+      "options": {"seat_height_mm": 440, "arm_height_mm": 620},
+      "finishes": {"upholstery": "velvet_forest", "cushions": "velvet_forest", "feet": "walnut"}
+    },
+    "sofa_two_seat": {
+      "summary": "Two-seat upholstered sofa with low plinth, arms, two seat cushions and two back cushions.",
+      "module": "seating",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [1650, 920, 840], "min": [1250, 750, 700], "max": [2000, 1100, 1020]},
+      "options": {"seat_height_mm": 440, "arm_height_mm": 620},
+      "finishes": {"upholstery": "oatmeal", "cushions": "oatmeal", "feet": "oak"}
+    },
+    "corner_sofa": {
+      "summary": "L-shaped corner sofa with a main run along the back and a chaise return projecting forward on the +X side.",
+      "module": "seating",
+      "size_means": "overall width, overall depth including chaise and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [2600, 1700, 840], "min": [2000, 1300, 700], "max": [3600, 2400, 1020]},
+      "options": {"seat_height_mm": 440, "arm_height_mm": 620, "chaise_width_mm": 900},
+      "finishes": {"upholstery": "charcoal", "cushions": "charcoal", "feet": "black"}
+    },
+    "ottoman": {
+      "summary": "Upholstered footstool or ottoman with a softened seat cushion on a low base and four feet.",
+      "module": "seating",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor",
+      "size": {"default": [900, 650, 420], "min": [400, 400, 300], "max": [1400, 1100, 520]},
+      "options": {"foot_height_mm": 80},
+      "finishes": {"upholstery": "velvet_ochre", "feet": "walnut"}
+    },
+    "bar_stool": {
+      "summary": "Counter or bar stool with a padded seat, low backrest, four slim legs and a perimeter footrest.",
+      "module": "seating",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [440, 460, 920], "min": [360, 360, 740], "max": [560, 560, 1120]},
+      "options": {"seat_height_mm": 660},
+      "finishes": {"frame": "black", "seat": "oak"}
+    },
+    "bench": {
+      "summary": "Timber dining or hallway bench with a solid seat top, four square legs and lower stretchers.",
+      "module": "seating",
+      "size_means": "overall width along X, depth along Y and height",
+      "origin": "centre of the footprint on the floor",
+      "size": {"default": [1400, 380, 450], "min": [800, 300, 380], "max": [2400, 500, 520]},
+      "options": {"top_thickness_mm": 38},
+      "finishes": {"top": "oak", "legs": "oak"}
+    },
+    "office_chair": {
+      "summary": "Task office chair with a five-star wheeled base, gas column, cushioned seat, armrests and backrest.",
+      "module": "seating",
+      "size_means": "overall width across arms, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [640, 620, 980], "min": [520, 520, 820], "max": [760, 740, 1200]},
+      "options": {"seat_height_mm": 470, "arm_height_mm": 660},
+      "finishes": {"upholstery": "charcoal", "frame": "black"}
+    },
     "dining_table": {
       "summary": "Rectangular table: a top on four square legs set in from the corners.",
       "module": "tables",
@@ -55,6 +118,231 @@
       "size": {"default": [400, 400, 500], "min": [250, 250, 350], "max": [800, 800, 750]},
       "options": {"top_thickness_mm": 30},
       "finishes": {"top": "oak", "stem": "black"}
+    },
+    "round_dining_table": {
+      "summary": "Round dining table: a circular top on a tapered central pedestal column and circular base.",
+      "module": "tables",
+      "size_means": "diameter, the same diameter again, and height",
+      "origin": "centre of the footprint on the floor",
+      "size": {"default": [1200, 1200, 750], "min": [800, 800, 680], "max": [1800, 1800, 820]},
+      "options": {"top_thickness_mm": 35},
+      "finishes": {"top": "oak", "base": "oak"}
+    },
+    "coffee_table": {
+      "summary": "Low rectangular coffee table with a bevelled top, four slender legs and an open lower shelf.",
+      "module": "tables",
+      "size_means": "overall width along X, depth along Y and height",
+      "origin": "centre of the footprint on the floor",
+      "size": {"default": [1200, 650, 420], "min": [600, 400, 300], "max": [1800, 1100, 550]},
+      "options": {"top_thickness_mm": 30, "shelf_height_mm": 140},
+      "finishes": {"top": "walnut", "frame": "black"}
+    },
+    "desk": {
+      "summary": "Writing or home-office desk with a rectangular top, modesty apron, left legs and right three-drawer pedestal.",
+      "module": "tables",
+      "size_means": "overall width along X, depth along Y and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [1400, 700, 740], "min": [900, 500, 680], "max": [2000, 900, 820]},
+      "options": {"top_thickness_mm": 30, "pedestal_width_mm": 400},
+      "finishes": {"top": "oak", "frame": "black", "handles": "brass"}
+    },
+    "console_table": {
+      "summary": "Narrow hallway console table with a slim top, four tall legs and a recessed lower shelf.",
+      "module": "tables",
+      "size_means": "overall width along X, depth along Y and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [1200, 350, 800], "min": [700, 240, 700], "max": [1800, 480, 920]},
+      "options": {"top_thickness_mm": 28},
+      "finishes": {"top": "marble", "frame": "brass"}
+    },
+    "bookcase": {
+      "summary": "Tall open bookcase with side gables, plinth, cornice top, back panel and evenly spaced shelves.",
+      "module": "tables",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [900, 340, 2000], "min": [500, 240, 900], "max": [1800, 480, 2600]},
+      "options": {"shelves": 5},
+      "finishes": {"carcass": "oak", "back": "painted_cream"}
+    },
+    "tv_unit": {
+      "summary": "Low media cabinet with closed end cupboards, a central open shelf bay and four slim legs.",
+      "module": "tables",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [1600, 420, 520], "min": [1000, 340, 380], "max": [2400, 550, 700]},
+      "options": {"leg_height_mm": 140},
+      "finishes": {"carcass": "walnut", "legs": "black", "handles": "brass"}
+    },
+    "wardrobe": {
+      "summary": "Full-height wardrobe with plinth, cornice top, flush doors and vertical bar handles.",
+      "module": "tables",
+      "size_means": "overall width, depth including handles and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [1200, 600, 2200], "min": [700, 500, 1800], "max": [2400, 700, 2600]},
+      "options": {"doors": 2},
+      "finishes": {"carcass": "painted_cream", "doors": "painted_cream", "handles": "brass"}
+    },
+    "chest_of_drawers": {
+      "summary": "Bedroom chest of drawers with solid top, plinth base, stacked drawer fronts and turned knobs.",
+      "module": "tables",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [900, 480, 1000], "min": [500, 380, 600], "max": [1600, 600, 1400]},
+      "options": {"drawers": 4},
+      "finishes": {"carcass": "oak", "drawers": "oak", "handles": "brass"}
+    },
+    "bedside_table": {
+      "summary": "Compact bedside cabinet with a solid top, two drawers, four legs and centred pulls.",
+      "module": "tables",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [480, 400, 560], "min": [340, 300, 420], "max": [650, 520, 720]},
+      "options": {"leg_height_mm": 150},
+      "finishes": {"carcass": "oak", "legs": "oak", "handles": "brass"}
+    },
+    "kitchen_base_unit": {
+      "summary": "Fitted kitchen base cupboard with recessed plinth, doors, bar handles and overhanging worktop.",
+      "module": "kitchen",
+      "size_means": "overall width, worktop depth and height to top of worktop",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [600, 620, 900], "min": [300, 550, 820], "max": [1200, 750, 960]},
+      "options": {"worktop_mm": 38, "plinth_mm": 150},
+      "finishes": {"carcass": "painted_sage", "worktop": "marble", "plinth": "painted_sage", "handles": "brass"}
+    },
+    "kitchen_wall_unit": {
+      "summary": "Wall-hung kitchen cupboard mounted above the worktop with flush doors and pulls.",
+      "module": "kitchen",
+      "size_means": "width, total depth including pulls and cupboard height",
+      "origin": "on the floor directly below the centre of the cupboard, front towards +Y",
+      "size": {"default": [600, 320, 720], "min": [300, 260, 400], "max": [1200, 420, 1000]},
+      "options": {"base_mm": 1400},
+      "finishes": {"carcass": "painted_sage", "handles": "brass"}
+    },
+    "kitchen_tall_unit": {
+      "summary": "Full-height kitchen housing unit with plinth, lower and upper cupboards and built-in eye-level oven.",
+      "module": "kitchen",
+      "size_means": "overall width, total depth including handles and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [600, 620, 2150], "min": [450, 550, 1900], "max": [1200, 720, 2500]},
+      "options": {"plinth_mm": 150},
+      "finishes": {"carcass": "painted_sage", "plinth": "painted_sage", "oven": "charcoal", "handles": "brass"}
+    },
+    "kitchen_island": {
+      "summary": "Freestanding kitchen island with cupboards on the -Y working face and a breakfast-bar overhang on +Y.",
+      "module": "kitchen",
+      "size_means": "overall width, overall worktop depth and height to top of worktop",
+      "origin": "centre of the footprint on the floor, breakfast-bar seating face towards +Y",
+      "size": {"default": [2000, 1000, 900], "min": [1000, 750, 840], "max": [3600, 1400, 960]},
+      "options": {"worktop_mm": 40, "overhang_mm": 280},
+      "finishes": {"carcass": "painted_navy", "worktop": "marble", "plinth": "painted_navy", "handles": "brass"}
+    },
+    "fridge_freezer": {
+      "summary": "Freestanding fridge-freezer with lower freezer door, upper fridge door and vertical bar handles.",
+      "module": "kitchen",
+      "size_means": "overall width, total depth including handles and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [600, 650, 1950], "min": [500, 550, 1400], "max": [1000, 800, 2200]},
+      "options": {"freezer_height_mm": 720},
+      "finishes": {"body": "stainless", "handles": "chrome", "base": "charcoal"}
+    },
+    "range_cooker": {
+      "summary": "Freestanding range cooker with twin ovens, control knobs, hob burners and rear upstand.",
+      "module": "kitchen",
+      "size_means": "overall width, total depth including handles and height to top of upstand",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [900, 620, 920], "min": [550, 550, 860], "max": [1200, 720, 980]},
+      "options": {"upstand_mm": 30},
+      "finishes": {"body": "charcoal", "hob": "stainless", "handles": "chrome", "glass": "glass"}
+    },
+    "kitchen_sink_unit": {
+      "summary": "Kitchen sink base cupboard with framed worktop cutout, recessed stainless bowl and deck mixer tap.",
+      "module": "kitchen",
+      "size_means": "overall width, worktop depth and overall height to top of tap",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [1000, 620, 1140], "min": [600, 550, 1020], "max": [1400, 750, 1260]},
+      "options": {"worktop_height_mm": 900, "plinth_mm": 150},
+      "finishes": {"carcass": "painted_sage", "worktop": "marble", "sink": "stainless", "tap": "chrome", "handles": "brass"}
+    },
+    "dishwasher": {
+      "summary": "Under-counter dishwasher with recessed plinth, front door, upper control fascia and flush grip.",
+      "module": "kitchen",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [600, 600, 850], "min": [450, 540, 800], "max": [650, 660, 900]},
+      "options": {"plinth_mm": 120},
+      "finishes": {"body": "stainless", "fascia": "charcoal", "plinth": "black"}
+    },
+    "bathtub": {
+      "summary": "Rectangular bath with outer skirt panels, wide flat rim, recessed interior well and waste fittings.",
+      "module": "bathroom",
+      "size_means": "length along X, width along Y and height to rim",
+      "origin": "centre of the footprint on the floor, long side along X",
+      "size": {"default": [1700, 750, 560], "min": [1300, 650, 480], "max": [2000, 950, 680]},
+      "options": {"rim_mm": 70},
+      "finishes": {"tub": "ceramic", "tap": "chrome"}
+    },
+    "walk_in_shower": {
+      "summary": "Walk-in shower enclosure with low-profile tray, framed glass screen, riser rail and rain head.",
+      "module": "bathroom",
+      "size_means": "overall width, depth and screen height",
+      "origin": "centre of the footprint on the floor, entry opening towards +Y",
+      "size": {"default": [1200, 900, 2050], "min": [900, 750, 1900], "max": [1800, 1200, 2300]},
+      "options": {"tray_mm": 45, "entry_mm": 450},
+      "finishes": {"tray": "ceramic", "frame": "black", "glass": "glass", "fixtures": "chrome"}
+    },
+    "vanity_unit": {
+      "summary": "Bathroom vanity cabinet with double drawers, recessed ceramic basin and pillar mixer tap.",
+      "module": "bathroom",
+      "size_means": "overall width, basin depth and height to top of tap",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [800, 480, 980], "min": [450, 360, 920], "max": [1600, 600, 1080]},
+      "options": {"basin_height_mm": 840},
+      "finishes": {"carcass": "painted_navy", "basin": "ceramic", "tap": "chrome", "handles": "brass"}
+    },
+    "toilet": {
+      "summary": "Close-coupled WC with rear cistern, dual flush button, pedestal base, contoured bowl and closed lid.",
+      "module": "bathroom",
+      "size_means": "overall width across cistern, projection depth and cistern height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [380, 660, 800], "min": [340, 560, 720], "max": [460, 780, 900]},
+      "options": {"seat_height_mm": 420},
+      "finishes": {"ceramic": "ceramic", "flush": "chrome"}
+    },
+    "towel_rail": {
+      "summary": "Wall-mounted heated ladder towel rail with vertical collectors, cross bars and wall brackets.",
+      "module": "bathroom",
+      "size_means": "width, projection from wall and rail height",
+      "origin": "on the floor directly below the centre of the rail, front towards +Y",
+      "size": {"default": [500, 100, 1200], "min": [350, 70, 600], "max": [800, 150, 1800]},
+      "options": {"base_mm": 700, "bars": 12},
+      "finishes": {"rail": "chrome"}
+    },
+    "double_bed": {
+      "summary": "Double or king bed with upholstered headboard, timber base frame, mattress, duvet and two pillows.",
+      "module": "bedroom",
+      "size_means": "overall width, overall length and headboard height",
+      "origin": "centre of the footprint on the floor, foot of the bed towards +Y",
+      "size": {"default": [1600, 2100, 1100], "min": [1350, 1900, 850], "max": [2100, 2300, 1450]},
+      "options": {"mattress_top_mm": 580},
+      "finishes": {"frame": "oak", "headboard": "oatmeal", "mattress": "mattress", "bedding": "bedding"}
+    },
+    "single_bed": {
+      "summary": "Single bed with headboard, timber base frame, mattress, duvet and centred pillow.",
+      "module": "bedroom",
+      "size_means": "overall width, overall length and headboard height",
+      "origin": "centre of the footprint on the floor, foot of the bed towards +Y",
+      "size": {"default": [1000, 2000, 1000], "min": [800, 1750, 780], "max": [1250, 2200, 1300]},
+      "options": {"mattress_top_mm": 540},
+      "finishes": {"frame": "oak", "headboard": "painted_cream", "mattress": "mattress", "bedding": "bedding"}
+    },
+    "bunk_bed": {
+      "summary": "Twin-tier bunk bed with four full-height corner posts, two mattresses, guard rails and a side ladder.",
+      "module": "bedroom",
+      "size_means": "overall width, overall length and post height",
+      "origin": "centre of the footprint on the floor, foot towards +Y and ladder on +X",
+      "size": {"default": [1020, 2020, 1680], "min": [850, 1800, 1500], "max": [1300, 2200, 2000]},
+      "options": {"lower_mattress_mm": 440, "upper_mattress_mm": 1280},
+      "finishes": {"frame": "oak", "mattress": "mattress", "bedding": "bedding"}
     },
     "pendant": {
       "summary": "Drum pendant on a flex with a glowing diffuser and an optional point light.",
@@ -83,6 +371,78 @@
       "options": {"stile_mm": 60, "bottom_rail_mm": 100},
       "finishes": {"frame": "frame", "pane": "glass"}
     },
+    "panel_door_leaf": {
+      "summary": "Solid four-panel interior door leaf with stiles, rails, recessed panels and flush latch roses.",
+      "module": "fittings",
+      "size_means": "leaf width along X, leaf thickness and height",
+      "origin": "centre of the leaf on the floor",
+      "size": {"default": [838, 44, 1981], "min": [500, 30, 1750], "max": [1100, 70, 2400]},
+      "options": {"stile_mm": 100, "bottom_rail_mm": 180},
+      "finishes": {"door": "white", "hardware": "brass"}
+    },
+    "radiator": {
+      "summary": "Wall-mounted double-panel convector radiator with fluted front, top grille and twin end valves.",
+      "module": "fittings",
+      "size_means": "overall width across valves, projection from wall and height",
+      "origin": "on the floor directly below the centre of the radiator, front towards +Y",
+      "size": {"default": [1200, 100, 600], "min": [400, 70, 300], "max": [2400, 180, 2000]},
+      "options": {"base_mm": 120},
+      "finishes": {"body": "white", "valves": "chrome"}
+    },
+    "fireplace_surround": {
+      "summary": "Fireplace surround with raised hearth, outer jambs, frieze, projecting mantel shelf and recessed firebox.",
+      "module": "fittings",
+      "size_means": "overall hearth width, hearth projection and height to top of mantel",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [1400, 380, 1180], "min": [900, 240, 900], "max": [2000, 550, 1500]},
+      "options": {"hearth_mm": 55, "opening_width_mm": 560, "opening_height_mm": 700},
+      "finishes": {"surround": "marble", "hearth": "slate", "firebox": "charcoal"}
+    },
+    "curtain_pair": {
+      "summary": "Pair of pleated curtains hanging from a wall-bracketed pole with end finials.",
+      "module": "fittings",
+      "size_means": "overall width across finials, projection from wall and drop height to top of finials",
+      "origin": "on the floor directly below the centre of the pole, front towards +Y",
+      "size": {"default": [1800, 140, 2150], "min": [800, 90, 1100], "max": [4200, 220, 2900]},
+      "options": {"bottom_mm": 20, "open_ratio": 0.55},
+      "finishes": {"fabric": "oatmeal", "pole": "brass"}
+    },
+    "rug": {
+      "summary": "Flat-weave or piled rectangular floor rug with a contrasting perimeter border.",
+      "module": "fittings",
+      "size_means": "overall width along X, depth along Y and pile thickness",
+      "origin": "centre of the footprint on the floor",
+      "size": {"default": [2400, 1700, 18], "min": [800, 600, 8], "max": [4500, 3500, 40]},
+      "options": {"border_mm": 60},
+      "finishes": {"pile": "oatmeal", "border": "rust"}
+    },
+    "wall_mirror": {
+      "summary": "Framed rectangular wall mirror mounted at a stated height above the floor.",
+      "module": "fittings",
+      "size_means": "overall width, frame depth and height",
+      "origin": "on the floor directly below the centre of the mirror, reflective face towards +Y",
+      "size": {"default": [800, 35, 1000], "min": [350, 20, 450], "max": [1800, 80, 2000]},
+      "options": {"base_mm": 1050, "frame_mm": 35},
+      "finishes": {"frame": "brass", "glass": "mirror"}
+    },
+    "framed_artwork": {
+      "summary": "Framed wall print or painting centred at eye height, with outer frame, mount and artwork panel.",
+      "module": "fittings",
+      "size_means": "overall width, frame depth and height",
+      "origin": "on the floor directly below the centre of the picture, front towards +Y",
+      "size": {"default": [700, 35, 900], "min": [250, 20, 250], "max": [1800, 80, 1800]},
+      "options": {"centre_height_mm": 1500, "frame_mm": 30},
+      "finishes": {"frame": "oak", "mount": "white", "artwork": "terracotta"}
+    },
+    "floor_lamp": {
+      "summary": "Standing floor lamp with weighted circular base, slim stem, tapered shade and optional point light.",
+      "module": "fittings",
+      "size_means": "shade diameter, the same diameter again, and overall height",
+      "origin": "centre of the footprint on the floor",
+      "size": {"default": [420, 420, 1650], "min": [260, 260, 1200], "max": [650, 650, 2100]},
+      "options": {"shade_height_mm": 320, "light_watts": 30},
+      "finishes": {"base": "brass", "shade": "oatmeal", "diffuser": "lamp"}
+    },
     "tree": {
       "summary": "Tree for context through glazing: a trunk under three rounded canopy masses, at a surveyed height.",
       "module": "garden",
@@ -100,6 +460,33 @@
       "size": {"default": [3000, 700, 1900], "min": [500, 300, 500], "max": [40000, 2000, 4000]},
       "options": {},
       "finishes": {"foliage": "hedge"}
+    },
+    "planter_pot": {
+      "summary": "Tapered terracotta or stone planter pot filled with soil and rounded evergreen foliage.",
+      "module": "garden",
+      "size_means": "foliage diameter, the same diameter again, and overall height",
+      "origin": "centre of the footprint on the floor",
+      "size": {"default": [500, 500, 900], "min": [260, 260, 400], "max": [1000, 1000, 2000]},
+      "options": {"pot_ratio": 0.45},
+      "finishes": {"pot": "terracotta", "soil": "bark", "foliage": "leaf"}
+    },
+    "garden_bench": {
+      "summary": "Slatted timber garden bench with armrests, backrest, corner posts and lower stretchers.",
+      "module": "garden",
+      "size_means": "overall width, depth and height",
+      "origin": "centre of the footprint on the floor, front towards +Y",
+      "size": {"default": [1500, 620, 860], "min": [1000, 520, 740], "max": [2200, 740, 980]},
+      "options": {"seat_height_mm": 440, "arm_height_mm": 640},
+      "finishes": {"timber": "oak", "frame": "charcoal"}
+    },
+    "patio_table": {
+      "summary": "Outdoor slatted dining table with timber top planks, central parasol collar and four-leg frame.",
+      "module": "garden",
+      "size_means": "overall width along X, depth along Y and height",
+      "origin": "centre of the footprint on the floor",
+      "size": {"default": [1800, 950, 740], "min": [800, 700, 680], "max": [2800, 1200, 800]},
+      "options": {"slats": 6},
+      "finishes": {"top": "oak", "frame": "charcoal"}
     }
   }
 }

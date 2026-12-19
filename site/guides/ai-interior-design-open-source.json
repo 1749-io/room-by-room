@@ -1,0 +1,79 @@
+{
+  "slug": "ai-interior-design-open-source",
+  "title": "Open-Source AI Interior Design vs Hallucinated Photo Filters",
+  "meta_title": "Open-Source AI Interior Design vs Hallucinated Photo Filters | Room by Room",
+  "description": "Why one-click AI room makeover apps fail real renovations by distorting dimensions and erasing doors, and how grounded open-source CAD + Blender + audited AI fixes it.",
+  "category": "Setup & AI",
+  "reading_time": "8 min read",
+  "hero_image": "assets/ryecroft/cons-photo.jpg",
+  "hero_alt": "Verified AI concept photo of the rebuilt Ryecroft conservatory matching FreeCAD and Blender geometry",
+  "hero_caption": "A grounded AI concept photo: 1,540 mm sliding doors, two 740 mm rattan armchairs and garden trees all locked to real FreeCAD and Blender geometry.",
+  "summary": "One-click AI interior design apps turn a photo of your spare room into glossy fantasy in ten seconds, then leave you unable to build any of it. Learn how grounding AI concepts in open-source FreeCAD, Blender and audited schedules produces rooms you can actually buy and construct.",
+  "howto_total_time": "PT25M",
+  "howto_steps": [
+    {
+      "name": "Spot the five classic hallucinations in AI room filters",
+      "text": "Audit any AI makeover image for stretched walls, missing radiators or doors, impossible window mullions, unbuyable mystery furniture and blocked walking routes."
+    },
+    {
+      "name": "Lock the architectural shell in open-source parametric CAD first",
+      "text": "Capture true wall lengths, ceiling height, door swings and fixed services in FreeCAD (or compile a parametric house_spec JSON) before generating a single decorative render."
+    },
+    {
+      "name": "Render an eye-level Blender camera with real product dimensions",
+      "text": "Place chairs, tables, shelves and lights at their genuine supplier millimetres or inches so perspective and spatial crowding are mathematically honest."
+    },
+    {
+      "name": "Use AI strictly for surface finish and lighting realism",
+      "text": "Feed the verified Blender camera as the sole image input to add natural linen weave, timber grain and soft daylight without altering a single opening or clearance."
+    },
+    {
+      "name": "Hold and fix every discrepancy side by side",
+      "text": "Compare the AI photo directly beside its Blender camera and reject any frame where an opening vanished or furniture scale drifted."
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-photo-filter-trap",
+      "heading": "The expensive trap behind one-click AI room makeover apps",
+      "body_html": "<p>Search for AI interior design and you will find dozens of paid web apps promising to restyle your room from a single phone snapshot. They feel magical for thirty seconds, right up until you try to show the image to a carpenter, decorator or spouse. Look closely at almost any pure photo-filter output and the same five failures appear again and again:</p><ol><li><strong>Rubber walls and phantom square metres:</strong> To fit a Pinterest-worthy kitchen island or three-seat sofa, diffusion models quietly stretch a 3.2 m wall into 4.6 m.</li><li><strong>Erased radiators, boilers and doors:</strong> Inconvenient doors, loft hatches, soil-pipe boxings and central heating radiators simply vanish into smooth Venetian plaster.</li><li><strong>Impossible clearances:</strong> A dining chair looks charming in perspective, yet in plan view there is only 240 mm between the chair back and the patio door.</li><li><strong>Unbuyable mystery furniture:</strong> The oak sideboard looks lovely, but no retailer sells it, its dimensions do not exist and you have no shopping schedule.</li><li><strong>Zero buildability or trade handoff:</strong> You cannot send a compressed JPEG to a builder or architect and ask them to price a steel beam, move a socket or order paint.</li></ol>"
+    },
+    {
+      "id": "grounded-pipeline",
+      "heading": "How Room by Room replaces guesswork with a three-stage verification pipeline",
+      "body_html": "<p>Room by Room flips the workflow upside down. Instead of letting an image generator invent your architecture, open-source engineering tools own every geometric and physical fact while AI handles coordination, scripting and photographic material finishing:</p><div class=\"table-wrap\" style=\"margin:1.25rem 0;\"><table><thead><tr><th>Stage</th><th>What owns truth</th><th>What gets verified</th></tr></thead><tbody><tr><td><strong>Stage 1: CAD &amp; Physics</strong></td><td>FreeCAD, Shapely, NetworkX, PyNite, CalculiX, EnergyPlus</td><td>Room lengths, door sweeps, 850 mm routes, beam deflection, seasonal comfort</td></tr><tr><td><strong>Stage 2: 3D Camera</strong></td><td>Blender + deterministic parametric asset catalogue</td><td>Exact furniture sizes (0.005 mm CAD error), chair facing, eye-level framing</td></tr><tr><td><strong>Stage 3: Audited AI Photo</strong></td><td>Reference-image editing anchored strictly to Blender PNG</td><td>Timber grain, fabric texture and daylight audited pixel-by-pixel against Stage 2</td></tr></tbody></table></div><p>Try dragging the 3-stage slider on the <a href=\"{{root}}index.html\">Room by Room homepage</a> or inspect the side-by-side <a href=\"{{root}}case-studies/alder-cottage/index.html\">Alder Cottage library comparison</a> to see how Stage 2 and Stage 3 align down to every window mullion and shelf upright.</p>"
+    },
+    {
+      "id": "open-source-ownership",
+      "heading": "Why open-source and local-first matter for your home",
+      "body_html": "<p>Renovations span months or years. Proprietary SaaS room planners lock your floor plans behind monthly subscriptions, restrict export formats to low-resolution PNGs, and upload private interior photographs of your family's home to third-party training pipelines. Room by Room is released under the <strong>MIT licence</strong> and runs locally with open-standard file formats:</p><ul><li><strong><code>.FCStd</code> and <code>IFC4</code></strong> open natively in FreeCAD, Revit, ArchiCAD and Vectorworks forever.</li><li><strong><code>.blend</code></strong> scenes open in free, open-source Blender with zero licence lock-in.</li><li><strong>Plain Markdown, CSV, PDF, XLSX and PPTX</strong> records stay readable decades from now without any cloud service.</li><li><strong>Bring your own AI agent:</strong> Works seamlessly with Claude Code, OpenAI Codex, Cursor and Google Antigravity, using whichever model you already prefer.</li></ul><figure><img src=\"{{root}}alder/library-camera.png\" width=\"1536\" height=\"1024\" loading=\"lazy\" alt=\"Open-source Blender camera of Alder Cottage library before AI material refinement\"><figcaption>Open-source Blender geometry guarantees the sage chair, 875 mm oak shelves and south window mullion never shift when rendering finished concept imagery.</figcaption></figure>"
+    },
+    {
+      "id": "when-to-use-styling-concepts",
+      "heading": "When early AI mood exploration still makes sense",
+      "body_html": "<p>Room by Room does not forbid early creative exploration. If you genuinely have not decided between warm oiled oak with sage linen versus painted blue cabinetry with brass fittings, you can create an explicitly labelled <strong>early styling concept</strong> to pick a colour direction. The key rule is discipline: never present an ungrounded styling sketch as a dimensional proposal, keep rejected studies out of handover packs, and always generate the final concept photograph strictly from your reviewed, dimension-verified Blender camera.</p><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Grounded AI Concept Audit Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"ai-int-prompt-1\">Copy</button><blockquote id=\"ai-int-prompt-1\">Generate the final AI concept photograph for the dining room using ONLY the reviewed Blender camera CAM-DINING-01.png as visual input. Refine oak wood grain, limewash plaster texture, linen upholstery and natural garden foliage while keeping every wall, doorway, radiator, pendant light, window frame and all six dining chairs in their exact camera positions. Then perform a side-by-side audit and hold the image if any opening or product count drifts.</blockquote></div>"
+    }
+  ],
+  "checklist": [
+    "Every concept photo linked back to a specific reviewed Blender camera PNG and revision ID",
+    "Zero missing radiators, doors, chimney breasts or altered window mullions in the final AI output",
+    "All visible furniture items tied to genuine dimensions and rows inside shopping.csv",
+    "Early ungrounded mood concepts kept strictly separate from dimensional handover packs",
+    "Native .FCStd, .blend and IFC4 source files retained locally under open formats"
+  ],
+  "faqs": [
+    {
+      "q": "Is Room by Room free to use for my own home renovation?",
+      "a": "Yes. The Room by Room toolkit, MCP server, parametric compiler, House Studio, skills and example files are completely open source under the MIT licence. You only pay for whatever AI coding agent subscription or API credits you choose to run."
+    },
+    {
+      "q": "Can I use Room by Room if I already used an AI photo app for mood inspiration?",
+      "a": "Yes. Save your favourite inspiration image in source/ and tell your agent which colours or materials you like from it. Room by Room treats inspiration images as palette mood references only, never as authority to delete doors or resize walls."
+    },
+    {
+      "q": "Why does Room by Room refuse to let an AI photo override a CAD plan?",
+      "a": "Because builders construct from measurements, not pixels. Keeping FreeCAD as the single dimensional authority and auditing AI images against Blender cameras ensures you fall in love only with designs that actually fit your house."
+    }
+  ],
+  "related": ["furnish", "floor-plan-to-3d", "freecad-blender-mcp"]
+}

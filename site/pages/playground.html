@@ -1,0 +1,828 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{root}}index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Interactive Playground</span>
+    </nav>
+    <div class="eyebrow">100% Client-Side Browser Tools · Zero Server Upload</div>
+    <h1>Room Clearance Sandbox, Floor Plan Tracer, Beam &amp; Budget Calculators</h1>
+    <p class="lead">Test furniture, door swings and 1,500 mm wheelchair turning circles in real time, trace and calibrate any Rightmove or Zillow floor plan image privately in your browser, generate tailored AI agent prompts, run trial steel beam deflection checks, and model multi-market UK, US, EU, CA and AU renovation budget allowances.</p>
+    <div class="btn-row" style="margin-top:1.1rem;">
+      <a class="btn btn-primary btn-sm" href="#clearance-sandbox">1A. Clearance Sandbox</a>
+      <a class="btn btn-accent btn-sm" href="#floor-plan-tracer" data-open-tracer>1B. Floor Plan Tracer</a>
+      <a class="btn btn-secondary btn-sm" href="#prompt-studio">2. Prompt Studio</a>
+      <a class="btn btn-secondary btn-sm" href="#beam-estimator">3. Trial Beam Calculator</a>
+      <a class="btn btn-secondary btn-sm" href="#budget-estimator">4. Renovation Budget Calculator</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="clearance-sandbox">
+  <div class="container">
+    <span id="floor-plan-tracer"></span>
+    <div class="section-head" style="margin-bottom:1.25rem;">
+      <div>
+        <div class="eyebrow">Tool 1 · Interactive Floor Plan &amp; Clearance Studio</div>
+        <h2>Test clearances or trace your own floor plan image</h2>
+        <p class="lead">Switch between the live Room &amp; Door Clearance Sandbox (with 1,500 mm turning circle) and the zero-upload Floor Plan Image Tracer &amp; Calibrator.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{{root}}3d-gallery/index.html">View Compiled 3D Gallery &rarr;</a>
+    </div>
+
+    <div class="tool-tab-bar" role="tablist" aria-label="Choose floor plan studio tool">
+      <button type="button" class="tool-tab-btn" role="tab" id="tab-sandbox" aria-controls="panel-sandbox" aria-selected="true">
+        <strong>Tool 1A · Room &amp; Door Clearance Sandbox</strong>
+        <small>Drag furniture, switch hinged/sliding doors &amp; test 1,500 mm (60 in) turning circles</small>
+      </button>
+      <button type="button" class="tool-tab-btn" role="tab" id="tab-tracer" aria-controls="panel-tracer" aria-selected="false">
+        <strong>Tool 1B · Floor Plan Image Tracer &amp; Calibrator</strong>
+        <small>Drop any Rightmove/Zillow PNG/JPG, calibrate mm/px &amp; export house_spec.json privately</small>
+      </button>
+    </div>
+
+    <!-- TOOL 1A: CLEARANCE SANDBOX -->
+    <div id="panel-sandbox" role="tabpanel" aria-labelledby="tab-sandbox">
+      <div class="sandbox-shell">
+        <div class="canvas-frame">
+          <div class="canvas-toolbar">
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" data-nudge="left" aria-label="Move selected item left">&larr; Left</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nudge="up" aria-label="Move selected item up">&uarr; Up</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nudge="down" aria-label="Move selected item down">&darr; Down</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nudge="right" aria-label="Move selected item right">Right &rarr;</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-nudge="reset">Reset Preset</button>
+          </div>
+
+          <canvas id="sandbox-canvas" class="sandbox-canvas" width="760" height="522" aria-label="Interactive room layout canvas with draggable furniture, door swing, turning circle and walking route"></canvas>
+
+          <div class="callout" style="margin-top:1rem;margin-bottom:0;">
+            <strong>Live engineering verdict:</strong> <span id="sb-out-summary">Checking layout geometry...</span>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <div class="control-group">
+            <label for="sb-preset">Room preset</label>
+            <select id="sb-preset">
+              <option value="pinched">Pinched Dining Room (demonstrates clash &amp; pinch)</option>
+              <option value="fixed">Fixed Permitted Layout (sliding doors, passes all checks)</option>
+              <option value="conservatory">Conservatory Armchairs (Ryecroft rattan pair + 1,540 mm slider)</option>
+            </select>
+          </div>
+
+          <div class="grid-2" style="gap:0.75rem;">
+            <div class="control-group">
+              <label for="sb-door-type">Garden doorway</label>
+              <select id="sb-door-type">
+                <option value="hinged">Inward Hinged (838 mm)</option>
+                <option value="sliding">Sliding Doors (1,540 mm)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="sb-units">Display units</label>
+              <select id="sb-units">
+                <option value="metric">Metric (mm / m)</option>
+                <option value="imperial">Imperial (ft-in)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="check-pill" for="sb-turning-circle">
+              <input type="checkbox" id="sb-turning-circle">
+              <span>Accessibility turning circle (1,500 mm / 60 in) · drag circle to test wheelchair fit</span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <label for="sb-table-len">
+              <span>Primary table length</span>
+              <strong id="sb-table-len-out">1,900 mm</strong>
+            </label>
+            <input id="sb-table-len" type="range" min="900" max="2400" step="50" value="1900">
+          </div>
+
+          <div class="control-group">
+            <label for="sb-table-wid">
+              <span>Primary table width</span>
+              <strong id="sb-table-wid-out">950 mm</strong>
+            </label>
+            <input id="sb-table-wid" type="range" min="500" max="1100" step="25" value="950">
+          </div>
+
+          <div class="verdict-list" aria-live="polite">
+            <div class="verdict-row">
+              <span>Door movement</span>
+              <span id="sb-out-door">Checking</span>
+            </div>
+            <div class="verdict-row">
+              <span>Chair pull-back</span>
+              <span id="sb-out-chairs">Checking</span>
+            </div>
+            <div class="verdict-row">
+              <span>Carrying shopping route</span>
+              <span id="sb-out-route">Checking</span>
+            </div>
+            <div class="verdict-row">
+              <span>Turning circle (1,500 mm)</span>
+              <span id="sb-out-turning"><span class="pill">OFF</span></span>
+            </div>
+          </div>
+
+          <div>
+            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0.4rem;">Export this layout directly to <code>room-by-room compile</code>:</p>
+            <div class="code-block-wrap">
+              <button type="button" class="copy-btn" data-copy-target="sb-spec-preview">Copy JSON</button>
+              <pre style="max-height:11.5rem;"><code id="sb-spec-preview"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TOOL 1B: BROWSER FLOOR PLAN IMAGE TRACER & CALIBRATOR -->
+    <div id="panel-tracer" role="tabpanel" aria-labelledby="tab-tracer" hidden>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;">
+        <span class="privacy-badge">Private by design · Your floor plan stays in your browser (zero upload)</span>
+        <span style="font-size:0.86rem;color:var(--muted);">Works with Rightmove, Zillow, Redfin, estate-agent PDF screenshots or hand sketches.</span>
+      </div>
+
+      <div class="tracer-shell" id="floor-plan-tracer-app">
+        <div class="canvas-frame">
+          <div class="tracer-dropzone" id="tr-dropzone">
+            <div style="font-size:0.88rem;color:var(--ink);">
+              <strong>Drop a PNG/JPG floor plan here</strong> or try a realistic 2-room sample in 1 click.
+            </div>
+            <div class="btn-row">
+              <input type="file" id="tr-file-input" accept="image/png,image/jpeg,image/webp" hidden>
+              <label for="tr-file-input" class="btn btn-secondary btn-sm" style="margin:0;">Upload Image</label>
+              <button type="button" class="btn btn-accent btn-sm" id="tr-load-sample">Load Sample Floor Plan</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="tr-clear-all">Clear</button>
+            </div>
+          </div>
+
+          <div class="canvas-toolbar">
+            <div class="step-bar" role="group" aria-label="Floor plan tracing tools">
+              <button type="button" class="step-btn is-active" data-tr-tool="calibrate" aria-pressed="true">1. Calibrate Scale</button>
+              <button type="button" class="step-btn" data-tr-tool="room" aria-pressed="false">2. Trace Room</button>
+              <button type="button" class="step-btn" data-tr-tool="door_hinged" aria-pressed="false">+ Hinged Door</button>
+              <button type="button" class="step-btn" data-tr-tool="door_sliding" aria-pressed="false">+ Sliding Door</button>
+              <button type="button" class="step-btn" data-tr-tool="window" aria-pressed="false">+ Window</button>
+              <button type="button" class="step-btn" data-tr-tool="select" aria-pressed="false">Move Furniture</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="tr-rotate-item">Rotate 90&deg;</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="tr-delete-item">Delete</button>
+            </div>
+          </div>
+
+          <canvas id="tracer-canvas" class="tracer-canvas" width="760" height="522" aria-label="Floor plan image tracer and scale calibration canvas"></canvas>
+
+          <div class="callout" style="margin-top:0.9rem;margin-bottom:0;">
+            <strong>Active step:</strong> <span id="tr-status">Click "Load Sample Floor Plan" or drop your own PNG/JPG above, then follow Steps 1 to 3.</span>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <div>
+            <h3 style="margin-bottom:0.45rem;">Step 1 · Calibrate scale (mm / px)</h3>
+            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0.65rem;">Click two ends of any known wall on your floor plan, then type its real length.</p>
+            <div class="grid-2" style="gap:0.65rem;">
+              <div class="control-group">
+                <label for="tr-cal-length">Known wall length</label>
+                <input id="tr-cal-length" type="number" min="0.5" max="100000" step="0.05" value="4.80">
+              </div>
+              <div class="control-group">
+                <label for="tr-cal-unit">Length unit</label>
+                <select id="tr-cal-unit">
+                  <option value="m">Metres (m)</option>
+                  <option value="ft">Feet (ft)</option>
+                  <option value="mm">Millimetres (mm)</option>
+                  <option value="in">Inches (in)</option>
+                </select>
+              </div>
+            </div>
+            <div class="verdict-row" style="margin-top:0.65rem;">
+              <span>Computed scale</span>
+              <strong id="tr-mm-per-px">Not calibrated yet</strong>
+            </div>
+            <div class="control-group" style="margin-top:0.65rem;">
+              <label for="tr-opacity">
+                <span>Background plan opacity</span>
+                <strong id="tr-opacity-out">78%</strong>
+              </label>
+              <input id="tr-opacity" type="range" min="20" max="100" step="2" value="78">
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);padding-top:0.95rem;">
+            <h3 style="margin-bottom:0.45rem;">Step 2 · Rooms &amp; real-size furniture</h3>
+            <div class="grid-2" style="gap:0.65rem;margin-bottom:0.65rem;">
+              <div class="control-group">
+                <label for="tr-house-name">House name</label>
+                <input id="tr-house-name" type="text" value="Traced Home" autocomplete="off">
+              </div>
+              <div class="control-group">
+                <label for="tr-room-name">Next room name</label>
+                <input id="tr-room-name" type="text" value="Kitchen Diner" autocomplete="off">
+              </div>
+            </div>
+            <div class="grid-2" style="gap:0.65rem;margin-bottom:0.7rem;">
+              <div class="control-group">
+                <label for="tr-export-units">Spec display units</label>
+                <select id="tr-export-units">
+                  <option value="metric">Metric (mm / m, UK)</option>
+                  <option value="imperial">Imperial (ft-in, US)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="tr-ceiling-mm">Ceiling height (mm)</label>
+                <input id="tr-ceiling-mm" type="number" min="2000" max="4500" step="50" value="2450">
+              </div>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.45rem;">Click to drop real-dimension furniture into the traced room, then drag to align:</p>
+            <div class="furn-palette">
+              <button type="button" class="furn-btn" data-tr-add-furn="dining_table">+ Table</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="sofa">+ Sofa</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="bed">+ Bed</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="kitchen_island">+ Island</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="sideboard">+ Sideboard</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="rattan_armchair">+ Armchair</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="shower_enclosure">+ Shower</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);padding-top:0.95rem;">
+            <h3 style="margin-bottom:0.4rem;">Step 3 · Export to Room by Room</h3>
+            <div class="btn-row" style="margin-bottom:0.55rem;">
+              <button type="button" class="btn btn-primary btn-sm" id="tr-download-json">Download house_spec.json &darr;</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy-target="tr-json-out">Copy JSON</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy-target="tr-prompt-out">Copy Agent Prompt</button>
+            </div>
+            <div class="code-block-wrap">
+              <button type="button" class="copy-btn" data-copy-target="tr-json-out">Copy</button>
+              <pre style="max-height:10.5rem;"><code id="tr-json-out"></code></pre>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);margin:0.65rem 0 0.3rem;">Ready-to-paste Claude Code / Codex / Cursor prompt:</p>
+            <div class="code-block-wrap" style="margin-top:0;">
+              <button type="button" class="copy-btn" data-copy-target="tr-prompt-out">Copy</button>
+              <pre style="max-height:7.5rem;white-space:pre-wrap;"><code id="tr-prompt-out"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="prompt-studio">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Tool 2 · Agent Intake Prompt Builder</div>
+        <h2>Renovation Prompt Generator</h2>
+        <p class="lead">Configure your room, property market, unit preference and constraints. Copy the generated prompt straight into Claude Code, Codex, Cursor or Antigravity to kick off a disciplined, measurement-first Room by Room session.</p>
+      </div>
+    </div>
+
+    <div class="prompt-gen-grid" id="prompt-generator">
+      <form class="control-panel" onsubmit="return false;">
+        <div class="grid-2" style="gap:0.85rem;">
+          <div class="control-group">
+            <label for="pg-house">Project / House name</label>
+            <input id="pg-house" type="text" value="Maple Cottage" autocomplete="off">
+          </div>
+          <div class="control-group">
+            <label for="pg-room">Room or scope</label>
+            <select id="pg-room">
+              <option value="Kitchen & Dining Room">Kitchen &amp; Dining Room</option>
+              <option value="Conservatory / Garden Room">Conservatory / Garden Room</option>
+              <option value="Living Room / Lounge">Living Room / Lounge</option>
+              <option value="Home Library / Study">Home Library / Study</option>
+              <option value="Bathroom / Accessible Wetroom">Bathroom / Accessible Wetroom</option>
+              <option value="Small Studio Apartment">Small Studio Apartment</option>
+              <option value="Whole-House Renovation">Whole-House Renovation</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:0.85rem;">
+          <div class="control-group">
+            <label for="pg-market">Property market</label>
+            <select id="pg-market">
+              <option value="UK">United Kingdom (UK)</option>
+              <option value="US">United States (US)</option>
+              <option value="EU">European Union (EU)</option>
+              <option value="CA">Canada (CA)</option>
+              <option value="AU">Australia (AU)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="pg-units">Units</label>
+            <select id="pg-units">
+              <option value="metric (mm / m)">Metric (mm / m)</option>
+              <option value="imperial (ft-in)">Imperial (ft-in)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="pg-input">Starting material</label>
+          <select id="pg-input">
+            <option value="Property listing floor plan and photographs (Rightmove / Zillow)">Property listing floor plan &amp; photos (Rightmove / Zillow)</option>
+            <option value="Calibrated house_spec.json exported from the Browser Floor Plan Tracer">Calibrated house_spec.json from Browser Floor Plan Tracer</option>
+            <option value="Measured hand sketch with room dimensions and door swings">Hand-drawn sketch with tape-measured walls</option>
+            <option value="Architect PDF plan or existing FreeCAD / IFC model">Existing PDF drawing, FreeCAD or IFC4 file</option>
+            <option value="Photos only (need a viewing measurement checklist first)">Photos only (generate viewing measurement checklist)</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="pg-goal">Primary decision or goal</label>
+          <select id="pg-goal">
+            <option value="Check whether removing the internal wall works structurally and improves daily routes">Check wall removal feasibility &amp; open-plan dining layout</option>
+            <option value="Diagnose summer overheating and winter cold to make the room usable all year">Fix an overheating / cold conservatory or sunroom</option>
+            <option value="Compare furniture layouts, door swings and sightlines before furnishing in Blender">Test furniture layout, door swings &amp; seated sightlines</option>
+            <option value="Verify a 1,500 mm (60 in) wheelchair turning circle and outward/sliding doors for an accessible room">Plan an accessible bathroom or level-access wetroom</option>
+            <option value="Furnish the accepted layout in Blender and create pixel-checked AI concept photos">Furnish in Blender &amp; produce verified AI concept photos</option>
+            <option value="Sequence works across rooms while keeping a working kitchen and bathroom every night">Plan whole-house phasing while living in the property</option>
+            <option value="Produce standalone handover ZIP packs for homeowner, architect, decorator and builder">Generate architect, decorator &amp; trade handover packs</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="pg-harness">AI coding agent</label>
+          <select id="pg-harness">
+            <option value="Claude Code">Claude Code</option>
+            <option value="Codex">Codex</option>
+            <option value="Cursor">Cursor</option>
+            <option value="Antigravity">Antigravity</option>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label>Household constraints &amp; gates</label>
+          <div class="check-grid">
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Keep existing sink, drainage stack and cooker position fixed" checked>
+              <span>Keep plumbing &amp; cooker fixed</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Verify at least 850 mm (33.5 in) clear route width while chairs are occupied" checked>
+              <span>850 mm / 33.5 in route check</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Hold photorealistic AI renders until the FreeCAD occupied plan passes review" checked>
+              <span>CAD review before AI renders</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Retain surrounding garden trees and test summer glare and shading">
+              <span>Keep garden trees &amp; test shade</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Household will remain living in the house throughout construction">
+              <span>Living in house during works</span>
+            </label>
+            <label class="check-pill">
+              <input type="checkbox" name="pg-constraint" value="Export IFC4 model and editable shopping &amp; cost spreadsheets at handover">
+              <span>Include IFC4 &amp; cost schedule</span>
+            </label>
+          </div>
+        </div>
+      </form>
+
+      <div style="display:grid;gap:1.25rem;">
+        <div class="control-panel">
+          <h3>Your tailored Room by Room prompt</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0;">Paste this directly into your agent chat after opening the <code>room-by-room</code> repository folder.</p>
+          <div class="code-block-wrap">
+            <button type="button" class="copy-btn" data-copy-target="pg-prompt-out">Copy Prompt</button>
+            <pre style="white-space:pre-wrap;"><code id="pg-prompt-out"></code></pre>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <h3>Connect your chosen agent harness</h3>
+          <p style="font-size:0.9rem;color:var(--muted);margin-bottom:0;">Run once from the repository root to print the exact MCP configuration snippet.</p>
+          <div class="code-block-wrap">
+            <button type="button" class="copy-btn" data-copy-target="pg-cmd-out">Copy Command</button>
+            <pre><code id="pg-cmd-out"></code></pre>
+          </div>
+          <div class="btn-row" style="margin-top:0.5rem;">
+            <a class="btn btn-secondary btn-sm" href="{{root}}guides/start.html">Read Intake Guide</a>
+            <a class="btn btn-secondary btn-sm" href="{{root}}guides/freecad-blender-mcp.html">MCP Setup Guide</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="beam-estimator">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:1.25rem;">
+      <div>
+        <div class="eyebrow">Tool 3 · Early Wall-Removal Stiffness &amp; Downstand Check</div>
+        <h2>Trial Steel Beam Deflection Estimator</h2>
+        <p class="lead">Estimate simply-supported mid-span bending deflection (<code>&delta; = 5wL&sup4; / 384EI</code>), outer-fibre stress, padstone reactions and plastered ceiling downstand depth across standard UK Universal Beams (UB) and US AISC W-shapes.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{{root}}guides/structural-wall-removal.html">Full Wall Removal Guide &rarr;</a>
+    </div>
+
+    <div class="callout callout-warn" style="margin-top:0;margin-bottom:1.5rem;">
+      <strong>Trial feasibility check only:</strong> Always commission a qualified chartered structural engineer (MIStructE / PE) before removing or altering any wall. This browser calculator evaluates classical bending stiffness only; it does not check shear deflection, lateral-torsional buckling, web bearing, padstones, foundations, fire protection or statutory load factors.
+    </div>
+
+    <div class="beam-shell" id="beam-calculator">
+      <div class="canvas-frame">
+        <div id="bm-svg-host"></div>
+
+        <div class="kpi-strip" style="margin-top:1rem;margin-bottom:1rem;" aria-live="polite">
+          <div class="kpi-box">
+            <strong id="bm-out-defl">2.29 mm</strong>
+            <span>Mid-span deflection</span>
+          </div>
+          <div class="kpi-box">
+            <strong id="bm-out-ratio">L / 1,232</strong>
+            <span>Span / deflection ratio</span>
+          </div>
+          <div class="kpi-box">
+            <strong id="bm-out-stress">58.8 MPa</strong>
+            <span>Mid-span bending stress</span>
+          </div>
+          <div class="kpi-box">
+            <strong id="bm-out-reaction">19.1 kN</strong>
+            <span>End reaction (each pier)</span>
+          </div>
+        </div>
+
+        <div class="verdict-list" aria-live="polite">
+          <div class="verdict-row">
+            <span>Serviceability stiffness check</span>
+            <span id="bm-verdict-defl"><span class="pill pill-pass">PASS</span></span>
+          </div>
+          <div class="verdict-row">
+            <span>Elastic bending stress check</span>
+            <span id="bm-verdict-stress"><span class="pill pill-pass">LOW</span></span>
+          </div>
+          <div class="verdict-row">
+            <span>Estimated fire-boarded ceiling downstand</span>
+            <strong id="bm-out-downstand">233 mm</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <div class="grid-2" style="gap:0.75rem;">
+          <div class="control-group">
+            <label for="bm-units">Display units</label>
+            <select id="bm-units">
+              <option value="metric">Metric (m, kN/m, mm, MPa)</option>
+              <option value="imperial">Imperial (ft, plf, in, ksi)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="bm-limit">Deflection target</label>
+            <select id="bm-limit">
+              <option value="360">L / 360 (plaster ceiling)</option>
+              <option value="250">L / 250 (general total load)</option>
+              <option value="500">L / 500 (strict bi-fold head)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="bm-section">Trial steel section (UK UB &amp; US AISC W-shapes)</label>
+          <select id="bm-section">
+            <optgroup label="UK Universal Beams (BS EN 10365)">
+              <option value="ub_152_89_16">152 x 89 x 16 UB (Ix = 834 cm4)</option>
+              <option value="ub_178_102_19">178 x 102 x 19 UB (Ix = 1,356 cm4)</option>
+              <option value="ub_203_102_23">203 x 102 x 23 UB (Ix = 2,105 cm4)</option>
+              <option value="ub_203_133_25" selected>203 x 133 x 25 UB (Ix = 2,340 cm4 · Ryecroft trial)</option>
+              <option value="ub_203_133_30">203 x 133 x 30 UB (Ix = 2,896 cm4)</option>
+              <option value="ub_254_102_28">254 x 102 x 28 UB (Ix = 4,005 cm4)</option>
+              <option value="ub_254_146_31">254 x 146 x 31 UB (Ix = 4,413 cm4)</option>
+              <option value="ub_254_146_37">254 x 146 x 37 UB (Ix = 5,537 cm4)</option>
+              <option value="ub_305_165_40">305 x 165 x 40 UB (Ix = 8,503 cm4)</option>
+            </optgroup>
+            <optgroup label="US Wide-Flange Shapes (AISC W)">
+              <option value="w6x15">W6x15 (Ix = 29.1 in4 / 1,211 cm4)</option>
+              <option value="w8x18">W8x18 (Ix = 61.9 in4 / 2,576 cm4)</option>
+              <option value="w8x24">W8x24 (Ix = 82.7 in4 / 3,442 cm4)</option>
+              <option value="w10x22">W10x22 (Ix = 118 in4 / 4,912 cm4)</option>
+              <option value="w10x30">W10x30 (Ix = 170 in4 / 7,076 cm4)</option>
+              <option value="w12x26">W12x26 (Ix = 204 in4 / 8,491 cm4)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="bm-span">
+            <span>Effective span (L)</span>
+            <strong id="bm-span-out">2.83 m</strong>
+          </label>
+          <input id="bm-span" type="range" min="1500" max="6000" step="10" value="2830">
+        </div>
+
+        <div class="control-group">
+          <label for="bm-load">
+            <span>Assumed uniform line load (w)</span>
+            <strong id="bm-load-out">13.5 kN/m</strong>
+          </label>
+          <input id="bm-load" type="range" min="4.0" max="45.0" step="0.5" value="13.5">
+        </div>
+
+        <div style="border-top:1px solid var(--line);padding-top:0.9rem;">
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0.4rem;">Copyable structural engineer / PyNite + CalculiX brief note:</p>
+          <div class="code-block-wrap">
+            <button type="button" class="copy-btn" data-copy-target="bm-brief-out">Copy Brief</button>
+            <pre style="white-space:pre-wrap;max-height:9.5rem;"><code id="bm-brief-out"></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="budget-estimator">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:1.25rem;">
+      <div>
+        <div class="eyebrow">Tool 4 · Dated 2026-12 Multi-Market Benchmarks (UK · US · EU · CA · AU)</div>
+        <h2>Renovation Budget &amp; Trade Allowance Calculator</h2>
+        <p class="lead">Model transparent Low, Mid and High renovation allowances across seven domestic work packages, professional and statutory fees, contingency reserves and local VAT or sales tax, using the exact pricing model in <code>room_by_room.pricing</code>.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{{root}}guides/home-renovation-budget-and-contingency.html">Budget &amp; Contingency Guide &rarr;</a>
+    </div>
+
+    <div class="callout callout-warn" style="margin-top:0;margin-bottom:1.5rem;">
+      <strong>Planning allowance only, not a builder quote:</strong> Figures below use dated <code>2026-12</code> regional renovation planning benchmarks and never substitute for an itemised written tender. Local labour rates, site access, hidden structural defects and finish choices can shift real contractor quotes materially; always obtain like-for-like written tenders before committing.
+    </div>
+
+    <div class="budget-shell" id="budget-calculator">
+      <div class="control-panel budget-controls">
+        <div>
+          <h3 style="margin-bottom:0.65rem;">Market, specification &amp; reserve</h3>
+          <div class="grid-2" style="gap:0.75rem;">
+            <div class="control-group">
+              <label for="bg-market">Property market</label>
+              <select id="bg-market">
+                <option value="UK" selected>United Kingdom (UK £ · GBP)</option>
+                <option value="US">United States (US $ · USD)</option>
+                <option value="EU">European Union (EU € · EUR)</option>
+                <option value="CA">Canada (CA CA$ · CAD)</option>
+                <option value="AU">Australia (AU A$ · AUD)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="bg-tier">Specification tier</label>
+              <select id="bg-tier">
+                <option value="economy">Economy (0.72x · trade-counter)</option>
+                <option value="mid_range" selected>Mid-Range (1.00x · architect-specified)</option>
+                <option value="bespoke">Bespoke (1.55x · custom joinery &amp; stone)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:0.75rem;margin-top:0.75rem;">
+            <div class="control-group">
+              <label for="bg-contingency">Contingency reserve</label>
+              <select id="bg-contingency">
+                <option value="10">10% (recent build / low risk)</option>
+                <option value="15" selected>15% (standard domestic target)</option>
+                <option value="20">20% (period / structural works)</option>
+              </select>
+            </div>
+            <div class="control-group" style="justify-content:flex-end;">
+              <label class="check-pill" for="bg-include-fees" style="min-height:2.55rem;">
+                <input type="checkbox" id="bg-include-fees" checked>
+                <span>Include professional &amp; permit fees</span>
+              </label>
+            </div>
+          </div>
+          <p class="budget-market-note" id="bg-market-note">UK regional baseline (South East / national blended domestic renovation index, 20% standard VAT).</p>
+        </div>
+
+        <div style="border-top:1px solid var(--line);padding-top:0.95rem;">
+          <h3 style="margin-bottom:0.65rem;">Work packages &amp; scope sliders</h3>
+          <div class="budget-pkg-list">
+            <!-- 1. Kitchen Refit -->
+            <div class="budget-pkg-item" data-pkg-box="kitchen">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-kitchen">
+                  <input type="checkbox" id="bg-pkg-kitchen" checked>
+                  <strong>Kitchen Refit</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-kitchen-m2-out">16 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-kitchen-m2" type="range" min="6" max="40" step="1" value="16" aria-label="Kitchen refit floor area in square metres">
+                <div class="budget-subchecks">
+                  <label class="check-pill check-pill-sm" for="bg-kitchen-island">
+                    <input type="checkbox" id="bg-kitchen-island" checked>
+                    <span>Central island</span>
+                  </label>
+                  <label class="check-pill check-pill-sm" for="bg-kitchen-appliances">
+                    <input type="checkbox" id="bg-kitchen-appliances" checked>
+                    <span>Integrated appliances</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Bathroom / Accessible Wetroom -->
+            <div class="budget-pkg-item" data-pkg-box="bathroom">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-bathroom">
+                  <input type="checkbox" id="bg-pkg-bathroom">
+                  <strong>Bathroom / Accessible Wetroom</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-bathroom-m2-out">6 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-bathroom-m2" type="range" min="3" max="20" step="1" value="6" aria-label="Bathroom or wetroom floor area in square metres">
+                <div class="budget-subchecks">
+                  <label class="check-pill check-pill-sm" for="bg-bathroom-accessible">
+                    <input type="checkbox" id="bg-bathroom-accessible">
+                    <span>Level-access wetroom &amp; grab-rail patressing</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Structural Wall Removal -->
+            <div class="budget-pkg-item" data-pkg-box="structural">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-structural">
+                  <input type="checkbox" id="bg-pkg-structural" checked>
+                  <strong>Structural Wall Removal</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-structural-span-out">2.8 m span</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-structural-span" type="range" min="1.5" max="5.5" step="0.1" value="2.8" aria-label="Structural wall opening span in metres">
+                <div class="budget-subchecks">
+                  <label class="check-pill check-pill-sm" for="bg-structural-lb">
+                    <input type="checkbox" id="bg-structural-lb" checked>
+                    <span>Load-bearing (steel beam + SE fee)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Conservatory Roof & Glazing Upgrade -->
+            <div class="budget-pkg-item" data-pkg-box="conservatory">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-conservatory">
+                  <input type="checkbox" id="bg-pkg-conservatory">
+                  <strong>Conservatory Roof &amp; Glazing Upgrade</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-conservatory-m2-out">14 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-conservatory-m2" type="range" min="6" max="35" step="1" value="14" aria-label="Conservatory upgrade floor area in square metres">
+                <div class="budget-subchecks">
+                  <label class="check-pill check-pill-sm" for="bg-cons-roof">
+                    <input type="checkbox" id="bg-cons-roof" checked>
+                    <span>Insulated roof</span>
+                  </label>
+                  <label class="check-pill check-pill-sm" for="bg-cons-glazing">
+                    <input type="checkbox" id="bg-cons-glazing" checked>
+                    <span>Low-g glazing</span>
+                  </label>
+                  <label class="check-pill check-pill-sm" for="bg-cons-screens">
+                    <input type="checkbox" id="bg-cons-screens">
+                    <span>External screens</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Rewire & Lighting -->
+            <div class="budget-pkg-item" data-pkg-box="rewire">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-rewire">
+                  <input type="checkbox" id="bg-pkg-rewire" checked>
+                  <strong>Rewire &amp; Lighting</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-rewire-m2-out">45 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-rewire-m2" type="range" min="10" max="150" step="5" value="45" aria-label="Rewire and lighting area in square metres">
+              </div>
+            </div>
+
+            <!-- 6. Plaster & Decorating -->
+            <div class="budget-pkg-item" data-pkg-box="plaster">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-plaster">
+                  <input type="checkbox" id="bg-pkg-plaster" checked>
+                  <strong>Plaster &amp; Decorating</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-plaster-m2-out">45 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-plaster-m2" type="range" min="10" max="150" step="5" value="45" aria-label="Plaster and decorating area in square metres">
+              </div>
+            </div>
+
+            <!-- 7. Flooring -->
+            <div class="budget-pkg-item" data-pkg-box="flooring">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-flooring">
+                  <input type="checkbox" id="bg-pkg-flooring" checked>
+                  <strong>Flooring</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-flooring-m2-out">32 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-flooring-m2" type="range" min="8" max="120" step="2" value="32" aria-label="Flooring area in square metres">
+                <div style="margin-top:0.45rem;">
+                  <label class="sr-only" for="bg-flooring-mat">Flooring material</label>
+                  <select id="bg-flooring-mat" style="width:100%;">
+                    <option value="engineered_oak" selected>Engineered oak (£145/m&sup2; UK mid)</option>
+                    <option value="porcelain_tile">Porcelain tile (£135/m&sup2; UK mid)</option>
+                    <option value="lvt">Luxury vinyl tile / LVT (£92/m&sup2; UK mid)</option>
+                    <option value="carpet">Wool-blend carpet (£65/m&sup2; UK mid)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="budget-results-col">
+        <div class="canvas-frame">
+          <div class="kpi-strip budget-kpis" aria-live="polite">
+            <div class="kpi-box">
+              <strong id="bg-out-low">£0</strong>
+              <span>Low Total Allowance</span>
+            </div>
+            <div class="kpi-box kpi-box-featured">
+              <strong id="bg-out-mid">£0</strong>
+              <span>Mid Planning Allowance</span>
+            </div>
+            <div class="kpi-box">
+              <strong id="bg-out-high">£0</strong>
+              <span>High Total Allowance</span>
+            </div>
+          </div>
+
+          <div class="budget-stack-wrap">
+            <div class="budget-stack-head">
+              <strong>Budget composition (Mid allowance)</strong>
+              <span id="bg-out-tax-note">Includes 20% VAT &amp; 15% contingency</span>
+            </div>
+            <div class="budget-stack-bar" id="bg-stack-bar" role="img" aria-label="Stacked horizontal breakdown of packages, professional fees, contingency and tax"></div>
+            <div class="budget-stack-legend" id="bg-stack-legend"></div>
+          </div>
+
+          <div class="table-wrap budget-table-wrap">
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th>Allowance line</th>
+                  <th>Scope / basis</th>
+                  <th class="num-col">Low</th>
+                  <th class="num-col">Mid</th>
+                  <th class="num-col">High</th>
+                </tr>
+              </thead>
+              <tbody id="bg-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="budget-exclusions">
+            <h3 style="font-size:1rem;margin-bottom:0.45rem;">Explicit exclusions (not inside this allowance)</h3>
+            <ul>
+              <li>Asbestos survey, encapsulation or licensed asbestos removal</li>
+              <li>Underpinning, subsidence remediation or unforeseen foundation works</li>
+              <li>Major roof structure failure, rotten rafters or full roof replacement</li>
+              <li>Party Wall Act awards, adjoining-owner surveyor fees or boundary legal costs</li>
+              <li>Temporary accommodation, storage or household decant costs during works</li>
+              <li>Incoming utility mains upgrades (water main, three-phase power or gas meter relocation)</li>
+              <li>Planning appeals, listed-building heritage reports or specialist ecology surveys</li>
+            </ul>
+          </div>
+
+          <div class="budget-brief-box">
+            <div class="budget-brief-head">
+              <div>
+                <strong>Agent &amp; tender brief note</strong>
+                <p style="font-size:0.83rem;color:var(--muted);margin:0.15rem 0 0;">Paste into Claude Code, Codex, Cursor or Antigravity to run <code>estimate_renovation_budget</code> and save an SVG chart.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-copy-target="bg-brief-out" id="bg-copy-brief">Copy Budget Brief for Agent</button>
+            </div>
+            <div class="code-block-wrap" style="margin-top:0.65rem;">
+              <button type="button" class="copy-btn" data-copy-target="bg-brief-out">Copy</button>
+              <pre style="white-space:pre-wrap;max-height:11rem;"><code id="bg-brief-out"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>

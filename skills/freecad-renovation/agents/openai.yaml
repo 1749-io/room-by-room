@@ -1,0 +1,3 @@
+interface:
+  display_name: "FreeCAD Renovation"
+  short_description: "Model existing and proposed rooms in FreeCAD with verified occupied clearances"

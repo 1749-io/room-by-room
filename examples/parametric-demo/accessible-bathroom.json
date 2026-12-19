@@ -1,0 +1,167 @@
+{
+  "schema_version": 1,
+  "house_name": "Accessible Family Wetroom",
+  "option_name": "Step-free accessible bathroom with 1,500 mm turning zone",
+  "revision": "R1",
+  "basis": "Measured 3.40 m x 2.80 m accessible family wetroom designed around an outward-opening 920 mm doorway, a verified 1,500 mm unobstructed turning circle, level-access walk-in shower, comfort-height WC with side transfer space, accessible vanity and full-length family bathtub.",
+  "market": "UK",
+  "units": "metric",
+  "currency": "GBP",
+  "north_deg": 0,
+  "wall_thickness_mm": 180,
+  "ceiling_mm": 2450,
+  "rooms": [
+    {
+      "id": "wetroom",
+      "name": "Accessible Wetroom",
+      "category": "bathroom",
+      "floor_finish": "tile",
+      "ceiling_mm": 2450,
+      "rect_mm": [0, 0, 3400, 2800]
+    }
+  ],
+  "openings": [
+    {
+      "id": "entry_door",
+      "name": "Outward-opening accessible door",
+      "kind": "door",
+      "door_type": "hinged",
+      "room": "wetroom",
+      "wall": "south",
+      "offset_mm": 1200,
+      "width_mm": 920,
+      "height_mm": 2040,
+      "hinge": "start",
+      "swing": "outward",
+      "open_angle_deg": 90,
+      "state": "open",
+      "include_leaf_in_routes": true
+    },
+    {
+      "id": "north_window",
+      "name": "Obscure north window",
+      "kind": "window",
+      "room": "wetroom",
+      "wall": "north",
+      "offset_mm": 1200,
+      "width_mm": 1200,
+      "sill_mm": 1250,
+      "height_mm": 950
+    }
+  ],
+  "furniture": [
+    {
+      "id": "shower_1",
+      "sku": "AB-SHW-140",
+      "name": "Level-access walk-in shower",
+      "asset": "walk_in_shower",
+      "room": "wetroom",
+      "centre_mm": [700, 2350],
+      "size_mm": [1400, 900, 2050],
+      "yaw_deg": 180,
+      "price": 1280,
+      "permission": "fixed",
+      "finishes": {"tray": "ceramic", "frame": "black", "glass": "glass", "fixtures": "chrome"},
+      "options": {"tray_mm": 30, "entry_mm": 750},
+      "notes": "Low-profile 30 mm tray with 750 mm open entry facing the clear west approach."
+    },
+    {
+      "id": "bath_1",
+      "sku": "AB-BTH-170",
+      "name": "Family rectangular bathtub",
+      "asset": "bathtub",
+      "room": "wetroom",
+      "centre_mm": [2500, 2415],
+      "size_mm": [1700, 750, 560],
+      "yaw_deg": 0,
+      "price": 740,
+      "permission": "fixed",
+      "finishes": {"tub": "ceramic", "tap": "chrome"},
+      "options": {"rim_mm": 70},
+      "notes": "Full-length 1,700 mm family bath positioned cleanly outside the 1,500 mm turning circle."
+    },
+    {
+      "id": "vanity_1",
+      "sku": "AB-VAN-80",
+      "name": "Accessible vanity and basin",
+      "asset": "vanity_unit",
+      "room": "wetroom",
+      "centre_mm": [235, 520],
+      "size_mm": [800, 460, 980],
+      "yaw_deg": -90,
+      "price": 620,
+      "permission": "alter",
+      "finishes": {"carcass": "painted_navy", "basin": "ceramic", "tap": "chrome", "handles": "brass"},
+      "options": {"basin_height_mm": 820},
+      "notes": "820 mm basin height on the west wall leaving 980 mm clear approach north to the walk-in shower."
+    },
+    {
+      "id": "mirror_1",
+      "sku": "AB-MIR-76",
+      "name": "Framed basin wall mirror",
+      "asset": "wall_mirror",
+      "room": "wetroom",
+      "centre_mm": [20, 520],
+      "size_mm": [760, 35, 950],
+      "elevation_mm": 1050,
+      "yaw_deg": -90,
+      "price": 185,
+      "permission": "reposition",
+      "route_obstacle": false,
+      "finishes": {"frame": "brass", "glass": "mirror"},
+      "options": {"base_mm": 1050, "frame_mm": 35},
+      "notes": "Mounted directly above the vanity unit at 1,050 mm base height for both seated and standing sightlines."
+    },
+    {
+      "id": "wc_1",
+      "sku": "AB-WC-40",
+      "name": "Comfort-height accessible WC",
+      "asset": "toilet",
+      "room": "wetroom",
+      "centre_mm": [3050, 1300],
+      "size_mm": [400, 680, 820],
+      "yaw_deg": 90,
+      "price": 465,
+      "permission": "fixed",
+      "finishes": {"ceramic": "ceramic", "flush": "chrome"},
+      "options": {"seat_height_mm": 460},
+      "notes": "460 mm comfort-height pan with 1,100 mm clear lateral transfer space on the south side."
+    },
+    {
+      "id": "towel_rail_1",
+      "sku": "AB-TWL-55",
+      "name": "Heated chrome towel rail",
+      "asset": "towel_rail",
+      "room": "wetroom",
+      "centre_mm": [2750, 55],
+      "size_mm": [550, 100, 1200],
+      "elevation_mm": 750,
+      "yaw_deg": 0,
+      "price": 245,
+      "permission": "reposition",
+      "finishes": {"rail": "chrome"},
+      "options": {"base_mm": 750, "bars": 12},
+      "notes": "Mounted on the south wall east of the doorway, leaving the WC transfer wall unobstructed."
+    }
+  ],
+  "journeys": [
+    {
+      "id": "door_to_shower",
+      "name": "Wheelchair approach from outward doorway to walk-in shower",
+      "start_mm": [1660, 520],
+      "end_mm": [620, 1380],
+      "width_mm": 900,
+      "uncertainty_mm": 20,
+      "notes": "Verifies a 900+ mm step-free approach across the 1,500 mm turning zone to the open walk-in shower entry."
+    },
+    {
+      "id": "door_to_wc_and_vanity",
+      "name": "Wheelchair approach from outward doorway to WC and vanity",
+      "start_mm": [1660, 520],
+      "end_mm": [2150, 1250],
+      "width_mm": 900,
+      "uncertainty_mm": 20,
+      "notes": "Verifies a 900+ mm turning and transfer approach from the doorway to the comfort-height WC and vanity."
+    }
+  ]
+}

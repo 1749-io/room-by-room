@@ -8,8 +8,11 @@ import subprocess
 INVENTORY = "examples/asset-inventory.json"
 PRIVATE = {"houses", "private-backups", "house renovation backups", ".revision-work", "handover-answers",
            ".codex", ".env", ".ssh", "backups"}
-TEXT_TYPES = {".py", ".md", ".txt", ".dot", ".svg", ".yaml", ".yml", ".json", ".csv", ".license"}
-TEXT_NAMES = {"LICENSE", ".gitignore", ".gitattributes"}
+TEXT_TYPES = {
+    ".py", ".md", ".txt", ".dot", ".svg", ".yaml", ".yml", ".json", ".csv",
+    ".license", ".toml", ".html", ".css", ".js", ".mjs", ".xml",
+}
+TEXT_NAMES = {"LICENSE", ".gitignore", ".gitattributes", "CNAME"}
 
 
 def git(root, *args):

@@ -2,6 +2,18 @@
 
 Use the [skill routing table](CONTRIBUTING.md#route-a-request) to choose the owner of the next decision. For a standalone drawing, schedule or house ZIP, follow [pack delivery](skills/pack-delivery/SKILL.md). For paired existing and proposed brochures, use [property comparison](skills/property-comparison-pack/SKILL.md).
 
+## Fast tools, MCP and zero-install workflow
+
+Before manually editing CSV registers or writing ad-hoc FreeCAD/Blender scripts from scratch, use the toolkit's structured interfaces:
+
+- **Readiness check:** Run `python -m room_by_room.cli doctor` (or the `doctor` MCP tool) to see installed Python packages, FreeCAD, Blender, QGIS and EnergyPlus, plus copy-paste MCP config via `--mcp-config claude|codex|cursor|antigravity`.
+- **Built-in MCP server:** `python -m room_by_room.mcp_server` (`room-by-room-mcp`) exposes 17 typed tools (`doctor`, `start_house`, `add_room`, `house_status`, `list_assets`, `compile_floorplan`, `check_routes`, `export_studio`, `convert_units`, `audit_ergonomics`, `estimate_renovation_budget`, `physics_beam`, `physics_solar`, `physics_pv`, `physics_thermal`, `physics_phasing`) with zero third-party dependencies.
+- **Declarative parametric compiler & skill:** Follow [parametric-floorplan](skills/parametric-floorplan/SKILL.md) to express rooms, walls, openings, furniture and journeys in a `house_spec` JSON and run `compile_floorplan` / `python -m room_by_room.cli compile` to generate a dimensioned 2D SVG plan, an offline interactive 3D glTF/WebGL viewer, verified `.routes.json` checks, and deterministic FreeCAD + Blender build scripts (which run headless via `freecadcmd` / `blender --background` OR through live MCP).
+- **Pure-Python physics pre-checks:** Run `room_by_room/physics/` (`physics_beam`, `physics_solar`, `physics_pv`, `physics_thermal`, `physics_phasing`) for fast (`< 100 ms`) feasibility screening and architectural SVG diagrams before commissioning EnergyPlus, CalculiX, PyNite or a qualified engineer.
+- **54-asset Blender library:** Query `list_assets` / `python -m room_by_room.cli assets` before modelling common furniture, kitchen units, bathroom fixtures, beds, doors, radiators or garden features from scratch.
+- **Visual House Studio:** Run `python -m room_by_room.cli studio "House"` (or `--export studio.html`) to give the homeowner an interactive visual dashboard with 2D/3D viewers, comparison sliders, Metric/Imperial toggle, shopping board and decision cards.
+- **Automated evals:** Run `python -m evals.runner --mode both` alongside [agent-review.md](examples/agent-review.md) whenever modifying agent instructions or skills.
+
 Use the `agent-evaluation` skill for every workflow evaluation. Follow the [handover cases and scoring guide](examples/agent-review.md) and record what the agent actually did.
 
 ## Start or resume the named house

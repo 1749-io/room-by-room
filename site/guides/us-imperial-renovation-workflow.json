@@ -1,0 +1,85 @@
+{
+  "slug": "us-imperial-renovation-workflow",
+  "title": "Planning a US Home Renovation in Feet and Inches from Zillow and Redfin Listings with FreeCAD, Blender and AI Agents",
+  "meta_title": "US Home Renovation Workflow in Feet & Inches (Zillow to FreeCAD) | Room by Room",
+  "description": "Turn a Zillow or Redfin floor plan into an imperial feet-and-inches FreeCAD, Blender and glTF model with Room by Room, W-shape steel beam checks, US clearances and permit-ready briefs.",
+  "category": "Workflow",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/proposed-plan.jpg",
+  "hero_alt": "Dimensioned ground-floor architectural CAD plan showing widened kitchen route and furnished dining clearances",
+  "hero_caption": "Room by Room stores every coordinate cleanly in exact millimetres internally while rendering 2D SVG plans, 3D viewers, schedules and trade prompts natively in US feet, inches, square feet and USD.",
+  "summary": "Convert a Zillow, Redfin or Matterport floor plan screenshot into a calibrated, feet-and-inches 3D house model using Room by Room, FreeCAD, Blender and your AI coding agent, complete with US framing tolerances, W-shape beam feasibility and permit preparation.",
+  "howto_total_time": "PT30M",
+  "howto_steps": [
+    {
+      "name": "Calibrate the Zillow or Redfin floor plan in your browser",
+      "text": "Drop the listing floor plan screenshot into the local Floor Plan Tracer, click two ends of a known wall in feet and inches, trace the room boundaries and export a schema-valid house_spec.json."
+    },
+    {
+      "name": "Compile an imperial 2D SVG plan and offline 3D viewer",
+      "text": "Run python -m room_by_room.cli compile house_spec.json --units imperial --output ./out to inspect room areas in sq ft, dimensions in ft-in and live Shapely route widths."
+    },
+    {
+      "name": "Verify framing walls, ceiling heights and US door rough openings",
+      "text": "Replace provisional listing spans with tape or laser measurements, noting 2x4 vs 2x6 stud wall depths, nominal interior door widths (30 to 36 in) and floor-to-ceiling heights."
+    },
+    {
+      "name": "Run layout, appliance and structural W-shape feasibility checks",
+      "text": "Check 42 in kitchen aisles, 60 in turning circles where needed, and run early trial AISC W-shape steel beam checks ready to brief a licensed PE structural engineer."
+    },
+    {
+      "name": "Export native FreeCAD, IFC4 BIM and Blender scenes for contractors",
+      "text": "Generate editable .FCStd, IFC4 and .blend models plus USD shopping schedules and contractor handover packs before requesting bids or submitting permit drawings."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-metric-under-hood-imperial-on-sheet",
+      "heading": "Why exact metric geometry with native imperial display beats manual conversion",
+      "body_html": "<p>Anyone who has planned a home remodel in the United States knows how quickly fractional inches introduce silent errors. Mixing <code>15' 9 1/2\"</code> from a tape measure with decimal feet from a Zillow listing and 3D software that expects metres leads to 1 to 2 inch drift across a kitchen run, which is more than enough to stop a 36 inch range or refrigerator door from opening cleanly.</p><p>Room by Room solves this permanently by separating storage from presentation. Under the hood, every coordinate in <code>house_spec.json</code>, FreeCAD and Blender stays in exact integer millimetres (1 inch = 25.4 mm exact, with zero rounding drift). Whenever you set <code>\"market\": \"US\"</code>, <code>\"units\": \"imperial\"</code> and <code>\"currency\": \"USD\"</code> (or pass <code>--units imperial</code> on the command line), every 2D architectural SVG drawing, interactive 3D viewer tooltip, room area readout (sq ft), route clearance test and USD cost schedule formats natively in feet and inches.</p><div class=\"table-wrap\"><table><thead><tr><th>US residential element</th><th>Typical US imperial size</th><th>Exact metric value</th><th>Why it matters in CAD</th></tr></thead><tbody><tr><td>2x4 interior stud wall (drywall both sides)</td><td>4 1/2 in (nominal)</td><td>114 mm</td><td>Controls finished room width and pocket door depth</td></tr><tr><td>2x6 exterior insulated wall</td><td>6 1/2 to 8 in</td><td>165 to 203 mm</td><td>Sets window jamb depth and structural bearing seat</td></tr><tr><td>Standard interior bedroom / passage door</td><td>30 in or 32 in leaf</td><td>762 or 813 mm</td><td>Rough opening needs leaf + 2 in; check clear swing arc</td></tr><tr><td>Accessible / primary suite doorway</td><td>36 in leaf (32 in+ clear)</td><td>914 mm (813 mm clear)</td><td>Meets ADA and IRC accessibility passage thresholds</td></tr><tr><td>Standard kitchen counter depth &amp; height</td><td>25 1/2 in deep x 36 in high</td><td>648 x 914 mm</td><td>Check against low rear window sills before ordering cabinets</td></tr><tr><td>Single-cook / dual-cook kitchen work aisle</td><td>42 in / 48 in clear</td><td>1,067 / 1,219 mm</td><td>Allows opposite oven and dishwasher doors to open safely</td></tr></tbody></table></div>"
+    },
+    {
+      "id": "step-1-zillow-to-json",
+      "heading": "1. Trace a Zillow, Redfin or Matterport screenshot without cloud uploads",
+      "body_html": "<p>Most US buyers begin evaluating a townhouse, brownstone, ranch or colonial house straight from a Zillow or Redfin listing gallery long before closing. Those marketing floor plans are drawn for web clarity, not construction tolerances, and their disclaimer notes that dimensions are approximate. Even so, they are ideal for testing layout feasibility during due diligence.</p><p>Start by opening the client-side <a href=\"{{root}}playground/index.html#floor-plan-tracer\">Floor Plan Image Tracer &amp; Calibrator</a> in your browser. Your image never leaves your machine. Drop in the Zillow or Redfin PNG/JPG, switch the calibration unit to <code>ft</code>, click both ends of the longest labelled wall (for example, an <code>18.5 ft</code> living-dining room), and type the known length. Trace the room boundary, click walls to place hinged doors, sliders and windows, drop in a 36 inch island or dining table, and download the generated <code>house_spec.json</code>.</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"us-cli-1\">Copy</button><pre><code id=\"us-cli-1\"># Compile any traced or custom US house_spec.json in feet and inches\npython -m room_by_room.cli compile brooklyn-brownstone.json --units imperial --output ./brownstone-out\n\n# Launch the offline 2D + 3D House Studio with imperial display\npython -m room_by_room.cli studio ./brownstone-out --open</code></pre></div><p>Want to inspect compiled layouts immediately? Visit the live <a href=\"{{root}}3d-gallery/index.html\">Interactive 3D Gallery</a> and toggle the viewer toolbar between <strong>Metric</strong> and <strong>Imperial</strong> to see areas, room dimensions, SKUs and Shapely walking routes switch cleanly on the fly.</p>"
+    },
+    {
+      "id": "step-2-agent-prompt",
+      "heading": "2. Brief your AI coding agent for a US imperial remodel",
+      "body_html": "<p>Whether you use Claude Code, Codex, Cursor or Antigravity, be explicit about market conventions on turn one so the agent applies US cabinet modules (3 inch increments), NEC/IRC code awareness, imperial units and USD allowances rather than UK defaults:</p><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable US Imperial Remodel Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"us-prompt-1\">Copy</button><blockquote id=\"us-prompt-1\">Start a US home renovation project called \"Oakridge Colonial\" using Room by Room (US market, imperial ft-in dimensions, USD currency). Read the attached Zillow floor plan screenshot and my tape-measured kitchen dimensions (16 ft 4 in by 12 ft 8 in, 8 ft 6 in ceiling). Build a declarative house_spec.json, compile the 2D SVG and offline 3D viewer with --units imperial, flag every unmeasured wall thickness or soffit as provisional, and verify at least 42 in clear kitchen work aisles and 36 in clear dining circulation with chairs pulled back before rendering any Blender or AI concept views.</blockquote></div><figure><img src=\"{{root}}assets/ryecroft/CAM-KITCHEN-01.jpg\" width=\"1400\" height=\"788\" loading=\"lazy\" alt=\"Furnished Blender 3D camera view looking through an opened kitchen wall towards the garden\"><figcaption>A verified Blender camera locks cabinet heights, window sill alignments and dining sightlines before any concept image is generated.</figcaption></figure>"
+    },
+    {
+      "id": "step-3-us-structural-and-permits",
+      "heading": "3. Structural walls, AISC W-shapes and US municipal permits",
+      "body_html": "<p>Opening a kitchen to a dining room in a US wood-framed home typically means replacing a bearing stud wall with either a flush engineered LVL (laminated veneer lumber) header or an AISC wide-flange steel beam (such as a <code>W8x18</code>, <code>W10x22</code> or <code>W10x30</code>) supported on jack studs or steel posts carrying loads all the way down to basement footings.</p><p>You can run a quick early stiffness and ceiling-downstand sanity check right in the browser using the <a href=\"{{root}}playground/index.html#beam-estimator\">Trial Steel Beam Deflection Estimator</a> set to Imperial (<code>ft</code>, <code>plf</code>, <code>in</code> and <code>ksi</code>) with AISC W-shapes, and then cross-check the full opening in FreeCAD, PyNite and CalculiX. Keep the legal boundary sharp: municipal building departments across the US require permit drawings and, for structural alterations, calculations stamped by a state-licensed Professional Engineer (PE) or registered architect. Room by Room prepares the dimensioned CAD geometry, joist-span survey checklist and layout tradeoffs so your PE and general contractor receive an unambiguous brief on day one.</p>"
+    },
+    {
+      "id": "step-4-contractor-handover",
+      "heading": "4. Package bids for general contractors, millworkers and inspectors",
+      "body_html": "<p>Once your FreeCAD shell and Blender views pass inspection, issue focused packs rather than an overwhelming folder dump. Give your general contractor the dimensioned imperial PDF floor plans, IFC4 BIM model and phasing schedule; give your cabinetmaker the exact appliance cut-sheet clearances and elevation heights; and keep your live USD cost schedule and product link register synced in one place so allowance overruns are spotted before demolition begins.</p>"
+    }
+  ],
+  "checklist": [
+    "Zillow or Redfin floor plan calibrated in feet and inches with provisional dimensions explicitly flagged",
+    "Tape or laser site verification completed for finished room lengths, 2x4/2x6 wall depths, ceiling height and window sills",
+    "Compiled 2D SVG plan and 3D viewer inspected with --units imperial and sq ft room areas confirmed",
+    "Kitchen work aisles (42 to 48 in), appliance door swings and occupied dining pull-backs verified via Shapely routes",
+    "Any proposed bearing wall removal flagged for a state-licensed PE structural calculation and local building permit",
+    "USD shopping schedule, IFC4 BIM model and contractor drawing pack exported cleanly for bids"
+  ],
+  "faqs": [
+    {
+      "q": "Can I enter dimensions in feet and inches while keeping FreeCAD and Blender accurate?",
+      "a": "Yes. Room by Room uses exact conversion (1 inch = 25.4 mm, 1 foot = 304.8 mm) inside its parametric compiler and CLI. FreeCAD and Blender work smoothly on exact millimetre coordinates while every compiled SVG drawing, 3D viewer label, area summary and report renders in feet, inches and square feet."
+    },
+    {
+      "q": "How accurate are Zillow, Redfin and CubiCasa floor plans for renovation planning?",
+      "a": "Listing floor plans are usually accurate to within 2 to 5 percent, which is plenty for comparing furniture layouts, island lengths and open-plan concepts during house hunting. Always measure critical spans, plumbing stacks, duct chases and door rough openings with a laser measure before ordering cabinets or submitting permit drawings."
+    },
+    {
+      "q": "Does Room by Room replace a US architect or Professional Engineer (PE)?",
+      "a": "No. Room by Room helps homeowners and design teams test layouts, clearances, daylight, thermal loads and trial beam sizes early. Structural alterations, electrical/plumbing permits and code sign-off always require qualified local professionals and your municipal building department."
+    }
+  ],
+  "related": ["start", "floor-plan-to-3d", "kitchen-island-and-diner-clearances"]
+}

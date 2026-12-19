@@ -1,0 +1,227 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{root}}index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{root}}index.html#case-studies">Case Studies</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Orchard Fold Conservatory</span>
+    </nav>
+    <div class="eyebrow">Fictional Sussex Design Study · 8,760 Hourly Steps</div>
+    <h1>Orchard Fold: an orchard room built for January breakfast and July shade</h1>
+    <p class="lead">By late afternoon the field maple shaded the reading chair, yet by lunchtime the glass roof had already pushed temperatures above 60 &deg;C. Explore every hour of the Gatwick weather simulation, inspect the tree sun rays and download the native FreeCAD and Blender files.</p>
+    <div class="btn-row" style="margin-top:1.25rem;">
+      <a class="btn btn-primary" href="#comfort-explorer">Open 8,760-Hour Explorer</a>
+      <a class="btn btn-secondary" href="#orchard-downloads">Download .FCStd &amp; .blend</a>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">45-Second Walkthrough</div>
+        <h2>See the problem and the rebuilt room in motion</h2>
+        <p>The fictional 5.4 &times; 3.6 m south-facing conservatory sits beside an 8.5 m west field maple and a 5.3 m garden apple tree. The household wants to retain both trees and keep the room between 18 and 26 &deg;C for at least 95% of daily occupied hours (08:00 to 18:00) in <strong>every</strong> season.</p>
+        <div class="btn-row" style="margin-top:1rem;">
+          <a class="btn btn-secondary btn-sm" href="{{root}}orchard/walkthrough-v3.mp4" download>Download MP4 (5.5 MB)</a>
+          <a class="btn btn-ghost btn-sm" href="{{root}}orchard/survey.json">Open survey.json</a>
+        </div>
+      </div>
+
+      <figure style="margin:0;">
+        <video controls playsinline preload="metadata" width="1280" height="720" poster="{{root}}orchard/concept.png" aria-label="Orchard Fold 45-second walkthrough video" style="display:block;width:100%;height:auto;aspect-ratio:16/9;object-fit:cover;border-radius:14px;background:#163c32;box-shadow:var(--shadow-lg);">
+          <source src="{{root}}orchard/walkthrough-v3.mp4" type="video/mp4">
+          <track kind="captions" src="{{root}}orchard/walkthrough-v3.vtt" srclang="en" label="English">
+        </video>
+        <figcaption style="font-size:0.86rem;color:var(--muted);margin-top:0.55rem;">45-second Orchard Fold walkthrough with English captions (served with HTTP byte-range support).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="survey">
+  <div class="container">
+    <div class="hero-grid">
+      <div>
+        <div class="eyebrow">Solar Ray &amp; Tree Crown Survey</div>
+        <h2>Two trees, one reading seat</h2>
+        <p>Using <code>pvlib</code> solar position and ellipsoidal deciduous crown geometry, rays are traced from seated eye height (1.15 m) through both trees at every midpoint hour of the year.</p>
+        <p>On 21 June at 12:30 BST the solar beam clears both canopies completely. By 16:30 BST the beam intersects the west field maple, dropping direct-beam transmission to <strong>18%</strong> through summer foliage.</p>
+        <p>In December bare apple branches transmit <strong>72%</strong> of the 10:30 GMT beam, and a west-facing reader can still catch late low glare, showing why the west external screen needs independent control.</p>
+        <a class="btn btn-secondary btn-sm" href="{{root}}orchard/survey.json">Inspect exact survey coordinates (JSON)</a>
+      </div>
+
+      <figure style="margin:0;">
+        {{survey_svg}}
+        <figcaption style="font-size:0.86rem;color:var(--muted);margin-top:0.55rem;">Generated directly from <code>survey.json</code> and <code>hourly.csv</code>. North is up; dashed rays point from the seated eye towards the 21 June 12:30 and 16:30 BST sun.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-sage" id="comfort-explorer" data-orchard-explorer>
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Interactive 8,760-Hour Weather Explorer</div>
+        <h2>Click any of the tested designs to inspect seasonal comfort</h2>
+        <p class="lead">Every number below comes directly from the committed Gatwick IWEC weather simulation (<code>results.json</code>). The vertical marker on each bar marks the household's 95% seasonal comfort target (18 to 26 &deg;C, 08:00 to 18:00 daily).</p>
+      </div>
+    </div>
+
+    <div class="explorer-grid">
+      <div class="case-selector" role="group" aria-label="Select simulated conservatory design">
+        <button type="button" class="case-btn" data-case-key="Original" aria-pressed="false">
+          <span><strong>1. Existing glass roof</strong><small>Baseline U=2.8 glass, g=0.68</small></span>
+          <span class="pill pill-fail">67.2 &deg;C</span>
+        </button>
+        <button type="button" class="case-btn" data-case-key="External screens" aria-pressed="false">
+          <span><strong>2. External screens only</strong><small>Vertical wall blinds, original glass roof</small></span>
+          <span class="pill pill-fail">1,478 hot h</span>
+        </button>
+        <button type="button" class="case-btn" data-case-key="Cross ventilation" aria-pressed="false">
+          <span><strong>3. Cross ventilation only</strong><small>Opposing vents upgraded to 6 ACH</small></span>
+          <span class="pill pill-fail">1,547 hot h</span>
+        </button>
+        <button type="button" class="case-btn" data-case-key="Roof and glazing" aria-pressed="false">
+          <span><strong>4. Insulated roof &amp; solar glazing</strong><small>Opaque roof U=0.18 + glass U=1.25, g=0.40</small></span>
+          <span class="pill pill-warn">473 hot h</span>
+        </button>
+        <button type="button" class="case-btn" data-case-key="Combined" aria-pressed="false">
+          <span><strong>5. Combined passive redesign</strong><small>Roof, glazing, external screens &amp; 6 ACH vents</small></span>
+          <span class="pill pill-warn">0 hot · 663 cold</span>
+        </button>
+        <button type="button" class="case-btn is-active" data-case-key="All-season design" aria-pressed="true">
+          <span><strong>6. All-season design (Selected OF-02)</strong><small>Combined + timed 04:00 fan-coil preheat</small></span>
+          <span class="pill pill-pass">Passes all 4</span>
+        </button>
+        <button type="button" class="case-btn" data-case-key="Smaller crowns" aria-pressed="false">
+          <span><strong>Sensitivity A: Smaller tree crowns</strong><small>Checks robustness if trees are pruned</small></span>
+          <span class="pill pill-pass">Passes all 4</span>
+        </button>
+        <button type="button" class="case-btn" data-case-key="Vents unavailable" aria-pressed="false">
+          <span><strong>Sensitivity B: Vents held closed</strong><small>Checks resilience in wind or rain</small></span>
+          <span class="pill pill-pass">49 kWh cool</span>
+        </button>
+      </div>
+
+      <div class="explorer-panel" aria-live="polite">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:0.75rem;margin-bottom:1.1rem;">
+          <h3 data-exp-title style="margin:0;">All-season design</h3>
+          <span class="pill pill-pass" data-exp-verdict>Passes 95% target in all 4 seasons</span>
+        </div>
+
+        <div class="kpi-strip">
+          <div class="kpi-box">
+            <strong data-kpi-hot>0 h</strong>
+            <span>Hot hours &gt;26 &deg;C</span>
+          </div>
+          <div class="kpi-box">
+            <strong data-kpi-cold>6 h</strong>
+            <span>Cold hours &lt;18 &deg;C</span>
+          </div>
+          <div class="kpi-box">
+            <strong data-kpi-peak>25.0 &deg;C</strong>
+            <span>Annual peak temp</span>
+          </div>
+          <div class="kpi-box">
+            <strong data-kpi-heat>3,042 kWh</strong>
+            <span>Heating delivered</span>
+          </div>
+        </div>
+
+        <div class="season-bars" aria-label="Percentage of occupied hours within 18 to 26 degrees Celsius by season">
+          <div class="season-row">
+            <span class="season-label">Winter</span>
+            <div class="bar-track"><div class="bar-fill" data-season-bar="Winter" style="width:99.3%"></div><div class="bar-target" title="95% seasonal target"></div></div>
+            <span class="season-val" data-season-val="Winter">99.3%</span>
+          </div>
+          <div class="season-row">
+            <span class="season-label">Spring</span>
+            <div class="bar-track"><div class="bar-fill" data-season-bar="Spring" style="width:100%"></div><div class="bar-target" title="95% seasonal target"></div></div>
+            <span class="season-val" data-season-val="Spring">100.0%</span>
+          </div>
+          <div class="season-row">
+            <span class="season-label">Summer</span>
+            <div class="bar-track"><div class="bar-fill" data-season-bar="Summer" style="width:100%"></div><div class="bar-target" title="95% seasonal target"></div></div>
+            <span class="season-val" data-season-val="Summer">100.0%</span>
+          </div>
+          <div class="season-row">
+            <span class="season-label">Autumn</span>
+            <div class="bar-track"><div class="bar-fill" data-season-bar="Autumn" style="width:100%"></div><div class="bar-target" title="95% seasonal target"></div></div>
+            <span class="season-val" data-season-val="Autumn">100.0%</span>
+          </div>
+        </div>
+
+        <p data-exp-note style="margin-top:1.15rem;margin-bottom:0;font-size:0.93rem;color:var(--muted);"></p>
+      </div>
+    </div>
+
+    <script type="application/json" id="orchard-results-data">{{results_json}}</script>
+  </div>
+</section>
+
+<section class="section section-alt" id="orchard-downloads">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">Blender Camera vs Verified AI Concept</div>
+        <h2>Inspect the finished garden room &amp; download the source models</h2>
+        <p class="lead">The reopened Blender camera was the sole image input to the AI concept. Oak joists under the opaque insulated roof, high-level vent panels, green transoms, breakfast table and planting match position for position.</p>
+      </div>
+    </div>
+
+    <div class="compare-slider aspect-3-2" data-compare style="max-width:56rem;margin-inline:auto;">
+      <figure class="compare-layer">
+        <img src="{{root}}orchard/camera.png" width="1536" height="1024" loading="lazy" alt="Reopened native Blender camera showing oak joists, vent panels, breakfast table and planting">
+      </figure>
+      <figure class="compare-layer compare-after">
+        <img src="{{root}}orchard/concept.png" width="1536" height="1024" loading="lazy" alt="AI concept photograph derived directly from the Orchard Fold Blender camera">
+      </figure>
+      <span class="compare-badge compare-badge-left">Native Blender Camera</span>
+      <span class="compare-badge compare-badge-right">Verified AI Concept</span>
+      <div class="compare-divider" aria-hidden="true"></div>
+      <div class="compare-handle" aria-hidden="true">&harr;</div>
+      <input class="compare-range" type="range" min="2" max="98" value="50" aria-label="Compare Orchard Fold Blender camera with AI concept photograph">
+    </div>
+
+    <div class="pack-grid" style="margin-top:2rem;">
+      <a class="pack-card" href="{{root}}examples/conservatory/reference/Orchard-Fold.FCStd" download>
+        <strong>FreeCAD Model (.FCStd)</strong>
+        <span>Editable native CAD geometry for revision OF-02.</span>
+        <small>Download .FCStd &darr;</small>
+      </a>
+      <a class="pack-card" href="{{root}}examples/conservatory/reference/Orchard-Fold.blend" download>
+        <strong>Blender Scene (.blend)</strong>
+        <span>Furnished 3D scene with oak joists, planting and named camera.</span>
+        <small>Download .blend &darr;</small>
+      </a>
+      <a class="pack-card" href="{{root}}orchard/hourly.csv" download>
+        <strong>Hourly Weather Data (.csv)</strong>
+        <span>All 8,760 simulated hours with solar angles and indoor temperatures.</span>
+        <small>Download CSV &darr;</small>
+      </a>
+      <a class="pack-card" href="{{root}}orchard/results.json">
+        <strong>All Eight Cases (results.json)</strong>
+        <span>Machine-readable summary of all 6 designs + 2 sensitivity checks.</span>
+        <small>Open JSON &rarr;</small>
+      </a>
+      <a class="pack-card" href="{{root}}orchard/survey.json">
+        <strong>Site &amp; Tree Survey (survey.json)</strong>
+        <span>Datum, room dimensions, seated eye height and canopy bounds.</span>
+        <small>Open JSON &rarr;</small>
+      </a>
+      <a class="pack-card" href="{{root}}orchard/method.txt">
+        <strong>Method &amp; Replay Notes</strong>
+        <span>Full thermal parameters, assumptions and exact replay instructions.</span>
+        <small>Read method.txt &rarr;</small>
+      </a>
+    </div>
+
+    <div class="callout" style="margin-top:2rem;">
+      <strong>Model assumptions and limits:</strong> Hourly single-zone screening model with simplified tree crowns, assumed airflow and functioning automatic controls. Real commissioning requires airflow checks, condensation assessment, eye-level glare review and severe weather stress tests.
+    </div>
+  </div>
+</section>

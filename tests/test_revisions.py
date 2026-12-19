@@ -190,7 +190,7 @@ class HouseRevisions(unittest.TestCase):
         rev.ask(self.home, "R1", question, image="plan.png", description=caption)
         prompt = rev.next_choice(self.home, [])
         self.assertIn("![A is the kitchen side.", prompt)
-        self.assertIn((out / "plan.png").as_posix(), prompt)
+        self.assertIn((out / "plan.png").resolve().as_posix(), prompt)
         self.assertIn(question, prompt)
         with self.assertRaisesRegex(ValueError, "differs"):
             rev.save(self.home, "R1", **self.reason, question="When?", question_kind="timing")
@@ -205,7 +205,7 @@ class HouseRevisions(unittest.TestCase):
         self.assertEqual(record["question_image"]["sha256"], record["outputs"]["plan.png"])
         restored = self.folder / "fresh"
         backups.restore("example-home", backups.backup_directory() / record["backup"], restored)
-        self.assertIn(restored.as_posix(), rev.next_choice(restored, rev.records(restored)))
+        self.assertIn(restored.resolve().as_posix(), rev.next_choice(restored, rev.records(restored)))
         (saved / "outputs/plan.png").unlink()
         with self.assertRaisesRegex(ValueError, "missing"):
             rev.next_choice(self.home, [record])

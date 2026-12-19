@@ -1,0 +1,84 @@
+{
+  "slug": "floor-plan-to-3d",
+  "title": "Floor Plan to 3D House Model: Parametric CAD, Blender and Offline WebGL",
+  "meta_title": "Floor Plan to 3D House Model: Parametric CAD, Blender & WebGL | Room by Room",
+  "description": "Convert a 2D floor plan into a dimensioned architectural SVG, an interactive offline 3D WebGL viewer, editable FreeCAD .FCStd + IFC4 BIM and Blender 3D scenes in minutes.",
+  "category": "Setup & AI",
+  "reading_time": "8 min read",
+  "hero_image": "assets/ryecroft/existing-iso.jpg",
+  "hero_alt": "3D isometric house shell generated from a 2D floor plan in FreeCAD",
+  "hero_caption": "Converting a flat 2D floor plan into a clean parametric 3D model reveals ceiling heights, window heads, stair clearings and furniture proportions immediately.",
+  "summary": "Go from a flat 2D floor plan to an interactive offline 3D house viewer in 30 seconds using Python alone, then compile the exact same declarative house_spec JSON into native FreeCAD CAD, IFC4 BIM and Blender scenes.",
+  "howto_total_time": "PT20M",
+  "howto_steps": [
+    {
+      "name": "Capture room dimensions and openings in a house_spec JSON",
+      "text": "Record room width, depth, ceiling height, wall thickness, doors (hinge, width, swing), windows (sill and head height) and furniture footprints in a single clean JSON file."
+    },
+    {
+      "name": "Run the instant zero-install parametric compiler",
+      "text": "Execute python -m room_by_room.cli compile spec.json --output ./out to generate a dimensioned 2D SVG plan, an offline interactive 3D WebGL viewer and route check files."
+    },
+    {
+      "name": "Inspect the room interactively in the local House Studio",
+      "text": "Run python -m room_by_room.cli studio ./out --open to orbit the 3D house, inspect clearances and toggle Metric (mm / m) vs Imperial (ft-in) display live."
+    },
+    {
+      "name": "Build the native editable FreeCAD .FCStd and IFC4 BIM models",
+      "text": "Run the compiled FreeCAD script (or live FreeCAD MCP) to create a true solid-geometry .FCStd file and verified IFC4 export for your architect."
+    },
+    {
+      "name": "Transfer to Blender for parametric furnishing and lighting",
+      "text": "Run the compiled Blender script to place furniture from the parametric asset catalogue, check camera framing and prepare final visual handovers."
+    }
+  ],
+  "sections": [
+    {
+      "id": "one-spec-four-outputs",
+      "heading": "One declarative floor plan, four synchronised 2D and 3D models",
+      "body_html": "<p>Traditionally, turning a 2D floor plan into a 3D house meant redrawing every wall three separate times: once for a 2D sketch, once in CAD for drawings, and a third time in Blender or SketchUp for 3D renders. Whenever a wall moved 150 mm, half the files immediately went stale.</p><p>Room by Room v2 introduces a <strong>single-source parametric floor plan compiler</strong> (<code>room-by-room compile</code> and the <code>compile_floorplan</code> MCP tool). Describe your rooms, walls, doorways, windows and furniture once in a clean declarative <code>house_spec</code> JSON file (using exact millimetres under the hood, with automatic Metric or Imperial display), and one command produces four synchronised outputs:</p><ul><li><strong>Dimensioned 2D Architectural SVG:</strong> Crisp wall poche, door swing arcs, window glazing, room labels, occupied chair footprints and route callouts.</li><li><strong>Offline Interactive 3D WebGL Viewer:</strong> Orbit, zoom and inspect ceiling heights and sightlines straight in your browser with zero external CDN dependencies or desktop installs.</li><li><strong>Shapely / NetworkX Route Check Input:</strong> Ready-to-run <code>.routes.json</code> geometry to verify continuous carrying-shopping and daily walking widths.</li><li><strong>Native FreeCAD &amp; Blender Builder Scripts:</strong> Deterministic Python builders that recreate the exact same coordinates inside FreeCAD (<code>.FCStd</code> + <code>IFC4</code>) and Blender (<code>.blend</code>).</li></ul>"
+    },
+    {
+      "id": "step-1-instant-demo",
+      "heading": "1. Try the 30-second zero-install 3D demo right now",
+      "body_html": "<p>Before encoding your own home, run the bundled demo command to see the complete 2D SVG, interactive 3D viewer and House Studio running locally using nothing but standard Python 3.11+:</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"fp3d-cli-1\">Copy</button><pre><code id=\"fp3d-cli-1\">python -m room_by_room.cli demo --open\n# For US / Canadian feet and inches:\npython -m room_by_room.cli demo --units imperial --open\n\n# Compile your own house_spec JSON:\npython -m room_by_room.cli compile my-house-spec.json --output ./my-3d-house\npython -m room_by_room.cli studio ./my-3d-house --open</code></pre></div><p>Want to experiment interactively first? Drag furniture in the <a href=\"{{root}}playground/index.html\">Clearance Sandbox</a> and click <strong>Copy JSON</strong> to grab a ready-made starter spec.</p>"
+    },
+    {
+      "id": "step-2-what-to-measure",
+      "heading": "2. The five vertical measurements 2D floor plans never show",
+      "body_html": "<p>Every 2D estate agent plan leaves out the vertical axis (Z), which is exactly where 3D house models go wrong if nobody measures it. Before trusting a 3D model for tall cabinetry, hanging pendants or stair headroom, measure and record these five heights:</p><ol><li><strong>Finished floor-to-ceiling height:</strong> Measure in two corners of older period houses (Victorian terraces can slope 25 to 40 mm across a single room).</li><li><strong>Window sill height and head height:</strong> Crucial for checking whether a kitchen worktop (typically 900 to 920 mm) clashes with a low rear window sill.</li><li><strong>Door leaf height and lintel head reveal:</strong> Determines whether a tall fridge-freezer or steel beam boxing fits above an opening.</li><li><strong>Radiator height, width and wall projection:</strong> Often steals 110 to 150 mm off a wall where a sofa or sideboard was planned.</li><li><strong>Floor level steps between rooms:</strong> Conservatories, rear extensions and utility rooms frequently step down 80 to 180 mm from the main house floor.</li></ol>"
+    },
+    {
+      "id": "step-3-prompt-to-3d",
+      "heading": "3. Prompt your coding agent to convert your floor plan into 3D",
+      "body_html": "<div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Floor Plan to 3D Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"fp3d-prompt-1\">Copy</button><blockquote id=\"fp3d-prompt-1\">Read the attached ground-floor estate agent plan and wall measurements for Elm House (ceiling height 2,480 mm, window sills 850 mm, window heads 2,100 mm). Build a declarative house_spec JSON, call compile_floorplan to generate the dimensioned 2D SVG and offline 3D WebGL viewer, and flag any unmeasured wall thickness or stair projection as an editable assumption. Once I confirm the geometry, build the native FreeCAD .FCStd and IFC4 export.</blockquote></div>"
+    },
+    {
+      "id": "step-4-ifc-and-blender",
+      "heading": "4. Step up smoothly to native FreeCAD, IFC4 BIM and Blender",
+      "body_html": "<p>Unlike toy online 3D room apps that hit a ceiling the moment you want real roof pitches, steel beams or architect handoff, Room by Room's compiled scripts scale directly into full engineering software. Reopening an exported <code>IFC4</code> file with <code>IfcOpenShell</code> (as verified across all 45 elements in <a href=\"{{root}}case-studies/ryecroft-road/index.html\">Ryecroft Road</a>) confirms exact metre scaling before emailing the model to your architect, while the matching Blender scene takes over for daylight studies, furniture read-back and audited concept photos.</p><figure><img src=\"{{root}}assets/ryecroft/blender-top.jpg\" width=\"760\" height=\"1078\" loading=\"lazy\" alt=\"Top-down furnished Blender 3D floor view of Ryecroft Road\"><figcaption>A single declarative coordinate system keeps the 2D plan, FreeCAD CAD, IFC4 BIM and furnished Blender top view aligned to within 0.005 mm.</figcaption></figure>"
+    }
+  ],
+  "checklist": [
+    "All rooms, openings and retained fixtures captured in house_spec JSON with provisional assumptions flagged",
+    "Vertical dimensions recorded (ceiling height, window sill/head, door head, radiator projection, floor steps)",
+    "Dimensioned 2D SVG and offline 3D WebGL viewer inspected inside local House Studio",
+    "Native FreeCAD .FCStd saved, closed, reopened and verified for dimensional read-back",
+    "IFC4 BIM export reopened with IfcOpenShell to verify units and element count before architect handoff"
+  ],
+  "faqs": [
+    {
+      "q": "Can I convert a blurry Rightmove or Zillow floor plan image into a 3D model automatically?",
+      "a": "Your coding agent can trace room names, approximate lengths and opening positions from a listing image into a provisional house_spec JSON immediately, letting you inspect a 3D WebGL layout within minutes. Always mark listing-derived numbers as provisional until you verify critical spans with a tape measure or laser."
+    },
+    {
+      "q": "Does the offline 3D WebGL viewer require internet access or a browser plugin?",
+      "a": "No. The compiled 3D viewer and House Studio export are self-contained HTML files that run smoothly offline in Chrome, Edge, Firefox or Safari."
+    },
+    {
+      "q": "What 3D formats can my architect or builder open from Room by Room?",
+      "a": "Room by Room outputs native FreeCAD (.FCStd), industry-standard BIM (IFC4 via IfcOpenShell, compatible with Revit, ArchiCAD and Vectorworks), native Blender (.blend), dimensioned PDFs and offline WebGL HTML."
+    }
+  ],
+  "related": ["start", "freecad-blender-mcp", "layout"]
+}

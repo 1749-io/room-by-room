@@ -1,198 +1,229 @@
-<img src="docs/brand/room-by-room.svg" width="88" alt="Room by Room floor plan logo">
+<div align="center">
+  <img src="docs/brand/room-by-room.svg" width="88" alt="Room by Room floor plan logo">
+  <h1>Room by Room</h1>
+  <p><strong>An open-source AI architect that checks the physics in FreeCAD, Shapely, EnergyPlus and Blender before it renders a single concept photo.</strong></p>
+  <p>
+    <a href="https://roombyroom.1749.io/"><strong>Website &amp; 17 Guides</strong></a> ·
+    <a href="https://roombyroom.1749.io/3d-gallery/"><strong>Live 3D Gallery</strong></a> ·
+    <a href="https://roombyroom.1749.io/playground/#floor-plan-tracer"><strong>Trace Your Floor Plan</strong></a> ·
+    <a href="https://roombyroom.1749.io/playground/#budget-estimator"><strong>Budget Calculator</strong></a> ·
+    <a href="https://roombyroom.1749.io/case-studies/ryecroft-road/">Ryecroft Road</a> ·
+    <a href="https://roombyroom.1749.io/case-studies/orchard-fold/">Orchard Fold</a> ·
+    <a href="https://roombyroom.1749.io/case-studies/alder-cottage/">Alder Cottage Packs</a>
+  </p>
+  <p>
+    <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-163c32" alt="MIT licence"></a>
+    <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-205d48" alt="Python 3.11 or 3.12">
+    <img src="https://img.shields.io/badge/MCP-17%20zero--dep%20tools-205d48" alt="Built-in zero-dependency MCP server with 17 tools">
+    <img src="https://img.shields.io/badge/Blender%20assets-54%20parametric%20(CI%20tested)-a65a2d" alt="54 parametric Blender assets tested in CI">
+    <img src="https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20Antigravity-1f332c" alt="Works with Claude Code, Codex, Cursor and Antigravity">
+  </p>
+</div>
 
-# Room by Room
+Most "AI interior design" apps paint a flattering picture over a room photo while silently moving walls, deleting doors and shrinking furniture until everything looks spacious. **Room by Room** does the opposite: give a coding agent a floor plan, property listing or sketch, and it builds exact millimetre geometry, tests door swings and walking routes, checks beams and seasonal heat, furnishes the room in 3D, and only then uses the verified camera to generate concept photographs and trade handover packs.
 
-Room by Room is an open-source home renovation planning toolkit. Start with a property listing, a floor plan or a sketch. An AI agent uses FreeCAD to check whether a layout works and Blender to show how the furnished room will look. Take the drawings, shopping lists and finish schedules to your tradespeople.
-
-**Ryecroft Road renovation walkthrough (2 min 42 sec)**
+**Watch the Ryecroft Road renovation walkthrough (2 min 42 sec)**
 
 https://github.com/user-attachments/assets/97d2bb5d-3ae1-4497-89ff-e56d9500a2bd
 
-[Watch on YouTube](https://youtu.be/-4anR28Lqd8)
+[Watch on YouTube](https://youtu.be/-4anR28Lqd8) · [Read every verified figure in the film](examples/ryecroft-film/RUN-FIGURES.md) · [Explore the full Ryecroft case study](https://roombyroom.1749.io/case-studies/ryecroft-road/)
 
-[**Follow the renovation planning guides**](https://1749-io.github.io/room-by-room/) · [Visit the Orchard Fold conservatory](https://roombyroom.pages.dev/) · [Start your own project](#start-a-project) · [Contributor guide](CONTRIBUTING.md)
+## One room, three verified stages
 
-[![Furnished concept for Orchard Fold, with a breakfast table looking out through green-framed windows towards the trees](examples/conservatory/reference/concept.png)](https://roombyroom.pages.dev/)
+Every concept photograph is anchored to an editable CAD model and a product-matched Blender camera, never invented from thin air.
 
-*What would it take to eat breakfast here in January and still enjoy the orchard view in July?* At the fictional Orchard Fold, a field maple shades the reading chair late in the day, but the glass roof lets in the midday sun. Follow the household from its first question through a year of modelled temperatures to the furnished design.
+| 1. Editable FreeCAD model | 2. Furnished Blender camera | 3. Verified AI concept photo |
+| :---: | :---: | :---: |
+| ![Conservatory rebuilt in FreeCAD with low-energy glazing and 150 mm insulated roof](examples/ryecroft-film/film/assets/cons-cad.jpg) | ![Furnished Blender camera showing rattan armchairs and sliding doors at exact scale](examples/ryecroft-film/film/assets/cons-blender.jpg) | ![Final AI concept photo generated from the reviewed Blender camera and checked back against it](examples/ryecroft-film/film/assets/cons-photo.jpg) |
+| Parametric walls, openings, insulation build-up and IFC4 export | 54 deterministic parametric assets placed to `< 1 mm` tolerance | Compared pixel-by-pixel against the Blender camera for drift |
 
-**Watch the Orchard Fold walkthrough**
+## 60-second quickstart (zero desktop apps required)
+
+Try the declarative parametric compiler, Shapely/NetworkX walking-route checker, offline 3D viewer and visual **House Studio** right now using Python alone. FreeCAD, Blender, EnergyPlus and QGIS are optional upgrades when you want native CAD, full 3D renders or physics simulations.
+
+```sh
+git clone https://github.com/1749-io/room-by-room.git
+cd room-by-room
+python -m venv .venv
+# Activate .venv (Windows: .venv\Scripts\Activate.ps1 | macOS/Linux: source .venv/bin/activate)
+python -m pip install -e ".[routes]"
+
+# 1. Check installed libraries, Blender/FreeCAD paths and ready capabilities
+room-by-room doctor
+
+# 2. Run the 30-second demo: catches a 617 mm kitchen pinch, fixes it to 1,064 mm, and opens the 2D/3D House Studio
+room-by-room demo --output ../room-demo --open
+```
+
+### Connect to Claude Code, Codex, Cursor or Antigravity (Built-in MCP)
+
+Room by Room ships a **zero-dependency MCP stdio server** (`room-by-room-mcp`) with **17 typed tools** (`doctor`, `start_house`, `compile_floorplan`, `list_assets`, `check_routes`, `export_studio`, `convert_units`, `audit_ergonomics`, `estimate_renovation_budget`, plus pure-Python `physics_beam`, `physics_solar`, `physics_pv`, `physics_thermal`, and `physics_phasing`) and native Claude Code plugin metadata (`.claude-plugin/plugin.json`).
+
+```sh
+# Print a copy-paste MCP config block for your coding agent
+room-by-room doctor --mcp-config claude
+room-by-room doctor --mcp-config codex
+room-by-room doctor --mcp-config cursor
+room-by-room doctor --mcp-config antigravity
+```
+
+Or try it **directly in your browser with zero installation**:
+- **[Trace Your Floor Plan (`roombyroom.1749.io/playground/#floor-plan-tracer`)](https://roombyroom.1749.io/playground/#floor-plan-tracer):** Drop any Rightmove, Zillow or hand-drawn plan privately in your browser, calibrate one wall, drop doors and furniture, and export `house_spec.json`.
+- **[Live 3D Room Gallery (`roombyroom.1749.io/3d-gallery/`)](https://roombyroom.1749.io/3d-gallery/):** Orbit 6 real compiled rooms (Maple Cottage Before/After, Willow Terrace, US Imperial Brooklyn Brownstone, 33 m² Studio Flat Loft, and Accessible Wetroom with 1,500 mm turning circle).
+
+Prefer standard Python without editable install? Run `python -m room_by_room.cli doctor`, `python -m room_by_room.cli demo --open`, or `python -m room_by_room.mcp_server`.
+
+## Why grounded CAD beats AI room filters
+
+| Capability | AI photo filter apps | Raw coding agent | **Room by Room** |
+| --- | --- | --- | --- |
+| Preserves real walls, windows & door swings | Often hallucinates or deletes openings | Ad-hoc scripts per prompt | **Measured FreeCAD & parametric 2D/3D compiler** |
+| Tests walking routes while people sit & open doors | Never | Manual guesswork | **Shapely + NetworkX continuous clearance solver** |
+| Checks beam deflection, sun shade & overheating | Never | Unstructured one-offs | **PyNite + CalculiX, QGIS LiDAR, pvlib & EnergyPlus** |
+| Furnishes to real product sizes | Resizes items to look good | Boxy grey cubes | **54 deterministic Blender assets (CI-verified to `< 1 mm`)** |
+| Visual dashboard for homeowners | Static gallery | Raw Markdown/CSVs | **Local House Studio (2D plan, 3D viewer, sliders, budget)** |
+| Works in Metric & Imperial (UK / US / EU / CA / AU) | Varies | Inconsistent | **Exact mm core + live `mm / m` <-> `ft / in` & currency UI** |
+| Trade-ready deliverables | Single JPEG | Scattered files | **Offline HTML, PDF, XLSX, PPTX & IFC4 handover packs** |
+
+## Real engineering outputs from the toolkit
+
+Every image below comes from a real run of the named open-source tools on fictional example houses ([Ryecroft figures](examples/ryecroft-film/RUN-FIGURES.md) · [Orchard Fold study](examples/conservatory/README.md)).
+
+| Dual-solver trial beam (PyNite + CalculiX) | Occupied doorway width (Shapely + NetworkX) | Public 1 m LiDAR sun & tree study (QGIS) |
+| :---: | :---: | :---: |
+| ![CalculiX finite-element beam check on the kitchen wall removal](examples/ryecroft-film/film/assets/fem.jpg) | ![Occupied kitchen-diner plan showing widened 895 mm doorway route](examples/ryecroft-film/film/assets/proposed-plan.jpg) | ![18 m neighbouring trees traced from Environment Agency LiDAR](examples/ryecroft-film/film/assets/trees.jpg) |
+| 2.30 mm (PyNite) vs 2.51 mm (CalculiX) trial check for the structural engineer | Carrying shopping route: 756 mm existing -> 895 mm widened | Traces low afternoon sun at seated eye height across seasons |
+
+| Whole-year conservatory comfort (EnergyPlus) | Furnished Blender camera read-back | Pixel-checked AI concept photo |
+| :---: | :---: | :---: |
+| ![Before and after EnergyPlus conservatory temperatures](examples/ryecroft-film/film/assets/comfort.jpg) | ![Reopened Blender dining room camera with 20 verified items](examples/ryecroft-film/film/assets/CAM-DINING-01.jpg) | ![Final AI concept photograph checked against the Blender camera](examples/ryecroft-film/film/assets/after.jpg) |
+| Peak cut from 35 °C to 29 °C; waking hours in comfort band up from 39% to 90% | 0.005 mm worst CAD-to-Blender transfer error across 45 objects | 6 chairs, 2 pendants and retained fireplace verified against the camera |
+
+## Flagship case study: Orchard Fold conservatory
+
+[![Furnished concept for Orchard Fold, with a breakfast table looking out through green-framed windows towards the trees](examples/conservatory/reference/concept.png)](https://roombyroom.1749.io/case-studies/orchard-fold/)
+
+*What would it take to eat breakfast here in January and still enjoy the orchard view in July?* At the fictional Orchard Fold, a field maple shades the reading chair late in the day, while the glass roof overheats the room by lunchtime. Explore the [interactive 8,760-hour thermal explorer](https://roombyroom.1749.io/case-studies/orchard-fold/), download the native `.FCStd` and `.blend` models, or watch the 45-second walkthrough below.
 
 https://github.com/user-attachments/assets/2b56c71a-fcbd-4ecf-aa00-cb0d9256ff42
 
-[Explore the survey, models and results](examples/conservatory/README.md) · [Browse more worked examples](examples/README.md) · [Download an Alder Cottage handover pack](examples/furnished-room/README.md#download-just-one-pack)
+[Explore Orchard Fold files](examples/conservatory/README.md) · [Download Alder Cottage handover packs](https://roombyroom.1749.io/case-studies/alder-cottage/#downloads) · [Browse all worked examples](examples/README.md)
+
+## What is inside v2
+
+- **Declarative Parametric Compiler ([room_by_room/parametric/](room_by_room/parametric/)) & [parametric-floorplan skill](skills/parametric-floorplan/SKILL.md):** Write one clean `house_spec` JSON (rooms, walls, hinged/sliding doors, windows, furniture, household journeys) and compile it in one step to a dimensioned **2D architectural SVG plan**, a valid **glTF 2.0 3D model**, a zero-CDN **interactive 3D HTML viewer**, verified **`.routes.json`** clearance checks, and runnable **FreeCAD & Blender Python build scripts**. Ships 6 worked specs across UK & US markets in [examples/parametric-demo/](examples/parametric-demo/README.md) (including US Imperial Brooklyn Brownstone, 33 m² Studio Loft and Accessible Wetroom).
+- **Pure-Python Physics Pre-Check Engines ([room_by_room/physics/](room_by_room/physics/)):** Zero-dependency engineering pre-checks running in `< 100 ms` with architectural SVG diagrams: NOAA/Meeus solar shading & rooftop PV (`<= 0.004°` vs `pvlib`), Euler-Bernoulli UK UB & US W-shape trial steel beam solver, 8,760-hour thermal comfort & overheating screener across 10 UK/US/EU/AU cities, and CPM living-through-works phasing with slip sensitivity.
+- **54-Asset Deterministic Blender Library ([room-assets.md](skills/blender-interiors/references/room-assets.md)):** Covers seating, dining/living storage, full kitchens (units, islands, fridge, cooker, sink, dishwasher), bathrooms (bath, walk-in shower, vanity, toilet, towel rail), bedrooms, architectural fittings (doors, radiators, fireplaces, curtains, rugs, mirrors, lamps) and gardens. Every asset builds from pure Python with zero third-party downloads and is tested in pinned **Blender 5.3.0 CI** at min, default and max sizes to within `1.0 mm`.
+- **Visual House Studio ([room_by_room/studio/](room_by_room/studio/)):** Run `room-by-room studio "Maple Cottage"` (or `--export studio.html`) for a local editorial web app featuring 2D zoomable plans, interactive 3D orbit views, before/after and Blender-vs-AI comparison sliders, live Metric/Imperial toggling, a filterable shopping & budget board, and homeowner decision cards.
+- **Ergonomics Auditor & Multi-Market Budget Estimator ([ergonomics.py](room_by_room/ergonomics.py), [pricing.py](room_by_room/pricing.py)):** Runs 10 millimetre-grounded architectural checks (kitchen work triangle, island aisle, chair pull-back, door swings, 1,500 mm turning circle, glazing overheating ratio) with a 0 to 100 livability score + SVG scorecard, plus dated UK/US/EU/CA/AU low/mid/high planning allowances including fees, contingency and VAT/tax.
+- **Zero-Dependency MCP Server ([mcp_server.py](room_by_room/mcp_server.py)):** Exposes 17 typed tools across house management, parametric compilation, ergonomics auditing, budget estimation, route checking, unit conversion and pure-Python physics pre-checks for Claude Code, Codex, Cursor and Antigravity.
+- **Executable Agent Eval Suite ([evals/](evals/README.md)):** Turns all 9 handover and governance cases from [agent-review.md](examples/agent-review.md) into automated multi-axis benchmarks (`python -m evals.runner --mode both`) checking scope discipline, evidence linkage, decision owners and hold enforcement.
 
 ## Start a project
 
-Open this repository in your agent. Give it the listing, sketch or brief you already have and tell it which decision you want help with.
+Open this repository in your coding agent (or try the [online prompt builder](https://roombyroom.1749.io/playground/#prompt-builder)). Give it the listing, floor plan, sketch or brief you already have and tell it which decision you want help with:
 
-> Start a house called Maple Cottage. Here’s the listing. Turn the spare room into a Vice City listening room. Keep my turntable and speakers. I’d like an editable CAD design, a furnished view and a UK shopping list. Suggest the finishes and furniture. Tell me what I should measure on the next viewing.
+> Start a house called Maple Cottage. Here is the floor plan. Turn the spare room into a listening room, keep my turntable and speakers, check that the door still clears the chair, and show me an interactive 2D/3D layout plus a UK shopping list. Tell me what I should measure on the next viewing.
 
-Or, for a change of layout:
+Or for a kitchen-diner reconfiguration (metric or imperial):
 
-> Start Willow Terrace. Move the kitchen into the dining room and turn the old kitchen into a utility. I want to see how meals and laundry would work, what we’d lose in storage, and whether moving the hall door would help. Show me the plans before spending time on renders.
+> Start Willow Terrace (US market, imperial units). Move the kitchen into the dining room and turn the old kitchen into a pantry/utility. Check carrying groceries past seated diners, show me the 2D/3D House Studio before rendering, and flag anything a structural engineer needs to check.
 
-**A useful first response from the agent** gives the homeowner a link to their house dashboard, a short reading of the brief, the rooms and adjoining spaces affected, what the agent can start now, and the first question or measurement that would change a decision. Use what the homeowner has already supplied. The intake below is a menu for the conversation.
+**A useful first response from the agent** creates the house, runs `doctor`, gives the homeowner their visual House Studio link alongside a short reading of the brief, lists affected rooms, starts compiling an initial parametric plan from available dimensions, and names the single measurement that could change a decision.
 
 ### What to send
 
-Send the material you already have and the decision you want to make. The [homeowner intake guide](docs/intake.md) includes a short brief you can copy, examples of permitted changes and what to gather at a viewing.
+Send the material you already have (Rightmove, Zillow, Redfin, ImmoScout listing, estate-agent floor plan, survey PDF, room photos or a hand sketch) and the decision you want to make. The [homeowner intake guide](docs/intake.md) includes a copy-paste brief template, examples of permitted changes and what to gather at a viewing.
 
-### If the starting point is Rightmove
-
-Keep the listing and its date, map photos to the floor plan and ask for the measurement that decides the fit. [Working from a listing](docs/intake.md#if-the-starting-point-is-rightmove)
-
-## How agents fill gaps
-
-Keep observed fabric, household choices, proposals and unmeasured assumptions identifiable. Record what would change a decision, who can check it and which rooms depend on it. [Examples of filling a brief](docs/intake.md#how-agents-fill-gaps)
-
-## Two ways through the same process
-
-Follow a [listening room or kitchen swap](docs/intake.md#two-ways-through-the-same-process) from the first request. For a larger commission, use the [whole-house decision guide](skills/renovation-pack/references/whole-house.md). The [example library](examples/README.md) includes garden sun, permissions, occupied access, tender comparisons and living through the works.
-
-## Using the toolkit on a real property
-
-Use the plans, calculations, prices and AI images to explore options and brief your professional team. The worked examples use assumed dimensions and costs. A passed software check records what the model showed for those inputs. Before ordering, altering the building or relying on a drawing for construction, have the site dimensions, structure, services, costs and applicable permissions checked by the relevant qualified professionals and authorities. AI images can change openings, clearances and finishes. Check the measured plan and product specification before making a decision.
-
-Keep household briefs, listing photos, floor plans, models and backups in private storage. A saved backup contains the whole house in an unencrypted ZIP. Check what an agent, cloud service or image tool will receive before sharing someone’s material. Use fictional data or material you have permission to redistribute in public issues, pull requests and examples.
+- **Working from a property listing:** Keep the listing URL and date, map photos to rooms and ask for the deciding fit measurement ([docs/intake.md](docs/intake.md#if-the-starting-point-is-rightmove)).
+- **How agents fill gaps:** Observed fabric, homeowner choices, agent proposals and unmeasured assumptions always stay separated ([docs/intake.md](docs/intake.md#how-agents-fill-gaps)).
+- **Whole-house commissions:** Coordinate shared structure, consent enquiries, tenders and living through the works with the [whole-house guide](skills/renovation-pack/references/whole-house.md).
 
 ## Explore the workflow
 
-[**Specialist workflow diagrams: when each tool is triggered**](docs/specialist-workflows.md) · [Open the interactive workflow SVG](docs/workflow.svg) · [Open the shorter tool map](docs/workflow-quick.svg)
+[**Specialist workflow diagrams: when each tool is triggered**](docs/specialist-workflows.md) · [Interactive full workflow SVG](docs/workflow.svg) · [Quick tool map](docs/workflow-quick.svg) · [Pack delivery workflow](docs/pack-delivery.svg)
 
 [![Room workflow showing tasks, review decisions and return paths](docs/workflow-preview.svg)](docs/workflow.svg)
 
-Open either SVG directly in a browser. Select a task or diamond to see its tools, or choose **Specialist studies** for questions such as beam sizing, solar panels and overheating. **Back to map** returns to the diagram. If GitHub shows an image preview, download the SVG and open the saved file. You can also expand the guide here.
+## Design and review stages
+
+Every house follows the same ordered seven-stage room register (`review.csv`). A buyer feasibility check or CAD-only layout review finishes cleanly at its commissioned stage; a full furnished pack runs through all seven:
+
+| Stage | What gets verified before advancing |
+| --- | --- |
+| `brief` | Household routines, retained pieces, change permissions, market/units and open questions reconciled against original sources. |
+| `existing-cad` | Editable existing model, dimensioned plan and baseline routes compared with source photos; unmeasured assumptions flagged in `cad-assumptions.csv`. |
+| `proposed-cad` | Separate proposal checked for **intent**, **use**, **journey** (Shapely/NetworkX routes), **whole-room** simultaneous use and 3D door swings/heads (plus seasonal comfort for glazed rooms). |
+| `blender` | Reviewed CAD transferred at exact scale, furnished from the schedule, walked through with [Living in the Room](skills/living-in-the-room/SKILL.md) and checked from main + reverse cameras. |
+| `products` | Every scene object reconciled to shopping IDs, variants, quantities, lighting tests and a whole-room palette review. |
+| `final-ai` | Generated directly from the reviewed furnished Blender camera and checked side-by-side for altered openings, missing doors, scale drift or colour shifts. |
+| `handover` | Reopened native files, checked drawings, reconciled budgets and verified offline HTML/PDF/XLSX/PPTX handover packs for homeowner, buyer, architect or trades ([deliverables by audience](skills/renovation-pack/references/deliverables.md)). |
 
 <details>
-<summary>Explore the stages and tools in this README</summary>
+<summary><strong>Agent operating instructions, CLI commands &amp; desktop connector checks</strong></summary>
 
-| Where you are in the project | Tools and decisions |
-| --- | --- |
-| [Brief, permissions and revisions](docs/workflow-decisions.md#brief-permissions-and-revisions) | Renovation Pack and the house commands record evidence, permitted changes and homeowner decisions, then save the checked revision. |
-| [Existing building and occupied layout](docs/workflow-decisions.md#existing-building-and-occupied-proposal) | FreeCAD, BIM and TechDraw model the building. IfcOpenShell reads supplied models. Blender explores furniture positions. Shapely and NetworkX check the occupied routes back in CAD. |
-| [Specialist studies](skills/renovation-pack/references/specialist-design-tools.md#requests-that-trigger-a-specialist-study) | Follow a household question to its tools and return point, including QGIS and LiDAR for obstructions, Sun Position and pvlib for sunlight and solar, and EnergyPlus for indoor comfort. |
-| [Structural openings](docs/workflow-decisions.md#worked-example--a-support-beam-over-the-kitchen-opening) | Section the opening in FreeCAD. For a commissioned analysis, PyNite models the beam and FreeCAD FEM runs CalculiX. Return verified support sizes to the layout, tender and works programme. |
-| [Furnishing, colour and final photography](docs/workflow-decisions.md#furnishing-colour-and-final-photography) | Blender checks the furnished camera and product variants. Colour Expert supports palette decisions. Reference-image editing produces the final concept photo from the reviewed camera. |
-| [Issue, costs and occupied works](docs/workflow-decisions.md#issue-shared-costs-and-later-work) | Check the decorator schedule, compare tenders and phase essential facilities using the local programme or OpenProject. Verify the room photographs and assemble the house pack. |
-
-</details>
-
-The diagrams include whole-house photo commands from the working toolkit. Run `python house.py --help` to see which checks this checkout provides.
-
-## Agent operating instructions
-
-<details>
-<summary>Setup, commands and evidence for agents</summary>
-
-Open the [house checklist](docs/house-checklist.md) at intake and on resume. Refresh it with `python house.py checklist "House"`. Before changing a drawing or pack, start a private revision with `begin-revision`. Use `save-revision` to record the checked output and verify its backup. On resume, use `history` for previous work and `status` for outstanding reviews. [Revision and recovery guide](docs/output-revisions.md)
-
-For a question about moving through an occupied room, use the [CAD route review](skills/freecad-renovation/references/route-studies.md). Before issuing a pack, follow the [delivery workflow](docs/pack-delivery.svg) and the [drawing and photograph release guide](docs/visual-release.md).
-
-### Verify the design tools on a new computer
-
-Use the [tool requirements and dated readiness check](docs/tools.md) to see which tools each job needs, how to exercise them, and which specialist checks depend on a separate installation or service.
-
-For a live design decision, use [where the specialists come in](docs/agent-workflow.md#where-the-specialists-come-in) to find the responsible skill, the evidence it returns and the room, budget or house decision to update.
-
-The agent instructions and skills travel with Git. The native applications, MCP client configuration and Blender add-on belong to the computer running the agent. Read the repository copies of the skills even when the agent has no personal skills installed.
-
-| Tool | How to establish readiness without rendering a house |
-| --- | --- |
-| Live FreeCAD MCP | Start the matching desktop add-on on localhost and register its MCP server in your agent. Query `get_rpc_status` and `list_documents`. Build a scratch feature through MCP, save, reopen, measure its actual shape and inspect a view. Check BIM availability when using BIM objects. [Connector installation and tools](https://github.com/neka-nat/freecad-mcp) |
-| Live Blender MCP | Register the server and enable its matching add-on on localhost. Call `get_addon_status` and `get_scene_info` with settings. Confirm the active scene and scale, then save and reopen a scratch transfer to verify a known dimension and landmarks. [Connector setup](https://github.com/ahujasid/mcp-for-blender#quickstart) |
-| Final AI image | Confirm the active agent has an image-editing tool that accepts the actual Blender camera image as an input. Keep the finish study pending if that input or capability is missing. |
-
-On a new machine, restore the named house's private files and check the native models and textures open. Before a visual handover, match the actual input revision, CAD units, two identifiable openings and named furniture to the reviewed plan. Re-run living-use checks when a room or its adjoining route changes. The [workflow diagram](docs/agent-workflow.md) shows how MCP and deterministic scripts build the shell, explore furniture, verify the chosen layout and release each output.
-
-Read [AGENTS.md](AGENTS.md) and the named house’s dashboard, original brief, decisions and room reviews. Run commands from the repository root. Use Python 3.11 or 3.12 for the tested workflows. The starter uses the standard library. FreeCAD, Blender and an image-generation tool are used for the corresponding design stages. The starter creates files and registers. The agent produces and reviews the designs.
+Read [AGENTS.md](AGENTS.md) (or [CLAUDE.md](CLAUDE.md) for Claude Code) and the named house's `CHECKLIST.md`, dashboard and `history`. Run commands from the repository root with Python 3.11 or 3.12.
 
 ```sh
-python house.py list
+# High-level v2 CLI
+room-by-room doctor                                   # Check Python, FreeCAD, Blender, QGIS, EnergyPlus
+room-by-room demo --output ../demo --open             # Run 30-second parametric before/after demo
+room-by-room compile spec.json --output ./out         # Compile declarative spec -> SVG, 3D viewer, routes, CAD/Blender scripts
+room-by-room studio "Maple Cottage" --open            # Launch live local House Studio (127.0.0.1:8749)
+room-by-room assets --query kitchen                   # Search the 54 parametric Blender assets
+room-by-room physics beam --span 2.83 --udl 12.0      # Trial UK UB / US W-shape beam pre-check
+room-by-room physics thermal --city london            # 8,760-hour thermal comfort & overheating pre-check
+room-by-room physics pv --lat 51.5 --width 6 --slope 4.2  # Rooftop solar panel fit & annual yield
+room-by-room audit examples/parametric-demo/accessible-bathroom.json  # 10-check ergonomic livability audit
+room-by-room budget --market UK --tier mid_range --kitchen-m2 18 --beam-span-m 2.83  # Multi-market planning allowances
+
+# Core house registers, revisions & release gates (also available via `python house.py ...`)
 python house.py start "Maple Cottage" --room "Listening room"
 python house.py add-room "Maple Cottage" "Hall"
 python house.py status "Maple Cottage"
-```
-
-If an original brief is already a local file, include `--brief-file "path/to/brief.pdf"` on the **initial** start command. The file is copied unchanged. A chat message or listing URL can be the original brief too: save the supplied wording or reference under `source/original-brief/` and register it. Add rooms as they become known. For an existing house, resume its folder and use `prepare-reviews` to add missing room registers where needed.
-
-| Inside `houses/<house>/` | What belongs there |
-| --- | --- |
-| `README.md`, `brief.md`, `decisions.md` | Current dashboard, working brief, dated choices, open questions and the next useful action for a fresh chat. |
-| `source/`, `sources.csv` | Original inputs and the evidence register. Give each source an ID, origin or URL, date, local path if available, reliability and decision affected. |
-| `rooms/<room>/README.md`, `layout-checks.csv`, `review.csv` | Room brief and links, revision-specific design and use checks, then the status and evidence for each handover. |
-| `shopping.csv`, `budget.csv` | Item identities, variants, quantities, fit and buying decisions, plus whole-project allowances, inclusions and exclusions. |
-| `.revision-work/<ID>/outputs/` | Create or revise drawings, native files, images and packs in the private directory printed by `begin-revision`. |
-| `revisions/<ID>/outputs/`, `revisions/<ID>/record.json` | After `save-revision` verifies the backup, link the saved output from the review. The record identifies its inputs, files and reason for change. |
-| `models/`, `views/`, `handover/<issue>/` | Earlier models, images and issues can still be opened at their recorded paths. |
-
-The entire house library is ignored by Git. Keep your private backup outside the checkout. [Recover a house from backup](docs/output-revisions.md#back-up-or-restore-one-house).
-
-</details>
-
-## Design and review stages
-
-A full furnished room continues through the camera review, final concept photo and downloadable pack. Purchase-only survey holds stay attached to ordering. The next-room invitation follows the completed issue. [Room handover and shorter commissions](skills/renovation-pack/references/handover-gates.md#finishing-a-furnished-room)
-
-When a choice is easier to see, the agent shows a labelled plan, photo or comparison beside the question. The saved revision carries that exact image and its description so you can return to it later. [How visual questions are checked](docs/output-revisions.md#record-the-next-homeowner-choice)
-
-When you review a result, the agent asks what works for you and what you would change. It can suggest a detail or two from the work to help you get started. You can raise something else, move on to another part of the house or pause. If a decision is holding up the work, the agent asks about it directly and explains what your answer changes. A returning agent can pick up from your reply. [How the handover is saved](docs/output-revisions.md#record-the-next-homeowner-choice)
-
-Every house uses the same ordered room register. A listing-only buyer study or a CAD-only request can finish at its agreed deliverable. Leave later stages pending or explicitly held. A full pack continues through all seven.
-
-| Stage in `review.csv` | Evidence to inspect before recording a pass |
-| --- | --- |
-| `brief` | Original request reconciled with later decisions. Identify the room, adjoining spaces, activities, retained items, house limits, room exceptions, delegated choices, requested outputs and open questions. |
-| `existing-cad` | An editable existing FreeCAD model, dimensioned plan and useful section or 3D cutaway. Compare source photographs with walls, openings, levels, hearths, radiators and services. Label provisional geometry. |
-| `proposed-cad` | A separate editable proposal and an existing/proposed comparison. Record **intent** (the preferred relationship), **use** (an activity with furniture or equipment occupied or open), and **journey** (the whole route through the real threshold). Check seated views, reach, storage and simultaneous uses where relevant. Show the limiting dimension and unresolved compromises. Record a fourth check, **whole-room**, against one CAD plan showing how the activities and journey work together. Older rooms need this evidence before their next proposed-layout release. |
-| `blender` | Transfer the reviewed CAD revision and check a known dimension, orientation, openings and the named cameras. Furnish from the schedule. Inspect a reverse view where the main camera hides a critical feature. |
-| `products` | Match visible scene objects to item IDs, selected variants, sizes, quantities and product references. Record reconstructed pieces, allowances, shared items and anything out of frame. |
-| `final-ai` | Generate each final image directly from its reviewed furnished Blender camera. Compare it with that camera and the product references for altered doors, glazing, furniture identity, room geometry and clear routes. Hold misleading studies and correct the earliest stage where the error appeared. |
-| `handover` | Reopen native files, check the drawing and image revisions, inspect the presentation and verify the delivered archive. Include remaining decisions, site measurements and professional work. |
-
-Record `pending`, `hold` or `pass` for each stage. A pass requires a revision, reviewer, finding and inspectable house-relative evidence. For new design handovers after the brief, link the checked file under `revisions/<ID>/outputs/`. In the layout register, give each check a source, expectation, observation and result. Inspect the actual output. For detailed criteria use the [room and sightline checks](skills/renovation-pack/references/layout-review.md) and [handover checks](skills/renovation-pack/references/handover-gates.md).
-
-```sh
-python house.py prepare-reviews "Maple Cottage"
+python house.py checklist "Maple Cottage"
 python house.py check-study "Maple Cottage" "Listening room" --input-revision R3
 python house.py check-layout "Maple Cottage" "Listening room" --input-revision R3
 python house.py check-render "Maple Cottage" "Listening room" blender --input-revision R3
 python house.py check-render "Maple Cottage" "Listening room" final-ai --input-revision R3
+python house.py check-decorator "Maple Cottage" "Listening room" --input-revision R3
 ```
 
-These check commands report the first unresolved prerequisite and exit unsuccessfully on a hold. Supply the actual document or camera revision with `--input-revision`. The study check covers the existing shell for an in-scope unrendered exercise. The proposed layout, furnished camera and AI image have their own checks. The commands do not generate images or release an explicit homeowner hold. Use the [renovation-pack](skills/renovation-pack/SKILL.md), [FreeCAD](skills/freecad-renovation/SKILL.md) and [Blender](skills/blender-interiors/SKILL.md) instructions for production.
+### Verify the design tools on a new computer
 
-For a conservatory or another highly glazed room, the first room review includes seasonal use, external shadows, glare from the intended position, overheating and winter comfort. Record the four current findings before furnishing. [Glazed-room review and evidence](skills/renovation-pack/references/glazed-rooms.md)
+Start with `room-by-room doctor` and the [tool requirements guide](docs/tools.md). Headless builds run via `blender --background` and `freecadcmd`; for live interactive sessions:
 
-## Shopping, costs and the finished pack
-
-Before the final AI photo, the agent reviews the colours together in every furnished room. If two finishes clash or a piece disappears against the wall, the agent shows you where and suggests the smallest adjustment. Your brief sets the standard, including when you want a bold contrast or a quiet, tonal room. You can choose the scheme or delegate it. The agent can consult meodai’s optional `color-expert` adviser for an open choice.
-
-Final image review checks for colour drift against the furnished Blender camera. When issuing finishes to a decorator, run `python house.py check-decorator "House" "Room" --input-revision R3` on the actual schedule revision. A shade awaiting a physical sample can still appear in the concept. [Colour decisions, installation and decorator handover](skills/renovation-pack/references/colour-decisions.md)
-
-Once the layout and look are chosen, furnish the full room in Blender. Reconcile the item schedule with the scene and record which camera shows each piece. Use a styling concept only when it would help decide the look. Only the reviewed furnished camera supplies the geometry for the final AI photo.
-
-Start the shopping schedule during briefing so furniture sizes influence the CAD. Give every piece an ID and a decision such as reuse, shortlist, buy, optional, omit or quote. For a selected product record the exact variant, finish, quantity, dimensions, supplier link, unit price and date checked, fit dependencies, reference image and Blender object. For a reused piece, obtain its actual dimensions. Check delivery access and lead time where they affect the choice. Keep estimated costs distinct from dated prices and quotes. Reconcile quantities and shared items before totalling the budget. Before final AI, record a same-camera lighting test and neutral product-finish comparisons in the room’s `finish-checks.csv`. See the [Blender lighting and finish review](skills/blender-interiors/references/lighting-and-finishes.md). An item can appear in a concept while its purchase remains on hold.
-
-| Recipient | What a full issue should let them do |
+| Tool | Readiness check |
 | --- | --- |
-| Homeowner | Walk through the house as they would use it. Open the presentation and room book, compare existing and proposed plans, inspect furnished and final images, choose finishes and see what to buy, when and at what estimated cost. |
-| Buyer | Decide what to investigate before purchase. See feasibility, cost ranges, disruption, assumptions and a prioritised viewing or survey checklist. |
-| Architect | Take up the design intent with editable existing and proposed CAD, room and product schedules, plans, relevant sections and elevations, changes to openings or services, evidence and unresolved technical questions. Survey-dependent details stay identified for professional development. |
+| Live FreeCAD MCP | Start the desktop add-on on localhost, register its MCP server ([neka-nat/freecad-mcp](https://github.com/neka-nat/freecad-mcp)), call `get_rpc_status` and `list_documents`, build/reopen a scratch feature and measure its shape. |
+| Live Blender MCP | Register the server ([ahujasid/mcp-for-blender](https://github.com/ahujasid/mcp-for-blender#quickstart)), call `get_addon_status` and `get_scene_info`, verify metre scale (`1.0`) and test a scratch transfer. |
+| Final AI image | Confirm the active agent has a reference-image editing tool that accepts the actual reviewed Blender camera PNG as an input. Keep `final-ai` pending if absent. |
 
-For the full issue checklist, use [deliverables by audience](skills/renovation-pack/references/deliverables.md). End each working session by updating the named house’s dashboard with its latest reviewed revision, the next action, any decision for the homeowner and the outputs currently on hold. A new chat can then start with “Open House Renovations and resume Maple Cottage.”
+Private house data lives under `houses/<house>/` (ignored by Git). Use `begin-revision` and `save-revision` so every published revision is backed up in a verified private ZIP ([output-revisions.md](docs/output-revisions.md)).
+
+</details>
+
+## Using the toolkit on a real property
+
+Use the plans, calculations, prices and AI images to explore options and brief your professional team. Worked examples use fictional dimensions and costs, and a passing software check records only what the model showed for those inputs. **Before ordering materials, altering a building or relying on any drawing for construction, have site dimensions, structure, services, costs and local permissions verified by qualified professionals and authorities.** AI images can subtly shift openings, clearances or finishes; always verify against the measured plan and product specification.
+
+Keep real household briefs, listing photos, floor plans, native models and backups in private storage. Saved backups are unencrypted ZIPs. Use fictional data or material you have permission to redistribute in public issues, pull requests and examples.
+
+## Contributing & launching
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for local test commands, Blender 5.3 asset verification, Playwright browser tests and PR hygiene, [evals/README.md](evals/README.md) to benchmark agents, and [docs/launch/LAUNCH_KIT.md](docs/launch/LAUNCH_KIT.md) for community guides and release assets.
 
 ## More projects from 1749
 
-1749 also builds Simba, a platform for Bayesian marketing measurement and planning.
+1749 also builds **Simba**, a platform for Bayesian marketing measurement and planning:
 
-- [Simba website](https://getsimba.ai/) introduces the platform, custom models and product films. [Open the Simba app](https://demo.simba-mmm.com/).
+- [Simba website](https://getsimba.ai/) introduces the platform, custom models and product films ([open the Simba app](https://demo.simba-mmm.com/)).
 - [Simba documentation](https://docs.simba-mmm.com/) walks through building a first model, adding experiment evidence and comparing budgets.
-- [Simba MCP on GitHub](https://github.com/1749-io/simba-mcp) connects an AI assistant to Simba models, budgets and studies. [Connect an assistant](https://getsimba.ai/mcp-server/).
-- [PyMC-Marketing](https://github.com/pymc-labs/pymc-marketing) is the open-source Python library that underpins Simba’s marketing mix models.
+- [Simba MCP on GitHub](https://github.com/1749-io/simba-mcp) connects an AI assistant to Simba models, budgets and studies ([connect an assistant](https://getsimba.ai/mcp-server/)).
+- [PyMC-Marketing](https://github.com/pymc-labs/pymc-marketing) is the open-source Python library underpinning Simba's marketing mix models.
 
 ## Licence
 
-The original code, agent skills, documentation, templates and original example assets are available under the [MIT licence](LICENSE). Keep its copyright and permission notice with copies or substantial portions. The licence includes the warranty disclaimer and limitation of liability. External software, services, trademarks and material supplied for a house retain their respective terms. Check the rights to photographs, listing plans, product imagery and other third-party assets before redistributing them.
+The original code, agent skills, documentation, templates and original example assets are available under the [MIT licence](LICENSE). External software, services, trademarks and material supplied for a house retain their respective terms.
 
-The combined PDF tools use the GNU Affero General Public License version 3 (AGPLv3). The public release supplies the toolkit source and fictional recipient files. The Python installer fetches the PDF engine separately. See the [distribution terms and pinned dependency sources](THIRD-PARTY.md#pdf-tools) and the [AGPLv3 licence](LICENSES/AGPL-3.0.txt).
+The combined PDF tools use the GNU Affero General Public License version 3 (AGPLv3); the Python installer fetches the PDF engine separately. See [THIRD-PARTY.md](THIRD-PARTY.md#pdf-tools) and [LICENSES/AGPL-3.0.txt](LICENSES/AGPL-3.0.txt).

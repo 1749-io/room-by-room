@@ -1,0 +1,184 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{root}}index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Interactive 3D Gallery</span>
+    </nav>
+    <div class="eyebrow">Compiled Live from Declarative house_spec.json · Zero WebGL Drivers Needed</div>
+    <h1>Interactive 3D Architectural Gallery</h1>
+    <p class="lead">Every room below is compiled automatically at build time by <code>room_by_room.parametric.compile_house</code> and audited by <code>room_by_room.ergonomics.audit_ergonomics</code> into an interactive 3D viewer, dimensioned 2D SVG plan, ergonomic livability scorecard SVG, glTF 2.0 scene, live Shapely route scores, and native FreeCAD and Blender Python builders.</p>
+    {{gallery_before_after_banner}}
+  </div>
+</section>
+
+<section class="section section-alt" id="gallery-explorer" data-gallery-root>
+  <div class="container">
+    <div class="section-head" style="margin-bottom:1.25rem;">
+      <div>
+        <div class="eyebrow">Choose a Compiled Space ({{gallery_count}} Models Live)</div>
+        <div class="gallery-title-row">
+          <h2 id="gal-title">{{gallery_initial_title}}</h2>
+          <span class="pill {{gallery_initial_score_cls}}" id="gal-score-badge">Livability: {{gallery_initial_livability_kpi}} · {{gallery_initial_livability_grade}}</span>
+        </div>
+        <p class="lead" id="gal-basis">{{gallery_initial_basis}}</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-secondary btn-sm" id="gal-open-3d" href="{{gallery_initial_slug}}/viewer_3d.html" target="_blank" rel="noopener">Open Fullscreen 3D &nearr;</a>
+        <a class="btn btn-ghost btn-sm" id="gal-open-2d" href="{{gallery_initial_slug}}/plan.svg" target="_blank" rel="noopener">Open Raw SVG &nearr;</a>
+        <a class="btn btn-ghost btn-sm" id="gal-open-ergo" href="{{gallery_initial_slug}}/ergonomics.svg" target="_blank" rel="noopener">Open Ergonomics SVG &nearr;</a>
+      </div>
+    </div>
+
+    <div class="gallery-switcher" role="group" aria-label="Choose a house or room model">
+      {{gallery_pills}}
+    </div>
+
+    <div class="kpi-strip gallery-kpis gallery-kpis-5" aria-live="polite">
+      <div class="kpi-box kpi-box-score" id="gal-kpi-livability-box">
+        <strong id="gal-kpi-livability">{{gallery_initial_livability_kpi}}</strong>
+        <span id="gal-kpi-livability-meta">{{gallery_initial_livability_meta}}</span>
+      </div>
+      <div class="kpi-box">
+        <strong id="gal-kpi-area">{{gallery_initial_area}}</strong>
+        <span>Modelled floor area</span>
+      </div>
+      <div class="kpi-box">
+        <strong id="gal-kpi-cost">{{gallery_initial_cost}}</strong>
+        <span>Scheduled furnishing cost</span>
+      </div>
+      <div class="kpi-box">
+        <strong id="gal-kpi-rooms">{{gallery_initial_rooms}}</strong>
+        <span>Rooms &amp; scheduled items</span>
+      </div>
+      <div class="kpi-box">
+        <strong id="gal-kpi-route">{{gallery_initial_route_kpi}}</strong>
+        <span>Strictest walking route check</span>
+      </div>
+    </div>
+
+    <div class="gallery-stage">
+      <div class="gallery-viewer-card">
+        <div class="gallery-view-bar">
+          <div class="stage-pills" role="tablist" aria-label="Choose 3D, 2D plan or ergonomics scorecard view">
+            <button type="button" class="stage-pill is-active" role="tab" id="gal-tab-3d" aria-controls="gal-panel-3d" aria-selected="true" data-gallery-view="3d">Interactive 3D Viewer</button>
+            <button type="button" class="stage-pill" role="tab" id="gal-tab-2d" aria-controls="gal-panel-2d" aria-selected="false" data-gallery-view="2d">2D Architectural Plan (SVG)</button>
+            <button type="button" class="stage-pill" role="tab" id="gal-tab-ergo" aria-controls="gal-panel-ergo" aria-selected="false" data-gallery-view="ergo">Ergonomics Audit (SVG)</button>
+          </div>
+          <span class="pill pill-brass" id="gal-market-pill">{{gallery_initial_market}}</span>
+        </div>
+
+        <div id="gal-panel-3d" role="tabpanel" aria-labelledby="gal-tab-3d">
+          <div class="gallery-iframe-wrap">
+            <iframe id="gallery-3d-frame"
+                    src="{{gallery_initial_slug}}/viewer_3d.html"
+                    title="Interactive 3D architectural viewer for {{gallery_initial_title}}"
+                    loading="eager"></iframe>
+          </div>
+        </div>
+
+        <div id="gal-panel-2d" role="tabpanel" aria-labelledby="gal-tab-2d" hidden>
+          <div class="gallery-svg-wrap">
+            <img id="gallery-2d-img"
+                 src="{{gallery_initial_slug}}/plan.svg"
+                 alt="Dimensioned 2D architectural SVG floor plan for {{gallery_initial_title}}">
+          </div>
+        </div>
+
+        <div id="gal-panel-ergo" role="tabpanel" aria-labelledby="gal-tab-ergo" hidden>
+          <div class="gallery-svg-wrap">
+            <img id="gallery-ergo-img"
+                 src="{{gallery_initial_slug}}/ergonomics.svg"
+                 alt="Automated ergonomic and code pre-check scorecard SVG for {{gallery_initial_title}}">
+          </div>
+        </div>
+      </div>
+
+      <aside class="gallery-side">
+        <div class="control-panel">
+          <div>
+            <h3 style="margin-bottom:0.35rem;">Live walking route checks</h3>
+            <p style="font-size:0.86rem;color:var(--muted);margin-bottom:0.65rem;">Evaluated with occupied chair pull-backs and open door leaf geometry.</p>
+            <div class="gallery-routes" id="gal-routes-list" aria-live="polite">
+              {{gallery_initial_routes_html}}
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);padding-top:1rem;">
+            <h3 style="margin-bottom:0.4rem;">Download compiled deliverables</h3>
+            <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;">Every file below was produced from one single <code>house_spec.json</code> source.</p>
+            <div class="download-stack">
+              <a class="btn btn-primary btn-sm" id="gal-dl-spec" href="{{gallery_initial_slug}}/house_spec.json" download>Download house_spec.json &darr;</a>
+              <a class="btn btn-secondary btn-sm" id="gal-dl-svg" href="{{gallery_initial_slug}}/plan.svg" download>Download plan.svg (2D CAD) &darr;</a>
+              <a class="btn btn-secondary btn-sm" id="gal-dl-ergo" href="{{gallery_initial_slug}}/ergonomics.svg" download>Download ergonomics.svg (Audit Scorecard) &darr;</a>
+              <a class="btn btn-secondary btn-sm" id="gal-dl-gltf" href="{{gallery_initial_slug}}/scene.gltf" download>Download scene.gltf (3D glTF 2.0) &darr;</a>
+              <a class="btn btn-secondary btn-sm" id="gal-dl-freecad" href="{{gallery_initial_slug}}/build_freecad.py" download>Download build_freecad.py &darr;</a>
+              <a class="btn btn-secondary btn-sm" id="gal-dl-blender" href="{{gallery_initial_slug}}/build_blender.py" download>Download build_blender.py &darr;</a>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);padding-top:1rem;">
+            <h3 style="margin-bottom:0.35rem;">Build your own space</h3>
+            <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;">Trace your own listing floor plan in the browser to export a matching <code>house_spec.json</code>.</p>
+            <a class="btn btn-accent btn-sm" href="{{root}}playground/index.html#floor-plan-tracer" style="width:100%;">Trace Your Own Floor Plan &rarr;</a>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="ergo-card" id="gal-ergo-card">
+      <div class="ergo-card-head">
+        <div>
+          <div class="eyebrow" style="margin-bottom:0.35rem;">Automated Millimetre Audit · 10 Ergonomic &amp; Code Rules</div>
+          <h3>Ergonomics &amp; Code Advisory Findings</h3>
+          <p style="font-size:0.88rem;color:var(--muted);margin-bottom:0;">Computed live from modelled wall, doorway, window and furniture geometry via <code>room_by_room.ergonomics.audit_ergonomics</code>.</p>
+        </div>
+        <div class="ergo-summary-pills" id="gal-ergo-counts" aria-live="polite">
+          {{gallery_initial_ergo_counts_html}}
+        </div>
+      </div>
+
+      <div class="ergo-findings-grid" id="gal-ergo-findings" aria-live="polite">
+        {{gallery_initial_ergo_findings_html}}
+      </div>
+
+      <div class="ergo-card-foot">
+        <p id="gal-ergo-caveat">{{gallery_initial_ergo_caveat}}</p>
+        <a class="btn btn-secondary btn-sm" href="{{root}}guides/room-ergonomics-and-code-clearances.html">Read Ergonomics Benchmark Guide &rarr;</a>
+      </div>
+    </div>
+
+    <script type="application/json" id="gallery-manifest-data">{{gallery_manifest_json}}</script>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">All Compiled Parametric Spaces</div>
+        <h2>Compare every layout side by side</h2>
+        <p class="lead">Click any floor plan card below to load its interactive 3D orbit viewer, live Shapely clearance report and downloadable FreeCAD and Blender scripts above.</p>
+      </div>
+      <a class="btn btn-secondary" href="{{root}}guides/floor-plan-to-3d.html">How the Compiler Works &rarr;</a>
+    </div>
+
+    <div class="grid-3">
+      {{gallery_cards_html}}
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container narrow">
+    <div class="eyebrow">Reproduce Locally in 10 Seconds</div>
+    <h2>Compile any downloaded house_spec.json on your own machine</h2>
+    <p class="lead">Download any <code>house_spec.json</code> above (or trace your own in the Playground) and compile it locally with Python 3.11+, zero cloud accounts and zero desktop CAD required to start:</p>
+    <div class="code-block-wrap">
+      <button class="copy-btn" type="button" data-copy-target="gal-cli-code">Copy</button>
+      <pre><code id="gal-cli-code">python -m room_by_room.cli compile house_spec.json --output ./my-space
+python -m room_by_room.cli studio ./my-space --open
+# Prefer Imperial feet and inches? Add --units imperial</code></pre>
+    </div>
+  </div>
+</section>

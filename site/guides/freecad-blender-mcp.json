@@ -1,0 +1,85 @@
+{
+  "slug": "freecad-blender-mcp",
+  "title": "FreeCAD and Blender MCP Setup Guide for Claude Code, Codex, Cursor and Antigravity",
+  "meta_title": "FreeCAD & Blender MCP Setup Guide (Claude Code, Codex, Cursor) | Room by Room",
+  "description": "Connect the Room by Room MCP server alongside live FreeCAD MCP and Blender MCP in Claude Code, Codex, Cursor and Antigravity, with socket probes and scratch read-back checks.",
+  "category": "Setup & AI",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/cons-cad.jpg",
+  "hero_alt": "Live FreeCAD CAD view of the rebuilt Ryecroft conservatory built via FreeCAD MCP",
+  "hero_caption": "Live FreeCAD MCP lets your coding agent build parametric walls, roofs and openings step by step, save the native .FCStd file and read exact dimensions back.",
+  "summary": "Configure all three MCP connections cleanly (Room by Room's built-in stdio MCP server, live FreeCAD MCP and live Blender MCP) across Claude Code, Codex, Cursor and Antigravity, then prove every connector works before touching a real house.",
+  "howto_total_time": "PT20M",
+  "howto_steps": [
+    {
+      "name": "Run Room by Room doctor to inspect your machine",
+      "text": "Execute python -m room_by_room.cli doctor --probe-ports to see installed Python packages, desktop CAD/3D executables and active localhost MCP sockets."
+    },
+    {
+      "name": "Generate your exact Room by Room MCP configuration",
+      "text": "Run python -m room_by_room.cli doctor --mcp-config with claude, codex, cursor or antigravity to print a ready-to-paste MCP server entry."
+    },
+    {
+      "name": "Install and enable the FreeCAD MCP desktop add-on",
+      "text": "Install neka-nat/freecad-mcp in FreeCAD, start its localhost RPC server (port 9875), and confirm get_rpc_status and list_documents respond cleanly."
+    },
+    {
+      "name": "Install and enable the Blender MCP desktop add-on",
+      "text": "Install ahujasid/mcp-for-blender in Blender, activate the localhost add-on socket (port 9876), and verify get_addon_status and get_scene_info."
+    },
+    {
+      "name": "Pass a scratch save-and-reopen read-back test",
+      "text": "Have your agent create a tiny 1,000 mm test object in a scratch folder, save, close, reopen and measure it back before working on any real house project."
+    }
+  ],
+  "sections": [
+    {
+      "id": "three-mcp-layers",
+      "heading": "How the three MCP servers work together cleanly",
+      "body_html": "<p>Connecting an AI coding agent to real desktop CAD and 3D modelling tools used to mean fragile clipboard scripts and broken file paths. Room by Room v2 organises everything into three clean, composable Model Context Protocol (MCP) layers so you only install what your current job needs:</p><ul><li><strong>1. Built-in Room by Room MCP server (17 tools, zero dependencies):</strong> Ships right inside this repository (<code>python -m room_by_room.mcp_server</code>). Gives your agent 17 structured tools covering <code>doctor</code>, <code>start_house</code>, <code>add_room</code>, <code>house_status</code>, <code>compile_floorplan</code>, <code>check_routes</code>, <code>audit_ergonomics</code>, <code>estimate_renovation_budget</code>, five pure-Python physics solvers (<code>physics_beam</code>, <code>physics_solar</code>, <code>physics_pv</code>, <code>physics_thermal</code>, <code>physics_phasing</code>), <code>list_assets</code>, <code>convert_units</code> and <code>export_studio</code> without hand-editing CSV files.</li><li><strong>2. Live FreeCAD MCP (optional, localhost port 9875):</strong> Connects to an open FreeCAD desktop session via <code>neka-nat/freecad-mcp</code> so the agent builds parametric walls, doors, structural openings, TechDraw sheets and IFC4 BIM exports directly in native <code>.FCStd</code> format.</li><li><strong>3. Live Blender MCP (optional, localhost port 9876):</strong> Connects to an open Blender session via <code>ahujasid/mcp-for-blender</code> so the agent imports the verified CAD shell, places parametric furniture from the catalogue, checks camera framing and renders eye-level views.</li></ul>"
+    },
+    {
+      "id": "step-1-doctor",
+      "heading": "1. Run doctor and generate copy-paste MCP config",
+      "body_html": "<p>Start from the repository root with Python 3.11 or 3.12. One command inspects every optional library (Shapely, NetworkX, PyMuPDF, Pillow, pvlib, IfcOpenShell, PyNite), locates FreeCAD, Blender, QGIS and EnergyPlus on Windows or macOS, and probes live localhost MCP sockets:</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"mcp-cli-1\">Copy</button><pre><code id=\"mcp-cli-1\">python -m room_by_room.cli doctor --probe-ports\n\n# Generate ready-to-paste MCP configs for your agent:\npython -m room_by_room.cli doctor --mcp-config claude\npython -m room_by_room.cli doctor --mcp-config codex\npython -m room_by_room.cli doctor --mcp-config cursor\npython -m room_by_room.cli doctor --mcp-config antigravity</code></pre></div>"
+    },
+    {
+      "id": "step-2-agent-configs",
+      "heading": "2. Exact setup for Claude Code, Codex, Cursor and Antigravity",
+      "body_html": "<p>Each major coding agent reads MCP definitions from its own standard file:</p><ul><li><strong>Claude Code:</strong> Paste the JSON output of <code>--mcp-config claude</code> into <code>.mcp.json</code> at your project root (or <code>~/.claude.json</code> globally). Room by Room also ships <code>.claude-plugin/plugin.json</code> and <code>CLAUDE.md</code> so Claude Code loads the renovation workflow immediately.</li><li><strong>OpenAI Codex:</strong> Paste the TOML block from <code>--mcp-config codex</code> (<code>[mcp_servers.room-by-room]</code>) directly into <code>~/.codex/config.toml</code>. Open the repository root so Codex picks up <code>AGENTS.md</code> and the skills under <code>skills/</code>.</li><li><strong>Cursor:</strong> Paste the JSON output of <code>--mcp-config cursor</code> into <code>.cursor/mcp.json</code> inside your workspace, then reload MCP tools in Cursor Settings.</li><li><strong>Google Antigravity:</strong> Add the JSON block from <code>--mcp-config antigravity</code> to your Antigravity MCP configuration or open the cloned folder directly so the agent can invoke <code>python -m room_by_room.cli</code> and the MCP server seamlessly.</li></ul><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"mcp-cli-2\">Copy</button><pre><code id=\"mcp-cli-2\">{\n  \"mcpServers\": {\n    \"room-by-room\": {\n      \"command\": \"python\",\n      \"args\": [\"-m\", \"room_by_room.mcp_server\", \"--root\", \"/path/to/room-by-room\"]\n    }\n  }\n}</code></pre></div>"
+    },
+    {
+      "id": "step-3-freecad-blender",
+      "heading": "3. Wire up live FreeCAD MCP and Blender MCP",
+      "body_html": "<p>When your renovation moves beyond instant parametric SVGs and WebGL into editable CAD and photorealistic 3D rooms, install the two open-source desktop bridges:</p><ol><li><strong>FreeCAD MCP:</strong> Install the desktop workbench and MCP server from <a href=\"https://github.com/neka-nat/freecad-mcp\" rel=\"noopener\">neka-nat/freecad-mcp</a>. Launch FreeCAD, start its RPC server add-on, and ask your agent to run <code>get_rpc_status</code> followed by <code>list_documents</code>. For heavy repeatable tasks like structural FEM runs, you can also drive FreeCAD headlessly via <code>FreeCADCmd</code>.</li><li><strong>Blender MCP:</strong> Install Blender (the repository CI pins and tests Blender 5.3) and configure <a href=\"https://github.com/ahujasid/mcp-for-blender\" rel=\"noopener\">ahujasid/mcp-for-blender</a>. Enable the add-on inside Blender Preferences, click Connect in the N-panel sidebar, and verify <code>get_addon_status</code> plus <code>get_scene_info</code>.</li></ol><figure><img src=\"{{root}}assets/ryecroft/cons-blender.jpg\" width=\"1400\" height=\"788\" loading=\"lazy\" alt=\"Blender 3D camera of the Ryecroft conservatory created through Blender MCP\"><figcaption>Once Blender MCP is connected, your agent places parametric armchairs, sets physical daylight via Sun Position and renders verified eye-level cameras automatically.</figcaption></figure>"
+    },
+    {
+      "id": "step-4-readback-test",
+      "heading": "4. Run a 60-second scratch read-back check before real work",
+      "body_html": "<p>Never trust a fresh connector purely because a ping returned <code>ok</code>. Unit mismatches (metres vs millimetres), disconnected sockets or stale active documents cause silent geometry corruption. Run this quick scratch readiness prompt on every new computer:</p><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable New-Machine Readiness Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"mcp-prompt-1\">Copy</button><blockquote id=\"mcp-prompt-1\">Run the Room by Room doctor check with port probing. Then verify live FreeCAD MCP by building a 1,000 x 500 x 250 mm scratch box in a new temporary folder, saving, closing, reopening and reading back its exact bounding box in mm. Repeat a scratch dimension transfer in Blender MCP and confirm scene unit scale is 1.0 metres. Do not touch any real house project until both read-backs pass.</blockquote></div><p>If an MCP socket disconnects mid-session (for example after restarting Blender), reconnect and inspect the active document state before retrying any edit. You can also test headless Blender asset geometry anytime with <code>python -m unittest discover -s tests -p test_room_assets.py -v</code>.</p>"
+    }
+  ],
+  "checklist": [
+    "python -m room_by_room.cli doctor passes with Python 3.11+ confirmed",
+    "Room by Room stdio MCP server configured in Claude Code, Codex, Cursor or Antigravity",
+    "FreeCAD RPC add-on running on localhost:9875 and responding to get_rpc_status",
+    "Blender MCP add-on active on localhost:9876 and responding to get_scene_info",
+    "Scratch 1,000 mm object saved, closed, reopened and measured back cleanly in both apps",
+    "Optional desktop checks (QGIS, EnergyPlus, Sun Position) exercised if running solar/thermal studies"
+  ],
+  "faqs": [
+    {
+      "q": "Can I use Room by Room MCP without installing FreeCAD or Blender?",
+      "a": "Yes. The built-in room-by-room MCP server requires zero external packages and immediately unlocks house intake, status tracking, parametric floor plan compilation (2D architectural SVG + offline 3D WebGL viewer + CAD/Blender builder script generation), asset browsing and the local House Studio."
+    },
+    {
+      "q": "Why does doctor check ports 9875 and 9876 specifically?",
+      "a": "Those are the standard local loopback ports used by the FreeCAD MCP RPC add-on (127.0.0.1:9875) and the Blender MCP socket add-on (127.0.0.1:9876). Probing them tells your agent immediately whether desktop apps are open and listening."
+    },
+    {
+      "q": "Do FreeCAD and Blender MCP send my private house models to external servers?",
+      "a": "Both MCP add-ons communicate over localhost (127.0.0.1) strictly between your coding agent and the local desktop application running on your computer. Your native .FCStd and .blend files stay on your own drive."
+    }
+  ],
+  "related": ["start", "floor-plan-to-3d", "furnish"]
+}

@@ -1,0 +1,88 @@
+{
+  "slug": "start",
+  "title": "Start a Home Renovation Project from a Floor Plan or Listing",
+  "meta_title": "Start a Home Renovation Project from a Floor Plan or Listing | Room by Room",
+  "description": "Turn a Rightmove, Zillow or estate agent floor plan, photo set or hand sketch into a structured renovation brief, local house register and viewing measurement checklist.",
+  "category": "Workflow",
+  "reading_time": "7 min read",
+  "hero_image": "assets/ryecroft/existing-plan.jpg",
+  "hero_alt": "Existing ground floor CAD plan of Ryecroft Road reconstructed from an intake floor plan",
+  "hero_caption": "An intake floor plan converted into a dimensioned FreeCAD shell with recorded assumptions and clear room labels.",
+  "summary": "Turn a property listing (Rightmove, Zillow, Domain or estate agent brochure), a hand sketch or an architect PDF into a private local project, a written brief and the exact measurements you need on your next viewing.",
+  "howto_total_time": "PT25M",
+  "howto_steps": [
+    {
+      "name": "Clone Room by Room locally and verify Python",
+      "text": "Clone the repository on your own machine so household floor plans, listing photographs and budgets stay completely private inside the git-ignored houses directory."
+    },
+    {
+      "name": "Initialise the named house project",
+      "text": "Run python -m room_by_room.cli start or ask your coding agent to call the start_house MCP tool with your house name, unit preference (metric or imperial) and property market."
+    },
+    {
+      "name": "Attach your raw listing, sketch or floor plan",
+      "text": "Save original listing PDFs, screenshots or hand sketches unchanged inside source/original-brief and register them in sources.csv so observed fabric stays separate from design assumptions."
+    },
+    {
+      "name": "Define change permissions and daily routines",
+      "text": "Record which walls, doors, sinks, boilers or radiators must stay put, what the agent is permitted to move, and the household activities the rooms need to support."
+    },
+    {
+      "name": "Review the house dashboard and viewing checklist",
+      "text": "Ask the agent to list every assumed dimension alongside the single measurement that would change its layout recommendation on your next viewing."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-intake-matters",
+      "heading": "Why disciplined intake prevents expensive redesigns later",
+      "body_html": "<p>Most home renovation headaches begin before anyone swings a hammer or opens CAD. Estate agent floor plans on Rightmove, Zoopla, Zillow or Redfin routinely round room lengths to the nearest half-foot or ten centimetres, omit wall thicknesses, draw door swings backwards and hide structural piers, chimney breasts and radiators. If you feed a loose listing screenshot straight into an AI image generator, the model fills those missing centimetres with attractive fiction: a dining room suddenly feels four feet wider than it is in brick and plaster.</p><p>Room by Room solves this at intake by separating <strong>observed evidence</strong> from <strong>working assumptions</strong>. Every house lives in its own private folder under <code>houses/&lt;house-name&gt;/</code> (git-ignored by default so your address, photos and budget never leak into version control). The toolkit stores the original untouched brief, a dated decision log, a source reliability register (<code>sources.csv</code>) and an editable assumptions table (<code>cad-assumptions.csv</code>). When you later step into the property with a laser measure or steel tape, every updated reading flows straight back into the affected room checks.</p>"
+    },
+    {
+      "id": "step-1-setup",
+      "heading": "1. Set up your private local workspace",
+      "body_html": "<p>You do not need FreeCAD, Blender or EnergyPlus installed to start briefing a house or producing your first parametric 2D plan and 3D WebGL preview. Standard Python 3.11 or 3.12 is enough to initialise the project, run the built-in MCP server and inspect your environment with <code>doctor</code>.</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"start-cli-1\">Copy</button><pre><code id=\"start-cli-1\">git clone https://github.com/1749-io/room-by-room.git\ncd room-by-room\npython -m room_by_room.cli doctor\npython house.py start \"Maple Cottage\" --room \"Kitchen\" --room \"Dining room\"\npython house.py status \"Maple Cottage\"</code></pre></div><p>If you already have a PDF brochure or written brief on disk, pass <code>--brief-file \"path/to/listing.pdf\"</code> to <code>house.py start</code>. Room by Room copies that file unchanged into <code>source/original-brief/</code> so later revisions can always trace back to the original evidence. If you work in imperial units (feet and inches) for a US or Canadian home, pass <code>--units imperial</code> in the CLI or mention your market (UK, US, EU, CA or AU) in your opening prompt.</p>"
+    },
+    {
+      "id": "step-2-prompt",
+      "heading": "2. Give your agent a sharp decision-led brief",
+      "body_html": "<p>Open the <code>room-by-room</code> repository folder in Claude Code, Codex, Cursor or Antigravity. The agent reads <code>AGENTS.md</code> and routes your request through the intake workflow automatically. Rather than asking for vague inspiration, tell the agent the concrete household decision you are trying to make, what must remain fixed and what it is allowed to move.</p><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Intake Prompt (Floor Plan or Listing)</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"start-prompt-1\">Copy</button><blockquote id=\"start-prompt-1\">Start Maple Cottage (UK market, metric mm). Here is the saved listing floor plan and four room photos. We want six people to eat comfortably in the dining area and carry shopping straight from the hall into the kitchen without clipping a door. Keep the boiler, drainage stack and fireplace where they are. You can move furniture, alter non-structural internal doors or propose opening the kitchen wall. Show me the house dashboard, tell me which dimensions are assumed, and give me the first three measurements to take at Saturday's viewing.</blockquote></div><p>Working from a US Zillow listing or a rough hand sketch? Swap the opening line to <code>US market, imperial ft-in</code> and attach photos of every wall showing windows, HVAC vents, closets and ceiling height. Need a ready-made prompt tailored to your room? Build one visually in the <a href=\"{{root}}playground/index.html#prompt-studio\">Renovation Prompt Studio</a>.</p>"
+    },
+    {
+      "id": "step-3-check-dashboard",
+      "heading": "3. Audit assumptions before anyone opens 3D",
+      "body_html": "<p>A good first response from your coding agent never jumps straight to photorealistic renders. Instead, it writes your working brief, lists adjoining spaces affected by the change (for example, opening a kitchen wall affects the hall route and rear conservatory sightline), and creates <code>CHECKLIST.md</code> for the house.</p><figure><img src=\"{{root}}assets/ryecroft/existing-iso.jpg\" width=\"1120\" height=\"880\" loading=\"lazy\" alt=\"Existing 3D cutaway isometric built in FreeCAD from intake dimensions\"><figcaption>Even before site verification, converting the listing into a simple 3D isometric reveals ceiling heights, window heads and load-bearing wall paths immediately.</figcaption></figure><p>Inspect three things carefully in that first dashboard:</p><ul><li><strong>Measured vs inferred dimensions:</strong> Listing plans rarely state reveal depths, door casing widths, radiator projections or stair bulkheads. Check that every unmeasured number is tagged as an editable working assumption.</li><li><strong>Permitted changes:</strong> Confirm the boundary between fixed fabric (for instance a party wall, soil pipe or listed window) and flexible items (furniture, internal non-load-bearing partitions or swing direction).</li><li><strong>Deciding measurements:</strong> Every viewing checklist item should explain <em>why</em> you are measuring it. Measuring from the finished plaster wall to the edge of the door architrave matters because 60 mm decides whether a sideboard clears an inward-opening door leaf.</li></ul>"
+    },
+    {
+      "id": "step-4-privacy",
+      "heading": "4. Keep private house records and backups safe",
+      "body_html": "<p>Real house projects contain sensitive details: floor plans of your home, door lock locations, personal finances and estate agent links. Room by Room keeps all live projects inside <code>houses/</code>, which is explicitly blocked by <code>.gitignore</code> and verified by <code>tools/check_public_tree.py</code>. Before revising any drawing or pack, the workflow uses <code>begin-revision</code> and <code>save-revision</code> to verify a complete local backup archive outside your checkout. Never upload raw unredacted house folders to public issues or pull requests; use fictional examples such as Maple Cottage, Ryecroft Road or Alder Cottage when reporting bugs.</p><div class=\"callout\"><strong>Next stage in the workflow:</strong> Once your working brief and viewing dimensions are recorded, move on to <a href=\"{{root}}guides/layout.html\">testing room layouts, door swings and daily routes in FreeCAD</a> or jump straight to <a href=\"{{root}}guides/floor-plan-to-3d.html\">turning your floor plan into a 3D house model</a>.</div>"
+    }
+  ],
+  "checklist": [
+    "Repository cloned locally and python -m room_by_room.cli doctor checked",
+    "Original listing PDF, photos or hand sketch preserved unchanged inside source/original-brief/",
+    "Observed fabric (sinks, stacks, chimney breasts, radiators) separated from editable working assumptions",
+    "Permitted changes and household routines recorded in brief.md and decisions.md",
+    "Top 3 to 5 viewing measurements tied directly to specific layout or clearance decisions"
+  ],
+  "faqs": [
+    {
+      "q": "Can I start with a Rightmove or Zillow listing if I have not measured the house yet?",
+      "a": "Yes. Save the listing floor plan and photos locally with the capture date, register them in sources.csv, and let the agent mark listing dimensions as provisional working assumptions. The toolkit generates a targeted viewing checklist showing which exact measurements could flip a recommendation before you make an offer."
+    },
+    {
+      "q": "Does Room by Room support US imperial feet and inches as well as UK metric millimetres?",
+      "a": "Yes. Internal geometry stays exact in millimetres for FreeCAD and Shapely precision, while the CLI, MCP server, parametric plans, House Studio and interactive playground display either metric (mm / m) or imperial (ft-in) seamlessly."
+    },
+    {
+      "q": "Do I need FreeCAD and Blender installed on day one?",
+      "a": "No. You can run the intake workflow, create house registers, build a viewing checklist and compile parametric 2D SVGs plus an offline 3D WebGL viewer using plain Python 3.11+. Add FreeCAD, Blender, QGIS or EnergyPlus only when a decision needs native editable CAD, rendered cameras or physics simulation."
+    },
+    {
+      "q": "Where are my private floor plans and budgets stored?",
+      "a": "Everything for a real property stays on your own disk under houses/<project-name>/. That folder is ignored by Git, and Room by Room never transmits your private project directory to any 1749 server."
+    }
+  ],
+  "related": ["layout", "floor-plan-to-3d", "freecad-blender-mcp"]
+}

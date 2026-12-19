@@ -1,0 +1,160 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 640" width="1280" height="640" role="img" aria-labelledby="title desc">
+  <title id="title">Room by Room: Open-source AI home renovation toolkit</title>
+  <desc id="desc">Architectural social preview for Room by Room showing the floor plan brand mark, pipeline from Floor Plan to FreeCAD, Blender, Verified AI Photo, and Handover Pack, plus measured engineering callouts.</desc>
+
+  <defs>
+    <pattern id="draft-grid" width="40" height="40" patternUnits="userSpaceOnUse">
+      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#e8e2d3" stroke-width="1"/>
+    </pattern>
+    <pattern id="draft-grid-major" width="160" height="160" patternUnits="userSpaceOnUse">
+      <path d="M 160 0 L 0 0 0 160" fill="none" stroke="#ddd5c2" stroke-width="1.2"/>
+    </pattern>
+    <filter id="card-shadow" x="-4%" y="-6%" width="108%" height="116%">
+      <feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#163c32" flood-opacity="0.08"/>
+    </filter>
+  </defs>
+
+  <!-- Warm paper ground and drafting grid -->
+  <rect width="1280" height="640" fill="#f6f3eb"/>
+  <rect x="36" y="36" width="1208" height="568" fill="url(#draft-grid)"/>
+  <rect x="36" y="36" width="1208" height="568" fill="url(#draft-grid-major)"/>
+
+  <!-- Architectural border frame with corner ticks -->
+  <rect x="36" y="36" width="1208" height="568" rx="14" fill="none" stroke="#cfc6b1" stroke-width="1.5"/>
+  <g stroke="#205d48" stroke-width="2" stroke-linecap="round">
+    <path d="M 28 54 L 44 54 M 54 28 L 54 44"/>
+    <path d="M 1236 54 L 1252 54 M 1226 28 L 1226 44"/>
+    <path d="M 28 586 L 44 586 M 54 596 L 54 612"/>
+    <path d="M 1236 586 L 1252 586 M 1226 596 L 1226 612"/>
+  </g>
+
+  <!-- Top signature accent stripe -->
+  <rect x="80" y="36" width="220" height="5" rx="2.5" fill="#163c32"/>
+  <rect x="308" y="36" width="68" height="5" rx="2.5" fill="#e7aa68"/>
+
+  <!-- Official Room by Room floor-plan brand mark (scaled cleanly to 124x124) -->
+  <g transform="translate(80 86) scale(0.19375)" filter="url(#card-shadow)">
+    <rect width="640" height="640" rx="44" fill="#163c32"/>
+    <g transform="translate(80 80) scale(3)" fill="none" stroke="#fff8e8" stroke-width="9" stroke-linejoin="round">
+      <path d="M24 134V28H134V134H98 M24 134H62 M78 29V72H133 M25 93H54"/>
+      <path d="M61 134V98" stroke="#e7aa68" stroke-width="5"/>
+      <path d="M61 98A36 36 0 0 1 97 134" stroke="#e7aa68" stroke-width="3"/>
+    </g>
+  </g>
+
+  <!-- Brand eyebrow, wordmark, and tagline -->
+  <g transform="translate(230 86)">
+    <rect x="0" y="0" width="322" height="28" rx="14" fill="#e6ebe7" stroke="#c3d1c9" stroke-width="1"/>
+    <circle cx="16" cy="14" r="4.5" fill="#205d48"/>
+    <text x="30" y="19" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#163c32" letter-spacing="0.6">OPEN SOURCE · MIT · CLI + MCP</text>
+
+    <text x="0" y="88" font-family="Georgia, 'Times New Roman', serif" font-size="58" font-weight="800" fill="#163c32" letter-spacing="-1.2">Room by Room<tspan fill="#e7aa68">.</tspan></text>
+
+    <text x="2" y="126" font-family="'Segoe UI', Arial, sans-serif" font-size="25" font-weight="600" fill="#205d48">Open-source AI home renovation toolkit</text>
+  </g>
+
+  <!-- Concise engineering description -->
+  <g transform="translate(80 258)">
+    <text x="0" y="0" font-family="'Segoe UI', Arial, sans-serif" font-size="20" fill="#2b453e">Parametric floor plans, reopened FreeCAD &amp; Blender geometry, route and thermal checks,</text>
+    <text x="0" y="30" font-family="'Segoe UI', Arial, sans-serif" font-size="20" fill="#2b453e">48+ parametric assets, House Studio, and verified trade handover packs.</text>
+  </g>
+
+  <!-- Right-hand architectural verification card -->
+  <g transform="translate(888 84)" filter="url(#card-shadow)">
+    <rect width="312" height="248" rx="12" fill="#ffffff" stroke="#d5cebc" stroke-width="1.5"/>
+    <rect width="312" height="34" rx="12" fill="#163c32"/>
+    <rect y="22" width="312" height="12" fill="#163c32"/>
+    <circle cx="18" cy="17" r="4" fill="#e7aa68"/>
+    <text x="32" y="22" font-family="Consolas, 'Courier New', monospace" font-size="12" font-weight="700" fill="#fff8e8" letter-spacing="0.5">VERIFIED GEOMETRY READ-BACK</text>
+
+    <!-- Mini architectural plan schematic -->
+    <g transform="translate(22 50)">
+      <rect x="0" y="0" width="268" height="118" rx="6" fill="#f6f3eb" stroke="#e2dac8" stroke-width="1"/>
+      <!-- Room walls -->
+      <path d="M 18 16 H 250 V 102 H 158 M 18 16 V 102 H 96 M 148 16 V 54 H 250" fill="none" stroke="#163c32" stroke-width="4.5" stroke-linejoin="round"/>
+      <!-- Door leaf and amber swing arc -->
+      <line x1="96" y1="102" x2="96" y2="68" stroke="#e7aa68" stroke-width="3.2" stroke-linecap="round"/>
+      <path d="M 96 68 A 34 34 0 0 1 130 102" fill="none" stroke="#e7aa68" stroke-width="2" stroke-dasharray="4 3"/>
+      <!-- Occupied route line clearly bypassing the door swing through the widened opening -->
+      <path d="M 38 64 C 66 64, 84 48, 128 52 C 164 55, 184 74, 228 74" fill="none" stroke="#205d48" stroke-width="2.6" stroke-dasharray="6 4"/>
+      <polygon points="234,74 225,69 225,79" fill="#205d48"/>
+      <!-- Dimension callouts -->
+      <rect x="166" y="24" width="76" height="20" rx="4" fill="#ffffff" stroke="#c3d1c9" stroke-width="1"/>
+      <text x="204" y="38" text-anchor="middle" font-family="Consolas, 'Courier New', monospace" font-size="11" font-weight="700" fill="#163c32">895 mm OK</text>
+      <text x="26" y="34" font-family="Consolas, 'Courier New', monospace" font-size="10.5" fill="#386754">3.65 x 4.10 m</text>
+    </g>
+
+    <!-- Measured figures strip inside card -->
+    <g transform="translate(22 182)" font-family="Consolas, 'Courier New', monospace" font-size="12">
+      <rect x="0" y="0" width="128" height="48" rx="6" fill="#f6f3eb"/>
+      <text x="10" y="19" font-size="10.5" fill="#386754">CAD -&gt; BLENDER</text>
+      <text x="10" y="38" font-size="14" font-weight="700" fill="#163c32">0.005 mm max</text>
+
+      <rect x="140" y="0" width="128" height="48" rx="6" fill="#f6f3eb"/>
+      <text x="150" y="19" font-size="10.5" fill="#386754">ENERGYPLUS</text>
+      <text x="150" y="38" font-size="13" font-weight="700" fill="#163c32">35 °C -&gt; 29 °C</text>
+    </g>
+  </g>
+
+  <!-- Pipeline section label -->
+  <text x="80" y="352" font-family="Consolas, 'Courier New', monospace" font-size="13" font-weight="700" fill="#386754" letter-spacing="1">GROUNDED DESIGN PIPELINE</text>
+
+  <!-- 5 Pipeline Pills (x=80..1200, width=196 each, gap=35 each) -->
+  <g transform="translate(0 370)">
+    <!-- Connecting arrows -->
+    <g stroke="#e7aa68" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" fill="none">
+      <path d="M 284 42 L 301 42 M 295 35 L 302 42 L 295 49"/>
+      <path d="M 515 42 L 532 42 M 526 35 L 533 42 L 526 49"/>
+      <path d="M 746 42 L 763 42 M 757 35 L 764 42 L 757 49"/>
+      <path d="M 977 42 L 994 42 M 988 35 L 995 42 L 988 49"/>
+    </g>
+
+    <!-- Pill 1: Floor Plan -->
+    <g transform="translate(80 0)" filter="url(#card-shadow)">
+      <rect width="196" height="84" rx="12" fill="#ffffff" stroke="#205d48" stroke-width="1.8"/>
+      <rect x="14" y="14" width="24" height="4" rx="2" fill="#e7aa68"/>
+      <text x="16" y="45" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="700" fill="#163c32">Floor Plan</text>
+      <text x="16" y="68" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#386754">2D SVG · 3D · Routes</text>
+    </g>
+
+    <!-- Pill 2: FreeCAD -->
+    <g transform="translate(311 0)" filter="url(#card-shadow)">
+      <rect width="196" height="84" rx="12" fill="#ffffff" stroke="#205d48" stroke-width="1.8"/>
+      <rect x="14" y="14" width="24" height="4" rx="2" fill="#e7aa68"/>
+      <text x="16" y="45" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="700" fill="#163c32">FreeCAD</text>
+      <text x="16" y="68" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#386754">CAD · FEM · IFC4</text>
+    </g>
+
+    <!-- Pill 3: Blender -->
+    <g transform="translate(542 0)" filter="url(#card-shadow)">
+      <rect width="196" height="84" rx="12" fill="#ffffff" stroke="#205d48" stroke-width="1.8"/>
+      <rect x="14" y="14" width="24" height="4" rx="2" fill="#e7aa68"/>
+      <text x="16" y="45" font-family="Georgia, 'Times New Roman', serif" font-size="20" font-weight="700" fill="#163c32">Blender</text>
+      <text x="16" y="68" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#386754">48+ Assets · Cameras</text>
+    </g>
+
+    <!-- Pill 4: Verified AI Photo -->
+    <g transform="translate(773 0)" filter="url(#card-shadow)">
+      <rect width="196" height="84" rx="12" fill="#ffffff" stroke="#205d48" stroke-width="1.8"/>
+      <rect x="14" y="14" width="24" height="4" rx="2" fill="#e7aa68"/>
+      <text x="16" y="45" font-family="Georgia, 'Times New Roman', serif" font-size="18.5" font-weight="700" fill="#163c32">Verified AI Photo</text>
+      <text x="16" y="68" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#386754">Checked vs 3D Camera</text>
+    </g>
+
+    <!-- Pill 5: Handover Pack -->
+    <g transform="translate(1004 0)" filter="url(#card-shadow)">
+      <rect width="196" height="84" rx="12" fill="#163c32" stroke="#163c32" stroke-width="1.8"/>
+      <rect x="14" y="14" width="24" height="4" rx="2" fill="#e7aa68"/>
+      <text x="16" y="45" font-family="Georgia, 'Times New Roman', serif" font-size="19.5" font-weight="700" fill="#fff8e8">Handover Pack</text>
+      <text x="16" y="68" font-family="Consolas, 'Courier New', monospace" font-size="12" fill="#e7aa68">Trades · Holds · Studio</text>
+    </g>
+  </g>
+
+  <!-- Footer bar -->
+  <line x1="80" y1="510" x2="1200" y2="510" stroke="#d5cebc" stroke-width="1.5"/>
+  <g transform="translate(80 554)">
+    <circle cx="8" cy="-6" r="5" fill="#e7aa68"/>
+    <text x="24" y="0" font-family="Consolas, 'Courier New', monospace" font-size="21" font-weight="700" fill="#163c32">roombyroom.1749.io  ·  1749-io/room-by-room</text>
+    <text x="1120" y="0" text-anchor="end" font-family="'Segoe UI', Arial, sans-serif" font-size="18" fill="#386754">Concepts to brief your professional team</text>
+  </g>
+</svg>

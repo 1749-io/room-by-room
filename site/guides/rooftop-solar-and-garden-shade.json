@@ -1,0 +1,85 @@
+{
+  "slug": "rooftop-solar-and-garden-shade",
+  "title": "Rooftop Solar Panel Fit and Garden Sun-Path Shade Analysis with LiDAR and pvlib",
+  "meta_title": "Rooftop Solar Fit & Garden Shade Analysis (QGIS LiDAR + pvlib) | Room by Room",
+  "description": "Measure real surrounding tree heights, neighbour roofs and chimney shadows using QGIS 1 m LiDAR, pvlib solar paths and FreeCAD before sizing rooftop solar PV panels or garden rooms.",
+  "category": "Engineering",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/trees.jpg",
+  "hero_alt": "QGIS 1 m LiDAR surface profile and pvlib solar azimuth diagram showing an 18 m surrounding tree canopy and autumn glare path",
+  "hero_caption": "Public 1 m LiDAR turns surrounding trees, garden walls and neighbouring ridges into real 3D obstructions for both rooftop solar PV planning and patio sun-path studies.",
+  "summary": "Stop guessing whether your roof pitch fits 12 solar panels or whether the neighbour's oak tree shades your patio every afternoon. Combine public 1 m LiDAR in QGIS with pvlib sun-path geometry and FreeCAD roof models to quantify real shading, clear PV array layouts and seasonal sun hours.",
+  "howto_total_time": "PT40M",
+  "howto_steps": [
+    {
+      "name": "Download public 1 m DSM and DTM LiDAR tiles for your postcode",
+      "text": "Fetch open 1 m Digital Surface Model (DSM) and bare-earth Digital Terrain Model (DTM) rasters from the UK Environment Agency, US USGS 3DEP or national EU open geoportals."
+    },
+    {
+      "name": "Extract real surrounding tree canopy and neighbour roof heights in QGIS",
+      "text": "Subtract DTM from DSM (nDSM) around a 60 to 100 m radius of your plot to map exact obstacle heights, crown radii and roof ridge elevations in metres above ground."
+    },
+    {
+      "name": "Compute hourly solar azimuth and elevation curves with pvlib",
+      "text": "Run pvlib for your latitude, longitude and time zone across winter solstice, spring/autumn equinox and summer solstice (plus full 8,760-hour TMYx weather files)."
+    },
+    {
+      "name": "Model roof planes, rooflights, chimneys and PV edge clearances in FreeCAD",
+      "text": "Measure usable net roof area after allowing mandatory 300 to 400 mm wind-uplift verge/ridge/eaves margins and checking chimney or dormer self-shading."
+    },
+    {
+      "name": "Feed verified horizon shading masks into EnergyPlus and installer quotes",
+      "text": "Export hourly shade fractions to test garden room glare, conservatory overheating and whether partial tree shading justifies solar microinverters or DC optimisers."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-generic-calculators-miss",
+      "heading": "Why postcode solar calculators miss real trees, chimneys and valleys",
+      "body_html": "<p>Online rooftop solar calculators and quick compass apps typically assume an unobstructed flat horizon. In real residential neighbourhoods, an 18 metre field maple 25 metres to the south-west, a neighbour's dormer extension or your own brick chimney stack can cut late-afternoon generation dramatically and cast surprising low-angle glare across a rear patio or garden room.</p><p>In both <a href=\"{{root}}case-studies/ryecroft-road/index.html\">Ryecroft Road</a> (where Environment Agency 1 m LiDAR mapped 18 m group T2 trees and pinpointed low autumn chair glare between 15:40 and 16:30 on 21 September) and <a href=\"{{root}}case-studies/orchard-fold/index.html\">Orchard Fold</a> (where an 8.5 m west field maple and 5.3 m garden apple tree shaped June afternoon shade), Room by Room grounds every sun-path claim in reproducible public LiDAR, <code>pvlib</code> astronomical solar positions and real 3D CAD geometry.</p>"
+    },
+    {
+      "id": "step-1-lidar-and-horizon",
+      "heading": "1. Turn public 1 m LiDAR into an exact 360-degree horizon profile",
+      "body_html": "<p>Across England (Defra / Environment Agency 1 m composite LiDAR), Wales, Scotland, the United States (USGS 3DEP 1 m LiDAR) and much of Europe, high-resolution elevation rasters are freely downloadable under open licences. Computing <code>Canopy / Building Height = DSM - DTM</code> inside QGIS gives every surrounding obstacle's true elevation angle relative to your roof eaves or garden seat:</p><p><code>horizon_elevation_deg = arctan((obstacle_height_m - sensor_height_m) / horizontal_distance_m)</code></p><p>Whenever <code>pvlib</code> reports a solar elevation below <code>horizon_elevation_deg</code> at that compass azimuth, the direct solar beam is genuinely blocked by a real tree or neighbouring ridge rather than a rough guess. Remember one critical seasonal nuance: <strong>deciduous trees</strong> block roughly 75 to 85% of direct beam irradiance when in full leaf (May to October), while bare winter branches transmit significantly more low winter light (often 50 to 65%).</p><figure><img src=\"{{root}}orchard/concept.png\" width=\"1536\" height=\"1024\" loading=\"lazy\" alt=\"Orchard Fold garden room concept looking directly towards the surveyed orchard trees\"><figcaption>Orchard Fold paired a measured site tree survey with hourly pvlib sun rays and 8,760-hour EnergyPlus simulation before finalising glazing and overhang depth.</figcaption></figure>"
+    },
+    {
+      "id": "step-2-rooftop-pv-geometry",
+      "heading": "2. Check physical rooftop solar panel fit in FreeCAD before calling installers",
+      "body_html": "<p>Modern residential 430 to 460 Wp monocrystalline panels typically measure roughly <strong>1,722 to 1,762 mm &times; 1,134 mm</strong> (about 69 &times; 44.6 in). Sales brochures often count raw roof length divided by panel width and forget wind-zone setbacks, hip roof tapers and skylight clearances. Check these physical CAD gates first:</p><div class=\"table-wrap\"><table><thead><tr><th>Roof layout constraint</th><th>Typical practical margin</th><th>Why it changes panel count</th></tr></thead><tbody><tr><td>Perimeter wind-uplift setback (ridge, eaves, verges)</td><td>300 to 400 mm (12 to 16 in)</td><td>High edge wind suction requires staying inside perimeter rafters (MCS / ASCE 7)</td></tr><tr><td>Inter-panel mid-clamp gap</td><td>20 mm (0.8 in) per joint</td><td>Adds 160 mm across a row of 9 panels, often deciding whether panel 9 fits</td></tr><tr><td>Rooflight, vent tile and soil pipe clearance</td><td>200 to 300 mm surround</td><td>Allows rainwater flashing maintenance and avoids mounting rail clashes</td></tr><tr><td>Chimney or dormer self-shading zone</td><td>Test 09:00 to 15:00 March to Oct</td><td>One shaded cell on a plain string pulls down the whole string without optimisers</td></tr><tr><td>East-West split vs pure South roof</td><td>Typically 80 to 85% of south yield/kWp</td><td>Flatter morning + evening generation often improves home self-consumption</td></tr></tbody></table></div><p>Modelling the exact pitched roof plane in FreeCAD lets you compare portrait vs landscape rail arrays, count exact panel totals across south, east and west elevations, and check visual balance from street eye level in Blender.</p>"
+    },
+    {
+      "id": "step-3-prompt-and-cli",
+      "heading": "3. Prompt your AI agent for a combined LiDAR, pvlib and solar-fit study",
+      "body_html": "<div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Solar Fit &amp; Garden Shade Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"solar-prompt-1\">Copy</button><blockquote id=\"solar-prompt-1\">Using our plot coordinates, FreeCAD roof geometry (35 deg pitch, south-southwest azimuth 202 deg, 7.8 m ridge length, 4.4 m rafter slope, brick chimney on west gable) and the downloaded 1 m DSM/DTM LiDAR tiles in QGIS, compute the 360-degree obstacle horizon mask from both roof centre and our rear garden patio seat. Run pvlib across 21 March, 21 June, 21 September and 21 December plus an 8,760-hour TMYx file. Fit 1,762 x 1,134 mm solar PV panels in portrait and landscape respecting 350 mm edge setbacks and 20 mm clamp gaps, flag any chimney or tree shading hours that warrant microinverters or DC optimisers, and plot the patio sun-hours map.</blockquote></div><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"solar-cli-1\">Copy</button><pre><code id=\"solar-cli-1\"># Verify QGIS, pvlib and EnergyPlus environment readiness before starting\npython -m room_by_room.cli doctor\n# Inspect the worked Orchard Fold solar-ray &amp; thermal study in examples/conservatory/\nls examples/conservatory</code></pre></div>"
+    },
+    {
+      "id": "step-4-connect-to-energyplus-and-quotes",
+      "heading": "4. Connect shading insights to patio design, overheating and MCS/NABCEP quotes",
+      "body_html": "<p>The same horizon mask pays double dividends. Down at ground level, plotting exact June and September sun-ray angles tells you where to place a dining terrace so it catches evening sun instead of sitting in chilly fence shadow, and tells EnergyPlus how much shading your surrounding trees already give a conservatory. Up on the roof, walking into MCS (UK) or NABCEP (US) installer quotes with a verified roof plan, panel layout and tree-shade profile prevents oversold string systems and helps you weigh battery storage, east-west splits and scaffolding reuse during reroofing honestly.</p>"
+    }
+  ],
+  "checklist": [
+    "Public 1 m DSM and DTM LiDAR tiles downloaded and converted to relative obstacle heights (DSM - DTM) in QGIS",
+    "Tree canopy distances, heights and evergreen vs deciduous leaf transmission recorded in site survey",
+    "pvlib sun-path curves computed for winter solstice, equinoxes and summer solstice at exact site latitude/longitude",
+    "FreeCAD roof slope modelled with true pitch, chimney/rooflight obstructions, 300 to 400 mm wind setbacks and 20 mm clamp gaps",
+    "Partial shading hours checked to decide between standard string inverter, DC optimisers or microinverters",
+    "Structural roof wind/snow load sign-off and electrical DNO/utility interconnection flagged for certified solar installer"
+  ],
+  "faqs": [
+    {
+      "q": "Where do I get free 1 m LiDAR elevation data for my house and garden?",
+      "a": "In England, download free 1 m composite DSM and DTM GeoTIFFs from the Defra Data Services Platform (Environment Agency). In the United States, use the USGS National Map / 3DEP 1 m LiDAR portal. Many EU countries (such as IGN in France, PDOK AHN in the Netherlands and federal states in Germany) publish open 0.5 to 1 m elevation rasters as well."
+    },
+    {
+      "q": "If a tree shades two rooftop solar panels after 4 pm, should I still install panels on that slope?",
+      "a": "Often yes, provided the system design accounts for partial shade cleanly. Use your pvlib + LiDAR hourly shade check to quantify exact kWh loss; if shade hits only one end of the array late in the day, panel-level DC optimisers or microinverters stop those two shaded modules from dragging down the unshaded panels."
+    },
+    {
+      "q": "Does a pvlib and QGIS shading study replace a certified solar installer's roof structural check?",
+      "a": "No. Your Room by Room study gives you independent geometry, realistic panel counts and honest shade numbers before requesting quotes. Always commission a certified installer (MCS in the UK, NABCEP / licensed electrical contractor in the US) to verify rafter strength, wind uplift calculations, fire setback codes and utility export approval."
+    }
+  ],
+  "related": ["conservatory", "whole-house", "us-imperial-renovation-workflow"]
+}

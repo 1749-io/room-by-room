@@ -1,0 +1,17 @@
+{
+  "name": "room-by-room-marketplace",
+  "owner": {
+    "name": "1749",
+    "url": "https://1749.io"
+  },
+  "metadata": {
+    "description": "Room by Room open-source home renovation planning plugin for AI coding agents."
+  },
+  "plugins": [
+    {
+      "name": "room-by-room",
+      "source": "./",
+      "description": "Plan home renovations with parametric 2D/3D floor plans, FreeCAD CAD, Blender interiors, Shapely route checks, EnergyPlus thermal studies and trade handover packs."
+    }
+  ]
+}

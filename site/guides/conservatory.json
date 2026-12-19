@@ -1,0 +1,85 @@
+{
+  "slug": "conservatory",
+  "title": "Fix an Overheating Conservatory with LiDAR, pvlib and EnergyPlus",
+  "meta_title": "Fix an Overheating Conservatory with LiDAR, pvlib & EnergyPlus | Room by Room",
+  "description": "Diagnose why your conservatory or sunroom boils in July and freezes in January using 1 m LiDAR shading, pvlib solar paths and 8,760-hour EnergyPlus simulation.",
+  "category": "Engineering",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/comfort.jpg",
+  "hero_alt": "EnergyPlus conservatory overheating chart comparing glass roof, vents, screens and insulated roof options",
+  "hero_caption": "Comparing nine EnergyPlus conservatory options on the same weather year separates marketing promises from real temperature reductions.",
+  "summary": "Stop guessing between stick-on roof films, blinds, vents and solid roof conversions. Measure surrounding trees from public LiDAR, trace low sun glare in pvlib and test every fabric option across 8,760 real weather hours in EnergyPlus.",
+  "howto_total_time": "PT45M",
+  "howto_steps": [
+    {
+      "name": "Define occupied hours and a seasonal comfort target",
+      "text": "Write down when your household actually uses the room (for example 08:00 to 18:00 daily) and set a per-season comfort target such as 18 to 26 degrees C for 95% of hours in each season."
+    },
+    {
+      "name": "Map surrounding trees and buildings with QGIS and 1 m LiDAR",
+      "text": "Pull public DSM/DTM elevation data or record surveyed tree crowns so nearby buildings, hedges and mature trees shade the model accurately across summer and winter foliage."
+    },
+    {
+      "name": "Trace eye-level glare and solar beams using pvlib",
+      "text": "Calculate exact solar altitude and azimuth from your intended reading or dining chair height to spot low afternoon autumn glare and winter sun angles."
+    },
+    {
+      "name": "Simulate baseline and upgrade options across 8,760 hours",
+      "text": "Run EnergyPlus or the pvlib screening script against a local TMYx or IWEC weather file comparing existing glazing, external screens, upgraded vents, insulated roofs and heating controls."
+    },
+    {
+      "name": "Rebuild the winning specification in FreeCAD and check clearances",
+      "text": "Feed the chosen roof thickness, glazing U-value, heater unit and door choice straight back into your FreeCAD model and cost schedule."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-conservatories-fail",
+      "heading": "Why most conservatory upgrades disappoint homeowners",
+      "body_html": "<p>Thousands of homeowners spend thousands of pounds on internal blinds, roof tints or extra roof vents only to discover their conservatory still hits 34 &deg;C in July and sits at 9 &deg;C in January. The physics are unforgiving: internal blinds sit <em>inside</em> the glass envelope, so solar energy is already trapped in the room as heat; opening trickle vents cannot remove kilowatts of overhead midday solar gain through an uninsulated glass or polycarbonate roof; and an annual average temperature hides both summer roasting and winter condensation.</p><p>Room by Room requires every highly glazed room to clear four distinct engineering checks before furnishing: <strong>external tree and building shadows</strong>, <strong>seated eye-level glare</strong>, <strong>summer overheating</strong> and <strong>winter comfort plus heating energy</strong>. Explore both of our live worked examples: <a href=\"{{root}}case-studies/orchard-fold/index.html\">Orchard Fold (8,760-hour Gatwick interactive explorer)</a> and <a href=\"{{root}}case-studies/ryecroft-road/index.html\">Ryecroft Road (EnergyPlus rebuild from 39% to 90% waking comfort)</a>.</p>"
+    },
+    {
+      "id": "step-1-lidar-and-glare",
+      "heading": "1. Measure real trees, hedges and low sun with QGIS and pvlib",
+      "body_html": "<p>Nearby mature trees dramatically change whether a west-facing conservatory needs external solar screens or keeps natural shade. In England, public Environment Agency 1 m LiDAR (Open Government Licence v3.0) lets QGIS extract exact canopy and neighbouring roof heights around your plot in minutes; in the US, USGS 3DEP LiDAR provides the same elevation profiles.</p><figure><img src=\"{{root}}assets/ryecroft/trees.jpg\" width=\"1300\" height=\"1081\" loading=\"lazy\" alt=\"QGIS LiDAR tree canopy map and pvlib solar path for Ryecroft Road\"><figcaption>Mapping 18 m tree crowns (group T2) from 1 m LiDAR pinpoints low afternoon glare on the kitchen-side chair between 15:40 and 16:30 on 21 September.</figcaption></figure><p>In Orchard Fold, tracing rays from seated eye height (1.15 m) revealed a subtle trap: the 8.5 m west field maple shaded the reading chair by 16:30 BST in June (only 18% beam transmission through summer leaves), yet midday 12:30 sun bypassed both canopies completely and poured straight through the glass roof. Meanwhile, winter bare apple branches transmitted 72% of December low sun, confirming that an independent west external screen was needed even after replacing the roof.</p>"
+    },
+    {
+      "id": "step-2-simulate-8760",
+      "heading": "2. Test every single upgrade independently across 8,760 weather hours",
+      "body_html": "<p>Never evaluate only a single all-or-nothing renovation option. Simulate each intervention individually and in combination against the same local typical meteorological year file (IWEC or TMYx) so you see which pound buys the biggest drop in hot hours:</p><div class=\"table-wrap\" style=\"margin:1.25rem 0;\"><table><thead><tr><th>Orchard Fold Case (Gatwick IWEC)</th><th class=\"num\">Peak &deg;C</th><th class=\"num\">Hot &gt;26 &deg;C</th><th class=\"num\">Cold &lt;18 &deg;C</th><th class=\"num\">Summer in band</th></tr></thead><tbody><tr><td>Existing glass roof (U=2.8, g=0.68)</td><td class=\"num\">67.2 &deg;C</td><td class=\"num\">1,667 h</td><td class=\"num\">604 h</td><td class=\"num\">11.5%</td></tr><tr><td>External vertical screens only</td><td class=\"num\">55.2 &deg;C</td><td class=\"num\">1,478 h</td><td class=\"num\">611 h</td><td class=\"num\">21.0%</td></tr><tr><td>Upgraded 6 ACH cross-ventilation only</td><td class=\"num\">62.2 &deg;C</td><td class=\"num\">1,547 h</td><td class=\"num\">618 h</td><td class=\"num\">16.1%</td></tr><tr><td>Insulated opaque roof + g=0.40 glazing</td><td class=\"num\">34.8 &deg;C</td><td class=\"num\">473 h</td><td class=\"num\">602 h</td><td class=\"num\">63.4%</td></tr><tr><td>Combined fabric + screens + 6 ACH vents</td><td class=\"num\">25.0 &deg;C</td><td class=\"num\">0 h</td><td class=\"num\">663 h</td><td class=\"num\">99.1%</td></tr><tr class=\"row-selected\"><td>All-season design (+ timed 04:00 preheat)</td><td class=\"num\">25.0 &deg;C</td><td class=\"num\">0 h</td><td class=\"num\">6 h</td><td class=\"num\">100.0%</td></tr></tbody></table></div><p>Replay the complete Orchard Fold study locally on your own machine with one command:</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"cons-cli-1\">Copy</button><pre><code id=\"cons-cli-1\">python examples/tool-readiness/check_site_tools.py qgis\npython examples/tool-readiness/check_site_tools.py energyplus\npython examples/conservatory/study.py gatwick.epw ./orchard-replay</code></pre></div>"
+    },
+    {
+      "id": "step-3-prompt",
+      "heading": "3. Ask your agent to run a seasonal comfort comparison",
+      "body_html": "<div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Conservatory Thermal Study Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"cons-prompt-1\">Copy</button><blockquote id=\"cons-prompt-1\">Start a glazed-room review for our south-west conservatory (3.65 x 2.50 m). Keep the garden trees and views. Use local weather data to simulate occupied hours from 09:00 to 22:00 across all four seasons, comparing: (1) existing glass roof, (2) external shading only, (3) upgraded opposing vents, (4) insulated solid roof with 150 mm PIR and U=1.2 solar-control glazing, and (5) timed winter heating. Report peak temperature, hours above 28 C, winter average felt temperature and annual heating kWh.</blockquote></div>"
+    },
+    {
+      "id": "step-4-commissioning",
+      "heading": "4. Check sensitivities and brief your building services specialist",
+      "body_html": "<p>Good thermal modelling always tests what happens when assumptions break. In Orchard Fold, two extra sensitivity runs checked what happens if the trees are pruned smaller (comfort stayed above 99%) and if heavy rain forces automated roof vents shut (cooling energy increased from 1 kWh to 49 kWh/yr while temperatures stayed comfortable). In Ryecroft Road, the full rebuild cut summer hours above 28 &deg;C from 85 to 8 and raised comfortable waking hours from 39% to 90% at 1,631 kWh/yr of heat delivered.</p><div class=\"callout callout-warn\"><strong>Professional commissioning boundary:</strong> Before installing a solid roof on existing conservatory dwarf walls or frames, have a structural engineer verify whether the existing window frames and foundations can carry the added roof load, and check UK Building Regulations (or local energy codes) for thermal separation, condensation risk and ventilation rates.</div>"
+    }
+  ],
+  "checklist": [
+    "Exact room orientation (true north offset) and seated activity hours recorded in the brief",
+    "Surrounding trees and neighbour rooflines captured from 1 m LiDAR or site height estimates",
+    "Seasonal comfort evaluated separately for Winter, Spring, Summer and Autumn (never annual averages alone)",
+    "Sensitivity runs completed for pruned trees and closed vents during wind or rain",
+    "Annual heating and cooling energy reported alongside peak temperatures before choosing HVAC equipment",
+    "Structural roof-load check and condensation risk assigned to qualified professionals before building"
+  ],
+  "faqs": [
+    {
+      "q": "Will external blinds or solar film alone stop a glass-roof conservatory overheating?",
+      "a": "Vertical wall screens help with low morning and evening sun, but while the roof remains uninsulated high-solar-gain glass, overhead midday sun still overheats the room dramatically. In Orchard Fold, vertical external screens alone still left 1,478 occupied hours above 26 degrees C."
+    },
+    {
+      "q": "Why does an annual comfort percentage mislead you on a conservatory?",
+      "a": "A conservatory can average 19 degrees C across the year by averaging 35 degrees C in July with 6 degrees C in January. Breaking results down by season and occupied waking hours exposes winter usability problems immediately."
+    },
+    {
+      "q": "Can I run this study outside the UK (for example in the US, Europe or Australia)?",
+      "a": "Yes. Both EnergyPlus and pvlib work worldwide using local TMYx or IWEC .epw weather files from climate.onebuilding.org, paired with local elevation/LiDAR data or surveyed neighbour and tree heights."
+    }
+  ],
+  "related": ["layout", "start", "whole-house"]
+}

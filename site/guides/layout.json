@@ -1,0 +1,84 @@
+{
+  "slug": "layout",
+  "title": "Test Room Layouts, Door Swings and Daily Routes in FreeCAD",
+  "meta_title": "Test Room Layouts, Door Swings and Daily Routes in FreeCAD | Room by Room",
+  "description": "Learn how to check door swings, pulled-back chairs, simultaneous room activities and carrying-shopping routes in FreeCAD using Shapely and NetworkX.",
+  "category": "Workflow",
+  "reading_time": "8 min read",
+  "hero_image": "assets/ryecroft/door-choice.jpg",
+  "hero_alt": "Ryecroft kitchen doorway comparison showing 756 mm pinched passage on Route A versus 895 mm widened passage on Route B",
+  "hero_caption": "Comparing two real kitchen doorway options: widening the opening turns a 756 mm pinch into an 895 mm clear route while chairs remain occupied.",
+  "summary": "Check door swings, chair pull-backs, simultaneous activities and daily household walking routes in real millimetres or inches inside FreeCAD before choosing furniture or ordering building work.",
+  "howto_total_time": "PT35M",
+  "howto_steps": [
+    {
+      "name": "Trace the existing room shell in FreeCAD",
+      "text": "Model walls, wall thicknesses, hinge positions, swing directions, radiators, skirtings and immovable fixtures in an existing FreeCAD file and read every dimension back after reopening."
+    },
+    {
+      "name": "Model occupied furniture envelopes rather than empty footprints",
+      "text": "Add real pull-back zones behind dining chairs (typically 500 to 600 mm), open oven or dishwasher doors and seated legroom so plans reflect rooms in use."
+    },
+    {
+      "name": "Run Shapely and NetworkX walking route checks",
+      "text": "Define real household journeys such as carrying shopping from the hall to the kitchen sink or reaching a bookcase behind a seated reader, and verify continuous clearance including uncertainty margin."
+    },
+    {
+      "name": "Inspect the whole-room coordinated plan and openings in elevation",
+      "text": "Check every doorway not only in plan swing but also in elevation against glazing, lintels, pendant drops and adjacent wall fittings."
+    },
+    {
+      "name": "Record the layout review gate before furnishing",
+      "text": "Run python house.py check-layout against the saved CAD revision and confirm zero unresolved holds before transferring the shell to Blender."
+    }
+  ],
+  "sections": [
+    {
+      "id": "empty-vs-occupied",
+      "heading": "Why empty floor plans lie about whether a room works",
+      "body_html": "<p>An empty rectangular dining table looks comfortable on almost any estate agent plan. The trouble starts at 7 pm on a Tuesday when six people pull their chairs back 520 mm (20.5 in), someone opens the garden door inwards and another person tries to walk past carrying two bags of shopping. Most renovation regrets are not style mistakes; they are 120 mm clearance failures that nobody checked with occupied furniture.</p><p>Room by Room enforces an <strong>occupied geometry</strong> rule across every house. Before a proposed CAD revision can pass to Blender or photorealistic rendering, the agent must verify four separate criteria on one coordinated sheet: <strong>intent</strong> (does the layout support the requested lifestyle?), <strong>use</strong> (do chairs, appliance doors and storage fronts open cleanly?), <strong>journey</strong> (does the full walking route stay wide enough through every doorway?), and <strong>whole-room</strong> (do all simultaneous activities fit at the same time?).</p><p>Want to feel how quickly 100 mm changes a room? Drag the table and toggle hinged vs sliding doors in our <a href=\"{{root}}playground/index.html\">Interactive Room &amp; Door Clearance Sandbox</a> right in your browser.</p>"
+    },
+    {
+      "id": "step-1-existing-cad",
+      "heading": "1. Build and read back the existing FreeCAD shell",
+      "body_html": "<p>Always keep existing fabric and proposed alterations in separate editable FreeCAD files (<code>EXISTING-R1</code> vs <code>PROPOSED-R2</code>). Connect your agent to live FreeCAD MCP (or run headless FreeCAD via generated Python scripts), build the walls, openings and fixed fittings, save the <code>.FCStd</code> file, close it, reopen it and read back the actual evaluated geometry.</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"layout-cli-1\">Copy</button><pre><code id=\"layout-cli-1\">python -m pip install -r requirements/routes.txt\npython house.py check-study \"Maple Cottage\" \"Dining room\" --input-revision R1\npython house.py check-layout \"Maple Cottage\" \"Dining room\" --input-revision R3</code></pre></div><p>Why reopen and read back? Because silent CAD failures happen when a script places a wall or boolean cut at the wrong coordinate or unit scale. Reading the reopened <code>.FCStd</code> bounds catches unit mismatches (metres vs millimetres) immediately before downstream route graphs or Blender cameras inherit an error.</p>"
+    },
+    {
+      "id": "step-2-routes-and-uncertainty",
+      "heading": "2. Run Shapely + NetworkX route studies with honest uncertainty",
+      "body_html": "<p>Room by Room pairs <code>Shapely</code> polygon geometry with <code>NetworkX</code> shortest-path search to measure the narrowest continuous corridor along real household routes. Crucially, the route check adds an explicit <strong>model uncertainty allowance</strong> whenever walls come from an unverified listing or partial survey.</p><p>In the worked <a href=\"{{root}}case-studies/ryecroft-road/index.html\">Ryecroft Road study</a>, carrying two bags of shopping required 750 mm for the person plus 75 mm for survey uncertainty, setting an 825 mm target. Route A through the original kitchen doorway pinched at <strong>756 mm</strong>, triggering an automatic fail. Widening the doorway on Route B delivered <strong>895 mm clear</strong>, passing both the initial check and the final R7 furnished recheck.</p><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Occupied Layout Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"layout-prompt-1\">Copy</button><blockquote id=\"layout-prompt-1\">Model the dining room and kitchen doorway in FreeCAD. Place a 1,800 x 900 mm dining table with six chairs pulled back 520 mm in use. Keep the existing cooker and sink fixed. Test carrying shopping from the hall into the kitchen (target 850 mm clear including uncertainty) and compare an inward-hinged 838 mm garden door against 1,540 mm sliding doors on one coordinated plan with an on-sheet key.</blockquote></div>"
+    },
+    {
+      "id": "step-3-openings-and-sightlines",
+      "heading": "3. Check openings in elevation and seated sightlines together",
+      "body_html": "<p>Plan-only checks miss vertical collisions. An open door leaf can clip a wall sconce, a radiator valve, a sloped ceiling or the frame of an adjoining glazed partition. In the <a href=\"{{root}}case-studies/alder-cottage/index.html\">Alder Cottage library example</a>, FreeCAD checked not only the full west door swing against the sage reading chair (1,769.6 mm clear) and north bookcase (1,594.9 mm clear), but also the vertical reveal above the leaf (6.0 mm clear to head).</p><figure><img src=\"{{root}}alder/plan.png\" width=\"1600\" height=\"1131\" loading=\"lazy\" alt=\"Alder Cottage occupied library drawing with hall door swing and clear route to bookcase\"><figcaption>A single coordinated occupied plan: door sweep, seated reader, walking path to the bookcase (546.1 mm margin above the 550 mm path) and compact on-sheet key.</figcaption></figure><p>Where a room depends on a view (watching children play in the garden, seeing an orchard maple from a reading chair or watching a screen without neck strain), record the exact viewpoint and target in the room brief and test the seated sightline alongside conversation distances and reach before accepting the layout.</p>"
+    },
+    {
+      "id": "step-4-visual-choices",
+      "heading": "4. Compare permitted options visually before spending time on renders",
+      "body_html": "<p>When two candidate layouts trade off different compromises, such as losing 400 mm of pantry shelving in exchange for an effortless kitchen route, ask the agent to present a labelled side-by-side CAD comparison sheet with a compact household-language key. Never accept a layout that depends on an unmeasured wall thickness or doorway reveal: log the deciding measurement, pause rendering with a render hold if needed, measure on site and rerun the exact same route script in seconds.</p>"
+    }
+  ],
+  "checklist": [
+    "Existing and proposed FreeCAD models saved in separate revision folders and read back from disk",
+    "All doors modelled with real hinge side, leaf thickness, full 90-degree sweep and head elevation check",
+    "Dining chairs, desk seats, oven doors and drawers shown in their occupied/open envelopes",
+    "Shapely + NetworkX route widths checked against household targets plus explicit model uncertainty",
+    "One coordinated whole-room plan inspected with a clean on-sheet key before running check-layout"
+  ],
+  "faqs": [
+    {
+      "q": "What minimum walking clearance should I target in a busy dining room or kitchen?",
+      "a": "For an everyday unobstructed walk past occupied dining chairs, 850 to 900 mm (33.5 to 35.5 in) feels comfortable even while carrying shopping or serving trays. Tighter secondary routes such as stepping around a reading chair to reach a bookcase can work down to 550 to 650 mm (22 to 26 in), provided you add a survey uncertainty buffer when working from unverified listing plans."
+    },
+    {
+      "q": "Why does Room by Room test door swings in FreeCAD instead of just eyeing them in Blender?",
+      "a": "FreeCAD stores exact parametric constraints, solid clearances and precise millimetre read-backs that feed deterministic Shapely/NetworkX scripts and IFC4 architect exports. Blender excels at furniture forms, lighting and camera aesthetics once the spatial physics are locked."
+    },
+    {
+      "q": "How do sliding doors change room clearances compared with hinged doors?",
+      "a": "An inward-hinged 838 mm (33 in) leaf sweeps a 0.55 m2 dead arc straight into your room, often clipping chair backs or armchairs. Switching to 1,540 mm sliding doors eliminates the sweep arc completely, requiring only a slim 100 to 130 mm operational margin behind nearby seating."
+    }
+  ],
+  "related": ["start", "furnish", "structural-wall-removal"]
+}

@@ -1,0 +1,85 @@
+{
+  "slug": "small-studio-apartment-layout",
+  "title": "Small Studio Apartment Floor Plan Design: Fitting Sleep, Work, Dining and Storage Without Clashes",
+  "meta_title": "Small Studio Apartment Floor Plan Layout Guide (25 to 40 m²) | Room by Room",
+  "description": "Design a compact 25 to 40 m² (270 to 430 sq ft) studio apartment in Room by Room, FreeCAD and Blender: zone sleep, work, dining and storage without door, chair or sofa-bed clashes.",
+  "category": "Workflow",
+  "reading_time": "8 min read",
+  "hero_image": "alder/library-concept.png",
+  "hero_alt": "Warm compact room concept photograph showing built-in wall storage, natural daylight seating and clear floor routes",
+  "hero_caption": "In a single-room studio flat, every piece of furniture competes for the same 30 square metres. Verifying pulled-out desk chairs, sofa beds and wardrobe doors in CAD stops expensive returns.",
+  "summary": "Fit a comfortable full-size bed, ergonomic home office desk, dining spot and full-height storage into a 25 to 40 m² (270 to 430 sq ft) studio apartment without visual clutter or furniture clashes, using parametric house_spec zoning, Shapely routes and Blender daylight cameras.",
+  "howto_total_time": "PT25M",
+  "howto_steps": [
+    {
+      "name": "Trace the studio shell, window wall and entry vestibule accurately",
+      "text": "Calibrate your estate agent or landlord plan in the browser Floor Plan Tracer, recording radiator projections, boiler cupboards, ceiling soffits and window sill heights."
+    },
+    {
+      "name": "Assign daylight priority across work, dining, lounge and sleep zones",
+      "text": "Place the desk and dining spot near the natural window light, tuck the sleeping zone into the quietest low-glare alcove and anchor full-height storage along blank internal walls."
+    },
+    {
+      "name": "Model dual-state footprints (closed vs open sofa bed and desk chair)",
+      "text": "Add clearance_front_mm for wardrobe doors (550 mm), fold-out sofa beds (950 mm) and drop-leaf dining tables, plus clearance_back_mm for office chairs (750 mm)."
+    },
+    {
+      "name": "Run Shapely routes from entry door to kitchen, desk and bathroom",
+      "text": "Verify a continuous 750 to 850 mm (30 to 33.5 in) clear spine through the studio even when the desk chair is occupied and the bedroom screen or wardrobe is in use."
+    },
+    {
+      "name": "Check eye-level openness and clutter lines in the 3D viewer and Blender",
+      "text": "Inspect the Entry and Seated cameras in the offline 3D viewer and Blender so tall wardrobes never create a dark tunnel right inside the front door."
+    }
+  ],
+  "sections": [
+    {
+      "id": "the-four-zone-puzzle",
+      "heading": "The studio flat trap: buying furniture by piece instead of by room envelope",
+      "body_html": "<p>Furnishing a compact 25 to 40 m&sup2; (270 to 430 sq ft) studio flat or micro-loft is an exercise in millimetre discipline. A 2,100 mm sofa looks modest in an online catalogue, yet paired with a 1,400 mm double bed, a 1,200 mm work-from-home desk and hinged wardrobe doors, it can silently eat the entire walking spine between the entry hallway and the kitchenette. Worse, placing a tall wardrobe next to the only window casts a permanent shadow over the living area.</p><p>Using Room by Room's single-source <code>house_spec.json</code> workflow lets you compare three studio layouts in ten minutes (for example: permanent bed + compact loveseat vs daybed/Murphy bed vs acoustic slatted divider) while automatically measuring exact floor area, total furniture cost, door swing clashes and continuous walking widths.</p>"
+    },
+    {
+      "id": "compact-clearances-table",
+      "heading": "1. Studio apartment zone budgets and clash-free clearances",
+      "body_html": "<p>Before selecting furniture SKUs, check every multi-use zone against realistic human-scale envelopes rather than squeezed showroom minimums:</p><div class=\"table-wrap\"><table><thead><tr><th>Studio zone</th><th>Compact footprint</th><th>Required in-use clearance</th><th>Space-saving CAD tip</th></tr></thead><tbody><tr><td>Sleeping alcove (UK Double / US Full-Queen)</td><td>1,400 x 1,950 mm (55 x 77 in)</td><td>500 mm+ on access side(s)</td><td>Check radiator valve &amp; curtain stack behind headboard</td></tr><tr><td>Work-from-home desk</td><td>1,200 x 600 mm (47 x 24 in)</td><td>750 to 900 mm chair roll-back</td><td>Position perpendicular to window to cut screen glare</td></tr><tr><td>Dining for 2 to 4 (drop-leaf / bistro)</td><td>800 x 800 mm closed (1,400 open)</td><td>600 mm behind occupied chairs</td><td>Model both folded and hosted states in two JSON revisions</td></tr><tr><td>Full-height wardrobe wall</td><td>1,500 to 2,000 x 600 mm deep</td><td>550 mm hinged swing / 0 mm sliding</td><td>Sliding wardrobe doors reclaim 0.9 to 1.2 m&sup2; of floor space</td></tr><tr><td>Compact two-seat sofa / sofa bed</td><td>1,650 x 880 mm closed</td><td>+950 to 1,100 mm when unfolded</td><td>Ensure coffee table moves cleanly without hitting the bed or door</td></tr><tr><td>Primary circulation spine</td><td>Full studio length</td><td>750 to 850 mm (30 to 33.5 in) clear</td><td>Keep one unbroken diagonal sightline from entry to window</td></tr></tbody></table></div><figure><img src=\"{{root}}assets/ryecroft/blender-top.jpg\" width=\"760\" height=\"1078\" loading=\"lazy\" alt=\"Top-down furnished 3D floor view illustrating continuous sightlines and clear furniture spacing\"><figcaption>Inspecting both top-down plan and eye-level 3D cameras together reveals visual bottlenecks that flat 2D plans hide.</figcaption></figure>"
+    },
+    {
+      "id": "step-2-daylight-and-zoning",
+      "heading": "2. Protect the entry-to-window sightline and vertical storage",
+      "body_html": "<p>Two architectural tricks immediately make a 32 m&sup2; studio feel like a 45 m&sup2; one-bedroom flat:</p><ul><li><strong>Keep the long diagonal open:</strong> When you open the front door, your eye should travel unobstructed to the window rather than colliding with the side of a fridge or wardrobe. Use low-profile pieces (below 800 mm high) in the centre of the room and push full-height 2,360 mm cabinetry tightly against the entry or party wall.</li><li><strong>Zone with light, rugs and open shelving rather than solid partitions:</strong> A solid drywall stub wall steals 115 mm of thickness and cuts daylight from the deeper half of the flat. An open timber bookcase (320 mm deep) or floor-to-ceiling linen curtain defines the bed alcove cleanly while keeping airflow, radiator convection and natural daylight circulating.</li></ul><p>Trace your studio floor plan directly in the <a href=\"{{root}}playground/index.html#floor-plan-tracer\">Browser Floor Plan Tracer</a> and drop in the built-in <strong>Bed</strong>, <strong>Sofa</strong>, <strong>Table</strong> and <strong>Sideboard</strong> presets to measure every gap before spending a penny.</p>"
+    },
+    {
+      "id": "step-3-prompt-studio-flat",
+      "heading": "3. Prompt your AI agent to test two competing studio layouts",
+      "body_html": "<div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Studio Apartment Layout Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"studio-prompt-1\">Copy</button><blockquote id=\"studio-prompt-1\">Build two parametric house_spec.json options for a 6,400 x 4,800 mm studio apartment (30.7 m², 2,600 mm ceiling, south window wall, north entry and kitchenette run). Option A uses a dedicated UK double bed behind an open oak shelving screen plus a 1,650 mm loveseat and 1,200 mm desk near the south window. Option B uses a sliding-door wardrobe wall and drop-leaf dining/work table. Include clearance_front_mm on all storage doors and clearance_back_mm on desk and dining chairs, run Shapely route checks (750 mm minimum clear path from entry to window and kitchenette), compile interactive 3D viewers for both and compare total furniture cost.</blockquote></div><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"studio-cli-1\">Copy</button><pre><code id=\"studio-cli-1\"># Compile and orbit your studio layout in the offline 3D viewer\npython -m room_by_room.cli compile studio-flat-loft.json --output ./studio-out\npython -m room_by_room.cli studio ./studio-out --open</code></pre></div>"
+    },
+    {
+      "id": "step-4-shopping-and-delivery",
+      "heading": "4. Check lift, stairwell and door-frame delivery clearances too",
+      "body_html": "<p>Studio flats in Victorian conversions and walk-up blocks often hide one final surprise: the sofa fits inside the room, yet refuses to turn the 760 mm hallway landing outside the flat door. Before checking out your shopping schedule, measure the narrowest external door width, lift diagonal and stairwell turn height, and record those constraints in your Room by Room project brief so your agent flags modular or flat-pack alternatives automatically.</p>"
+    }
+  ],
+  "checklist": [
+    "Studio dimensions, window sill heights, radiator projections and electrical sockets recorded in house_spec.json",
+    "Work desk placed perpendicular to window light with 750 to 900 mm chair roll-back verified",
+    "Wardrobe door swings tested (or swapped to sliding doors to reclaim 550 mm of clear floor depth)",
+    "Sofa bed / drop-leaf table checked in both folded and fully extended states with zero entry-door clashes",
+    "Continuous 750 to 850 mm walking spine confirmed by Shapely from front door to kitchen, desk and bathroom",
+    "Building stairwell, lift and flat entry door diagonal checked against largest sofa and mattress dimensions"
+  ],
+  "faqs": [
+    {
+      "q": "Should I put the bed or the living area next to the window in a studio flat?",
+      "a": "In most single-aspect studios, placing the desk, dining table and sofa near the window pays off all day because you spend waking hours in natural daylight, while the sleeping alcove sits happily in the darker, quieter rear third of the room where blackout control is easier."
+    },
+    {
+      "q": "How much space do sliding wardrobe doors actually save in a small studio?",
+      "a": "A standard 500 to 600 mm hinged wardrobe door requires roughly 600 mm of clear swing space along the entire wardrobe length. Switching a 2,000 mm wide wardrobe from hinged to sliding doors frees up 1.2 square metres of usable walking or bedside space immediately."
+    },
+    {
+      "q": "Can Room by Room track my exact furniture budget across competing studio layouts?",
+      "a": "Yes. Every item in house_spec.json carries an SKU, dimensions, finish notes and unit price. When you compile Option A and Option B, the 3D viewer and manifest total the exact furnishing spend in GBP, USD, EUR, CAD or AUD side by side."
+    }
+  ],
+  "related": ["furnish", "layout", "floor-plan-to-3d"]
+}

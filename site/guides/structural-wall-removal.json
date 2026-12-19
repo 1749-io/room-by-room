@@ -1,0 +1,85 @@
+{
+  "slug": "structural-wall-removal",
+  "title": "Kitchen Wall Removal Feasibility: FreeCAD, PyNite and CalculiX Trial Checks",
+  "meta_title": "Kitchen Wall Removal Feasibility: FreeCAD, PyNite & CalculiX | Room by Room",
+  "description": "How to run early kitchen wall removal feasibility checks using FreeCAD sectioning, PyNite beam analysis and CalculiX 3D FEA to brief a chartered structural engineer.",
+  "category": "Engineering",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/fem.jpg",
+  "hero_alt": "CalculiX 3D finite-element mesh of a trial 203 x 133 UB steel beam across a 2.68 m kitchen opening",
+  "hero_caption": "A dual-solver trial check (PyNite + FreeCAD FEM / CalculiX) turns a vague 'can this wall come out?' question into a disciplined brief for a structural engineer.",
+  "summary": "Before budgeting a kitchen-dining knock-through or appointing a builder, test whether a wall likely carries upper-floor loads, section the opening in FreeCAD and cross-check a trial steel beam in both PyNite and CalculiX ready to brief a chartered structural engineer.",
+  "howto_total_time": "PT40M",
+  "howto_steps": [
+    {
+      "name": "Trace the vertical load path from roof and upper floors",
+      "text": "Inspect joist span directions, upstairs partitions directly above the wall, chimney breasts and floor-to-floor levels to classify whether the wall is likely load-bearing."
+    },
+    {
+      "name": "Section the proposed opening and nib piers in FreeCAD",
+      "text": "Model the clear opening width, required end bearings (padstones) and remaining masonry piers so you immediately see how wide the open passage and doorway actually become."
+    },
+    {
+      "name": "Run a trial beam case in PyNite and FreeCAD FEM (CalculiX)",
+      "text": "Solve the same assumed span and line load independently in PyNite (beam theory) and CalculiX (coarse and fine 3D solid meshes) and verify mesh convergence."
+    },
+    {
+      "name": "Reopen the saved FreeCAD FEM file and verify read-back",
+      "text": "Close and reopen the .FCStd analysis file to confirm displacement, reaction forces and outer-fibre stress match the raw solver output within strict tolerances."
+    },
+    {
+      "name": "Return beam depth and piers to layout, ceiling heights and programme",
+      "text": "Feed the trial downstand depth, pier widths, propping time and padstone curing days straight back into your room drawings, ceiling sightlines, budget and works programme."
+    }
+  ],
+  "sections": [
+    {
+      "id": "clear-safety-boundary",
+      "heading": "Important boundary: early feasibility vs structural sign-off",
+      "body_html": "<div class=\"callout callout-warn\"><strong>Engineering notice:</strong> Room by Room structural checks are early <strong>feasibility trial cases</strong> built on explicit assumed loads and spans. They are never a structural design, building control calculation or permission to remove a wall. Before touching any internal wall, appoint a qualified chartered structural engineer (MIStructE / PE) to inspect the actual site construction, foundation capacity, padstones, lateral stability and building regulations compliance.</div><p>So why run an early trial beam check at all? Because knocking through a kitchen-dining wall changes far more than steel cost. A 203 mm or 254 mm deep steel beam plus fire-rated plasterboard boxing drops the ceiling line (or requires splicing floor joists for a flush ceiling), bearing piers steal 200 to 440 mm of wall width right beside your kitchen doorway, and temporary propping adds days and dust to your construction programme. Knowing those physical impacts upfront lets you compare open-plan layouts honestly and walk into your structural engineer's consultation with an accurate, dimensioned CAD model.</p>"
+    },
+    {
+      "id": "step-1-load-path",
+      "heading": "1. Check whether the wall carries the floor or roof above",
+      "body_html": "<p>During intake and existing CAD modelling, look for four practical clues recorded in <code>beam-needed.json</code> and your site survey checklist:</p><ul><li><strong>Upper-floor joist direction:</strong> Timber floor joists running perpendicular to the kitchen wall almost always bear directly onto it.</li><li><strong>Walls stacked directly above:</strong> A masonry or stud bedroom wall running along the exact same line upstairs strongly signals a continuous load path.</li><li><strong>Wall construction and thickness:</strong> Solid brick or block walls (typically 100 to 225 mm plastered) are far more likely to be load-bearing than hollow 75 to 90 mm timber stud partitions, though older timber frames can also carry load.</li><li><strong>Chimney breasts and roof struts:</strong> Never assume an upper loft wall stops carrying load without inspecting roof purlins and binders in the loft space.</li></ul><p>When evidence is incomplete before a physical opening-up inspection, Room by Room marks the wall conservatively as <strong>potentially load-bearing (engineer verification required)</strong> rather than assuming it is decorative.</p>"
+    },
+    {
+      "id": "step-2-dual-solver",
+      "heading": "2. Cross-check the trial beam in PyNite and CalculiX",
+      "body_html": "<p>A single unverified script can easily misplace a decimal point, confuse N/mm with kN/m or pick the wrong section modulus. Room by Room uses a <strong>two-solver benchmark pattern</strong> pairing <code>PyNite</code> (classical Euler-Bernoulli frame/beam analysis) against <code>FreeCAD FEM + Gmsh + CalculiX</code> (3D solid finite-element analysis with coarse and fine mesh refinement).</p><figure><img src=\"{{root}}assets/ryecroft/solver.jpg\" width=\"1500\" height=\"982\" loading=\"lazy\" alt=\"Side by side PyNite and CalculiX beam deflection and stress verification chart from Ryecroft Road\"><figcaption>Ryecroft Road verification: a trial 203 x 133 UB across a 2.83 m effective span yields 2.30 mm deflection in PyNite and 2.51 mm in CalculiX (58.8 vs 59.2 MPa stress).</figcaption></figure><p>In the repository's reproducible <a href=\"https://github.com/1749-io/room-by-room/tree/main/examples/structural-opening\" rel=\"noopener\">structural-opening benchmark</a>, hand calculation, PyNite and a 3,072-element CalculiX solid mesh agree within 0.35% on mid-span deflection (0.91553 mm vs 0.91868 mm) and within 0.02% on outer-fibre stress (5.85938 MPa vs 5.86044 MPa), and changing the reopened file by even 0.1 mm triggers an automatic verification failure. Replay the benchmark yourself:</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"struct-cli-1\">Copy</button><pre><code id=\"struct-cli-1\">uv run --no-project --python 3.11 \\\n  --with-requirements examples/structural-opening/requirements.txt \\\n  python examples/structural-opening/replay.py --output ../renovation-scratch/opening-run-01</code></pre></div>"
+    },
+    {
+      "id": "step-3-prompt",
+      "heading": "3. Prompt your agent for a wall-removal feasibility study",
+      "body_html": "<div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Structural Feasibility Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"struct-prompt-1\">Copy</button><blockquote id=\"struct-prompt-1\">Assess removing the internal wall between our kitchen (2.55 x 3.00 m) and dining room (3.65 x 4.10 m) to create a 2.68 m clear opening. Record the assumed load path, model remaining bearing nib piers and downstand ceiling boxing in FreeCAD, and run a dual-solver trial beam check in PyNite and CalculiX to prepare a structured brief for our structural engineer. Return the resulting pier widths to the Shapely kitchen-doorway route check and update the construction programme and provisional budget.</blockquote></div>"
+    },
+    {
+      "id": "step-4-cascade-effects",
+      "heading": "4. Feed beam geometry back into layout, budget and consents",
+      "body_html": "<p>Once the trial check finishes, never leave its outputs sitting in an isolated folder. Return four concrete knock-on impacts directly into the house project:</p><ol><li><strong>Remaining nib piers &amp; doorway width:</strong> Verify in FreeCAD and Shapely that leaving a 300 to 440 mm masonry pier for bearing still gives at least 850 mm clear passage carrying shopping through the doorway.</li><li><strong>Ceiling downstand vs flush splice:</strong> Model the plastered beam casing in Blender so you see how a 250 mm downstand looks from dining eye level before choosing between downstand steel and costlier joist-hanger flush steel.</li><li><strong>Building control &amp; party wall consents:</strong> In the UK, removing a load-bearing wall requires Building Regulations approval (Full Plans or Building Notice), fire-protection boarding to the steel (typically 30 minutes) and potentially a Party Wall notice if the beam bears onto a shared party wall. In the US, it requires a structural building permit and stamped PE drawings.</li><li><strong>Programme &amp; living disruption:</strong> Account for engineer site visit, steel fabrication lead time (often 2 to 3 weeks), Acrow propping, needle beams, padstone curing and dust sealing in your whole-house schedule.</li></ol>"
+    }
+  ],
+  "checklist": [
+    "Existing upper-floor joist span, upstairs walls and chimney/party wall bearings noted in site survey checklist",
+    "Proposed clear opening, end bearing nib piers and downstand boxing modelled in FreeCAD",
+    "Dual-solver trial check (PyNite + CalculiX coarse/fine mesh) verified and read back from saved .FCStd",
+    "Resulting pier widths re-tested in Shapely/NetworkX occupied walking routes",
+    "Building Regulations / permit, Party Wall Act (where applicable) and chartered structural engineer fees budgeted",
+    "Engineer sign-off explicitly recorded as a mandatory hold before demolition or steel ordering"
+  ],
+  "faqs": [
+    {
+      "q": "Why did Ryecroft Road's PyNite (2.30 mm) and CalculiX (2.51 mm) deflections differ slightly?",
+      "a": "PyNite uses 1D Euler-Bernoulli beam theory (bending deflection only), whereas CalculiX solves a full 3D solid mesh that also captures transverse shear deformation across the web of the 203 x 133 UB section. Seeing both values agree closely (while showing the expected small shear increment) confirms the model is physically sound."
+    },
+    {
+      "q": "Can I hand a Room by Room PyNite/CalculiX report straight to Building Control?",
+      "a": "No. Building Control (UK) and municipal building departments (US/EU/CA/AU) require formal calculations signed off by a qualified structural engineer who verifies real brick strength, foundations, lateral bracing, bearing padstones and exact roof/floor loads on site. Use Room by Room to brief your engineer faster and avoid mid-project layout surprises."
+    },
+    {
+      "q": "Does removing a kitchen wall always need a visible beam sticking down from the ceiling?",
+      "a": "Not always. Depending on joist direction, span and budget, a structural engineer can sometimes tuck the steel beam up inside the floor depth using joist hangers for a flush ceiling, though this adds labour, ceiling disturbance and cost compared with a fire-boarded downstand beam."
+    }
+  ],
+  "related": ["layout", "whole-house", "handover"]
+}

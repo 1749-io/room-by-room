@@ -1,0 +1,347 @@
+<section class="page-hero">
+  <div class="container">
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="{{root}}index.html">Home</a>
+      <span aria-hidden="true">/</span>
+      <a href="{{root}}index.html#case-studies">Case Studies</a>
+      <span aria-hidden="true">/</span>
+      <span aria-current="page">Ryecroft Road</span>
+    </nav>
+    <div class="eyebrow">Full-House Worked Run · Revision R7</div>
+    <h1>Ryecroft Road: from floor plan to structural beam, thermal rebuild and handover pack</h1>
+    <p class="lead">Hannah and James want to know whether a tired three-room ground floor can open up into a bright kitchen-dining space and a year-round garden room before making an offer. Every number below came from a real tool run on 27 November 2026.</p>
+    <div class="meta-row">
+      <span><strong>Status:</strong> Fictional house, real engineering runs</span>
+      <span><strong>Rooms:</strong> Dining (3.65 &times; 4.10 m) · Kitchen (2.55 &times; 3.00 m) · Conservatory (3.65 &times; 2.50 m)</span>
+      <span><strong>Tools:</strong> FreeCAD, PyNite, CalculiX, Shapely, NetworkX, QGIS, pvlib, EnergyPlus, Blender, IfcOpenShell</span>
+    </div>
+  </div>
+</section>
+
+<section class="section section-dark" data-film-section>
+  <div class="container">
+    <div class="film-grid">
+      <div class="video-facade"
+           data-youtube-facade
+           data-youtube-id="-4anR28Lqd8"
+           data-youtube-title="Ryecroft Road complete 2m42s AI home renovation walkthrough">
+        <img src="{{root}}assets/ryecroft/thumbnail.jpg" width="1280" height="720" alt="Ryecroft Road 2m42s film thumbnail">
+        <button class="video-play-btn" type="button" data-youtube-play aria-label="Play Ryecroft Road 2m42s walkthrough video">
+          <span class="play-disc" aria-hidden="true">
+            <svg viewBox="0 0 24 24"><polygon points="6,4 20,12 6,20"></polygon></svg>
+          </span>
+          <span class="video-pill">Watch 2m 42s walkthrough</span>
+        </button>
+      </div>
+      <div>
+        <h3>Recorded headline outcomes (R7)</h3>
+        <ul style="padding-left:1.2rem;margin:0 0 1.25rem;">
+          <li><strong>Wall removal:</strong> Load-bearing confirmed; trial 203 &times; 133 UB over 2.83 m span checks at 2.30 mm (PyNite) and 2.51 mm (CalculiX), 59 MPa mid-span stress.</li>
+          <li><strong>Kitchen doorway:</strong> Carrying shopping improves from 756 mm (below 825 mm target) to 895 mm clear.</li>
+          <li><strong>Conservatory comfort:</strong> Peak summer temperature drops from 35.3 &deg;C to 29.3 &deg;C; hours above 28 &deg;C fall from 85 to 8; waking comfort rises from 39% to 90%.</li>
+          <li><strong>CAD to Blender fidelity:</strong> 0.005 mm worst difference across 45 objects; IFC4 model reopens cleanly in IfcOpenShell.</li>
+          <li><strong>Site programme:</strong> 42 working days on site (8.4 weeks), including 33 working days without a kitchen (6.6 weeks).</li>
+        </ul>
+        <a class="btn btn-accent" href="https://youtu.be/-4anR28Lqd8" rel="noopener">Watch on YouTube &nearr;</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">1. Existing vs Proposed Plan &amp; Route Study</div>
+        <h2>Opening the kitchen wall and fixing the doorway pinch</h2>
+        <p class="lead">Drag the slider to compare the existing FreeCAD plan (EXISTING-R1) with the proposed revision (R7). The Shapely + NetworkX route model tests a 750 mm person plus 75 mm model uncertainty (825 mm required clear width).</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="align-items:start;">
+      <div>
+        <div class="compare-slider aspect-plan contain-fit" data-compare>
+          <figure class="compare-layer">
+            <img src="{{root}}assets/ryecroft/existing-plan.jpg" width="900" height="1319" loading="lazy" alt="Existing FreeCAD ground floor plan showing wall between kitchen and dining room">
+          </figure>
+          <figure class="compare-layer compare-after">
+            <img src="{{root}}assets/ryecroft/proposed-plan.jpg" width="900" height="919" loading="lazy" alt="Proposed R7 FreeCAD plan showing open kitchen-dining room and 895 mm clear shopping route">
+          </figure>
+          <span class="compare-badge compare-badge-left">Existing CAD (R1)</span>
+          <span class="compare-badge compare-badge-right">Proposed CAD (R7)</span>
+          <div class="compare-divider" aria-hidden="true"></div>
+          <div class="compare-handle" aria-hidden="true">&harr;</div>
+          <input class="compare-range" type="range" min="2" max="98" value="50" aria-label="Compare existing plan with proposed R7 plan">
+        </div>
+        <p style="font-size:0.88rem;color:var(--muted);margin-top:0.65rem;">Dining room: 3.65 &times; 4.10 m. Kitchen: 2.55 &times; 3.00 m. Conservatory: 3.65 &times; 2.50 m. Every measurement read back from saved FreeCAD models.</p>
+      </div>
+
+      <div style="display:grid;gap:1.15rem;">
+        <figure class="card" style="margin:0;">
+          <div class="card-media contain">
+            <img src="{{root}}assets/ryecroft/door-choice.jpg" width="1500" height="945" loading="lazy" alt="Kitchen doorway choice sheet showing 756 mm pinched route versus 895 mm widened doorway">
+          </div>
+          <div class="card-body">
+            <h3>Kitchen doorway clearance: 756 mm &rarr; 895 mm</h3>
+            <p>Route A through the original doorway measures 756 mm clear, failing the 825 mm conservative threshold. Widening the opening on Route B reaches 895 mm clear and stays 895 mm in the final R7 furnished recheck.</p>
+          </div>
+        </figure>
+        <figure class="card" style="margin:0;">
+          <div class="card-media contain">
+            <img src="{{root}}assets/ryecroft/existing-iso.jpg" width="1120" height="880" loading="lazy" alt="Existing house 3D isometric cutaway built live in FreeCAD">
+          </div>
+          <div class="card-body">
+            <h3>Editable FreeCAD shell + IFC4 export</h3>
+            <p>The proposed model exports to IFC4 with 45 elements in metres; reopening with IfcOpenShell reads back the exact 3.65 m dining width ready for an architect.</p>
+          </div>
+        </figure>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">2. Dual-Solver Structural Trial Check</div>
+        <h2>Checking the kitchen opening beam in PyNite and CalculiX</h2>
+        <p class="lead">Removing the wall between the kitchen and dining room removes support for the floor above. Before quoting or appointing a structural engineer, the agent runs a trial 203 &times; 133 UB over a 2.68 m clear opening (2.83 m effective span) in two independent solvers.</p>
+      </div>
+      <a class="btn btn-secondary" href="{{root}}guides/structural-wall-removal.html">How Dual-Solver Checks Work &rarr;</a>
+    </div>
+
+    <div class="grid-2">
+      <figure class="card" style="margin:0;">
+        <div class="card-media">
+          <img src="{{root}}assets/ryecroft/fem.jpg" width="1120" height="836" loading="lazy" alt="FreeCAD FEM Gmsh and CalculiX 3D stress and deflection mesh of the 203 x 133 UB trial steel beam">
+        </div>
+        <div class="card-body">
+          <h3>FreeCAD FEM + Gmsh + CalculiX solid mesh</h3>
+          <p>Solid 3D finite-element analysis captures shear deformation alongside bending, reading 2.51 mm mid-span deflection and 59.2 MPa outer-fibre stress.</p>
+        </div>
+      </figure>
+      <figure class="card" style="margin:0;">
+        <div class="card-media contain">
+          <img src="{{root}}assets/ryecroft/solver.jpg" width="1500" height="982" loading="lazy" alt="Side by side chart comparing PyNite and CalculiX mid-span deflection and bending stress">
+        </div>
+        <div class="card-body">
+          <h3>Cross-solver verification</h3>
+          <p>PyNite (Euler-Bernoulli beam model) reports 2.30 mm deflection and 58.8 MPa stress; CalculiX reports 2.51 mm and 59.2 MPa. Both values are packaged as a trial brief for a chartered structural engineer.</p>
+        </div>
+      </figure>
+    </div>
+
+    <div class="table-wrap" style="margin-top:1.5rem;">
+      <table>
+        <thead>
+          <tr>
+            <th>Structural parameter</th>
+            <th>Recorded value</th>
+            <th>Run evidence file</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Load-bearing assessment</td>
+            <td>Carries floor above; steel beam required on assumptions made</td>
+            <td><code>OPENING-R1/outputs/structure/beam-needed.json</code></td>
+          </tr>
+          <tr>
+            <td>Clear opening / effective span</td>
+            <td>2.68 m clear / 2.83 m span</td>
+            <td><code>OPENING-R1/outputs/structure/case.json</code></td>
+          </tr>
+          <tr>
+            <td>Trial steel section</td>
+            <td>203 &times; 133 UB</td>
+            <td><code>OPENING-R1/outputs/structure/case.json</code></td>
+          </tr>
+          <tr>
+            <td>Mid-span deflection (PyNite / CalculiX)</td>
+            <td>2.30 mm (PyNite) / 2.51 mm (CalculiX)</td>
+            <td><code>OPENING-R1/outputs/structure/verified-results.json</code></td>
+          </tr>
+          <tr>
+            <td>Mid-span bending stress</td>
+            <td>59 MPa (58.8 MPa PyNite, 59.2 MPa CalculiX)</td>
+            <td><code>OPENING-R1/outputs/structure/verified-results.json</code></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">3. LiDAR Shading &amp; Whole-Year EnergyPlus Simulation</div>
+        <h2>Turning a 35 &deg;C glass box into a year-round garden room</h2>
+        <p class="lead">Using public Environment Agency 1 m LiDAR (tallest surrounding trees 18 m, group T2), pvlib solar geometry and London Biggin Hill TMYx weather in EnergyPlus, the agent tests nine fabric and ventilation cases before rebuilding the conservatory in 12 live FreeCAD steps.</p>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:1.75rem;">
+      <figure class="card" style="margin:0;">
+        <div class="card-media contain">
+          <img src="{{root}}assets/ryecroft/trees.jpg" width="1300" height="1081" loading="lazy" alt="QGIS LiDAR tree height map showing 18 m group T2 trees and September low sun glare path">
+        </div>
+        <div class="card-body">
+          <h3>QGIS 1 m LiDAR &amp; pvlib glare</h3>
+          <p>Identifies direct low sun on the kitchen-side chair from 15:40 to 16:30 on 21 September, and confirms zero direct winter sun on the seat in December.</p>
+        </div>
+      </figure>
+      <figure class="card" style="margin:0;">
+        <div class="card-media contain">
+          <img src="{{root}}assets/ryecroft/comfort.jpg" width="1500" height="883" loading="lazy" alt="EnergyPlus comfort comparison across uninsulated glass, vents, shading and rebuilt insulated roof">
+        </div>
+        <div class="card-body">
+          <h3>Nine EnergyPlus options compared</h3>
+          <p>Baseline peaks at 35.3 &deg;C with 85 hot hours above 28 &deg;C and a 7.1 &deg;C winter mean. New roof and vents trim peak to 30.1 &deg;C; full rebuild reaches 29.3 &deg;C.</p>
+        </div>
+      </figure>
+      <figure class="card" style="margin:0;">
+        <div class="card-media contain">
+          <img src="{{root}}assets/ryecroft/after.jpg" width="1500" height="679" loading="lazy" alt="Whole-year waking hours comfort before and after rebuilding the conservatory">
+        </div>
+        <div class="card-body">
+          <h3>Before vs after (5,110 waking hours)</h3>
+          <p>Comfortable waking hours (16 to 28 &deg;C, 09:00 to 22:00) climb from 1,971 (39%) to 4,592 (90%) with 150 mm PIR roof insulation, U=1.2 glazing and 1,631 kWh/yr heating.</p>
+        </div>
+      </figure>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Conservatory metric (09:00 to 22:00 waking hours)</th>
+            <th class="num">As it stands</th>
+            <th class="num">Rebuilt R7 (150 mm PIR, U=1.2 glass)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Summer peak operative temperature</td>
+            <td class="num">35.3 &deg;C</td>
+            <td class="num"><strong>29.3 &deg;C</strong></td>
+          </tr>
+          <tr>
+            <td>Summer hours above 28 &deg;C (June to August)</td>
+            <td class="num">85 hours</td>
+            <td class="num"><strong>8 hours</strong></td>
+          </tr>
+          <tr>
+            <td>Winter average felt temperature (December to February)</td>
+            <td class="num">7.1 &deg;C</td>
+            <td class="num"><strong>16.2 &deg;C (heated)</strong></td>
+          </tr>
+          <tr class="row-selected">
+            <td>Waking hours in 16 to 28 &deg;C band (out of 5,110/yr)</td>
+            <td class="num">1,971 (39%)</td>
+            <td class="num">4,592 (90%)</td>
+          </tr>
+          <tr>
+            <td>Modelled annual heating delivered</td>
+            <td class="num">Unheated baseline</td>
+            <td class="num">1,631 kWh / year</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="photos">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">4. Furnished Blender Cameras vs Audited AI Concepts</div>
+        <h2>Inspect every room pixel for pixel against its 3D camera</h2>
+        <p class="lead">Every concept photograph took the reopened Blender camera as its sole image input. Every item placed (20 pieces total, including the two 740 &times; 790 &times; 820 mm rattan armchairs with 129.7 mm clearance behind the sliding doors) is audited back to the schedule.</p>
+      </div>
+    </div>
+
+    <div class="grid-2" style="margin-bottom:1.75rem;">
+      <div>
+        <h3 style="margin-bottom:0.65rem;">Dining Room: Blender Camera vs Verified AI Concept</h3>
+        <div class="compare-slider" data-compare>
+          <figure class="compare-layer">
+            <img src="{{root}}assets/ryecroft/CAM-DINING-01.jpg" width="1400" height="788" loading="lazy" alt="Blender camera CAM-DINING-01 showing 6 chairs, 2 pendants and retained fireplace">
+          </figure>
+          <figure class="compare-layer compare-after">
+            <img src="{{root}}assets/ryecroft/photo-dining.jpg" width="1400" height="788" loading="lazy" alt="Audited AI concept photograph of the Ryecroft dining room">
+          </figure>
+          <span class="compare-badge compare-badge-left">Blender Camera</span>
+          <span class="compare-badge compare-badge-right">Verified AI Photo</span>
+          <div class="compare-divider" aria-hidden="true"></div>
+          <div class="compare-handle" aria-hidden="true">&harr;</div>
+          <input class="compare-range" type="range" min="2" max="98" value="50" aria-label="Compare Blender dining camera with verified AI concept photo">
+        </div>
+        <p style="font-size:0.88rem;color:var(--muted);margin-top:0.55rem;">Checked against <code>dining-room-review.md</code>: 6 dining chairs, 2 pendant lights, retained fireplace and exact 3.65 m room width.</p>
+      </div>
+
+      <div>
+        <h3 style="margin-bottom:0.65rem;">Kitchen: Blender Camera vs Verified AI Concept</h3>
+        <div class="compare-slider" data-compare>
+          <figure class="compare-layer">
+            <img src="{{root}}assets/ryecroft/CAM-KITCHEN-01.jpg" width="1400" height="788" loading="lazy" alt="Blender camera CAM-KITCHEN-01 looking through the opened wall towards the garden">
+          </figure>
+          <figure class="compare-layer compare-after">
+            <img src="{{root}}assets/ryecroft/photo-kitchen.jpg" width="1400" height="788" loading="lazy" alt="Audited AI concept photograph of the Ryecroft kitchen">
+          </figure>
+          <span class="compare-badge compare-badge-left">Blender Camera</span>
+          <span class="compare-badge compare-badge-right">Verified AI Photo</span>
+          <div class="compare-divider" aria-hidden="true"></div>
+          <div class="compare-handle" aria-hidden="true">&harr;</div>
+          <input class="compare-range" type="range" min="2" max="98" value="50" aria-label="Compare Blender kitchen camera with verified AI concept photo">
+        </div>
+        <p style="font-size:0.88rem;color:var(--muted);margin-top:0.55rem;">Checked against <code>kitchen-review.md</code> and <code>garden-readback.json</code>: lawn, hedges and trees match the 3D scene.</p>
+      </div>
+    </div>
+
+    <div class="grid-3">
+      <figure class="card" style="margin:0;">
+        <div class="card-media contain">
+          <img src="{{root}}assets/ryecroft/armchair.jpg" width="820" height="820" loading="lazy" alt="Fictional Wren rattan armchair modelled in Blender at 740 x 790 x 820 mm">
+        </div>
+        <div class="card-body">
+          <h3>Armchair size verified in 3D</h3>
+          <p>The fictional Wren rattan armchair (2 &times; &pound;329 = &pound;658) is built at 740 &times; 790 &times; 820 mm in Blender and re-checked in FreeCAD for 129.7 mm clearance behind the 1,540 mm sliding doorway.</p>
+        </div>
+      </figure>
+      <figure class="card" style="margin:0;">
+        <div class="card-media contain">
+          <img src="{{root}}assets/ryecroft/programme.jpg" width="1500" height="795" loading="lazy" alt="42 working day construction programme showing 33 days without a kitchen">
+        </div>
+        <div class="card-body">
+          <h3>42-day site programme</h3>
+          <p>Sequenced works span 42 working days (8.4 weeks) on site, warning the buyers upfront about 33 working days (6.6 weeks) without a working kitchen.</p>
+        </div>
+      </figure>
+      <figure class="card" style="margin:0;">
+        <div class="card-media">
+          <img src="{{root}}assets/ryecroft/pack-start.jpg" width="1152" height="814" loading="lazy" alt="Offline HTML Start here handover pack for the Ryecroft dining room">
+        </div>
+        <div class="card-body">
+          <h3>Dining room handover pack</h3>
+          <p>Room review, occupied CAD drawing and shopping schedule bundled into a self-contained offline reader (<code>PACK-DINING-R7</code>).</p>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt">
+  <div class="container narrow">
+    <div class="callout callout-warn">
+      <strong>Transparent methodology &amp; engineering disclaimer:</strong> Ryecroft Road is a fictional example property. Every solver figure on this page was genuinely produced by the named open-source tool on 27 November 2026 against that fictional brief (see <a href="https://github.com/1749-io/room-by-room/blob/main/examples/ryecroft-film/RUN-FIGURES.md" rel="noopener">RUN-FIGURES.md on GitHub</a>). The rattan armchair shop (<code>hazelandthrush.example</code>) and chat dialogue were invented for the film. Nothing here is a site survey, structural sign-off or building regulations check; use Room by Room packs to brief qualified architects, structural engineers and builders.
+    </div>
+    <div class="btn-row" style="margin-top:1.5rem;">
+      <a class="btn btn-primary" href="{{root}}case-studies/orchard-fold/index.html">Next Case Study: Orchard Fold &rarr;</a>
+      <a class="btn btn-secondary" href="{{root}}playground/index.html">Try the Clearance Sandbox</a>
+    </div>
+  </div>
+</section>

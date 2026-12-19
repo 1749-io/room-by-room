@@ -1,0 +1,88 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "room-by-room"
+version = "2.0.0"
+description = "Open-source AI home renovation toolkit: parametric floor plans, verified FreeCAD/Blender geometry, live 3D studio, and trade handover packs."
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [
+    { name = "1749", email = "hello@1749.io" },
+]
+keywords = [
+    "home-renovation",
+    "ai-agents",
+    "freecad",
+    "blender",
+    "mcp",
+    "architecture",
+    "interior-design",
+    "floor-plan",
+    "cad",
+    "bim",
+]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: End Users/Desktop",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: Visualization",
+]
+dependencies = []
+
+[project.optional-dependencies]
+routes = [
+    "Shapely>=2.2.0,<3",
+    "networkx>=3.2,<4",
+]
+packs = [
+    "PyMuPDF==2.1",
+    "Pillow",
+    "XlsxWriter==3.3.4",
+    "openpyxl>=3.1.5,<4",
+    "python-pptx==1.0.2",
+]
+dev = [
+    "Shapely>=2.2.0,<3",
+    "networkx>=3.2,<4",
+    "PyMuPDF==2.1",
+    "Pillow",
+    "XlsxWriter==3.3.4",
+    "openpyxl>=3.1.5,<4",
+    "python-pptx==1.0.2",
+    "matplotlib",
+    "playwright",
+]
+all = [
+    "Shapely>=2.2.0,<3",
+    "networkx>=3.2,<4",
+    "PyMuPDF==2.1",
+    "Pillow",
+    "XlsxWriter==3.3.4",
+    "openpyxl>=3.1.5,<4",
+    "python-pptx==1.0.2",
+    "matplotlib",
+    "playwright",
+]
+
+[project.urls]
+Homepage = "https://roombyroom.1749.io/"
+Repository = "https://github.com/1749-io/room-by-room"
+Documentation = "https://roombyroom.1749.io/guides/start.html"
+Issues = "https://github.com/1749-io/room-by-room/issues"
+
+[project.scripts]
+room-by-room = "room_by_room.cli:main"
+room-by-room-mcp = "room_by_room.mcp_server:main"
+
+[tool.setuptools]
+py-modules = ["house"]
+
+[tool.setuptools.packages.find]
+include = ["room_by_room*", "tools*"]
