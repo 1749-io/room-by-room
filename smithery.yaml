@@ -1,0 +1,26 @@
+# Smithery MCP registry configuration for Room by Room
+# Launches the zero-dependency Room by Room stdio MCP server (also exposed as `room-by-room-mcp`).
+
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    properties:
+      housesDir:
+        type: string
+        title: Houses Directory
+        description: Optional directory path for storing local Room by Room house projects.
+    additionalProperties: false
+  commandFunction: |-
+    (config) => {
+      const args = ["-m", "room_by_room.mcp_server"];
+      if (config && config.housesDir) {
+        args.push("--houses-dir", config.housesDir);
+      }
+      return {
+        command: "python",
+        args,
+        env: {},
+      };
+    }
+  exampleConfig: {}
