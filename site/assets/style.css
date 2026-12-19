@@ -350,6 +350,37 @@ pre code {
   color: var(--ivory);
 }
 
+.btn-pine {
+  background: var(--pine);
+  color: var(--ivory);
+  border-color: var(--pine);
+  box-shadow: var(--shadow-sm);
+}
+
+.btn-pine:hover {
+  background: var(--pine-hover);
+  border-color: var(--pine-hover);
+  color: var(--ivory);
+}
+
+.opt-result-banner {
+  margin-top: 0.85rem;
+  padding: 0.72rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--pass-bg);
+  color: var(--pass);
+  border: 1.5px solid #9fd3b8;
+  font-size: 0.88rem;
+  font-weight: 650;
+  line-height: 1.45;
+}
+
+.opt-result-banner.is-warn {
+  background: var(--warn-bg);
+  color: var(--warn);
+  border-color: #e4c188;
+}
+
 .btn-accent {
   background: var(--terracotta);
   color: var(--ivory);
@@ -2501,6 +2532,77 @@ details.faq-item p {
   gap: 0.75rem;
 }
 
+/* Tool 5: Lighting, Bathroom IP Wet-Zone & Extract Fan Calculator */
+.mep-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.28fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.mep-results-col {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.mep-kpis {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  margin-bottom: 1.1rem;
+}
+
+.mep-ip-card {
+  padding: 0.9rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  font-size: 0.84rem;
+}
+
+.mep-ip-card.is-wet {
+  background: #f2f7f4;
+  border-color: var(--pine);
+}
+
+.mep-ip-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.55rem;
+}
+
+.mep-ip-head strong {
+  color: var(--forest);
+  font-size: 0.92rem;
+}
+
+.mep-zone-list {
+  margin: 0;
+  padding-left: 1.1rem;
+  display: grid;
+  gap: 0.35rem;
+  color: var(--ink);
+}
+
+.mep-checklist {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.38rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.mep-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--paper);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+}
+
 /* Site plan SVG chart */
 .survey-svg {
   width: 100%;
@@ -2586,8 +2688,13 @@ details.faq-item p {
   .gallery-stage,
   .tracer-shell,
   .beam-shell,
-  .budget-shell {
+  .budget-shell,
+  .mep-shell {
     grid-template-columns: 1fr;
+  }
+
+  .mep-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .gallery-kpis-5 {

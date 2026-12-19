@@ -1,0 +1,84 @@
+{
+  "slug": "lighting-and-electrical-layout-guide",
+  "title": "Room Lighting (Lux and Lumens), Bathroom IP Zones and Kitchen Socket Planning Guide",
+  "meta_title": "Room Lighting (Lux/Lumens), Bathroom IP Zones & Sockets | Room by Room",
+  "description": "Plan residential lighting lux and lumen targets, LED downlight grids, BS 7671 bathroom IP wet zones (Zones 0, 1 and 2) and dedicated kitchen electrical circuits before first fix.",
+  "category": "Engineering",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/CAM-DINING-01.jpg",
+  "hero_alt": "Furnished dining room 3D Blender camera showing layered pendant lighting, perimeter daylight and clear furniture layout",
+  "hero_caption": "Layered domestic lighting combines ambient ceiling fittings, glare-free task light over counters and mirrors, and dimmable warm accent circuits aligned to the verified CAD plan.",
+  "summary": "Stop scattering ceiling spotlights on a guesswork grid after plasterboard goes up. Use CIBSE and IES lux targets, 600 lm LED downlight spacing, BS 7671 bathroom IP wet-zone rules and dedicated kitchen circuit checklists to lock your electrical layout before first fix.",
+  "howto_total_time": "PT30M",
+  "howto_steps": [
+    {
+      "name": "Lock the occupied furniture and sanitaryware plan before placing fittings",
+      "text": "Confirm dining table centrelines, kitchen worktop edges, wardrobe doors and shower boundaries in CAD so ceiling lights and switch drops match real daily use."
+    },
+    {
+      "name": "Calculate room ambient and task lumens from measured floor area",
+      "text": "Multiply room floor area in square metres by the CIBSE or IES lux target (300 lux kitchen or office, 200 lux bathroom, 150 lux living room) and divide by a 0.80 optical utilisation factor."
+    },
+    {
+      "name": "Lay out a balanced LED downlight grid plus dedicated task lighting",
+      "text": "Space 600 lm dimmable LED downlights roughly 600 mm off walls and cupboard fronts, then layer under-cabinet LED strips, vanity mirror lights or dining pendants on separate dimmable circuits."
+    },
+    {
+      "name": "Map BS 7671 bathroom IP wet zones and the 3.0 m socket exclusion",
+      "text": "Mark Zone 0 (IPX7), Zone 1 (IPX4 to 2.25 m high) and Zone 2 (IPX4 extending 0.6 m outside Zone 1) on the bathroom plan, keeping standard 230 V sockets at least 3.0 m horizontally from Zone 1."
+    },
+    {
+      "name": "Schedule dedicated kitchen appliances, socket heights and RCD/RCBO protection",
+      "text": "List hob, oven, boiler, heated towel rail and extractor isolators alongside double sockets and hand the pre-check brief to a qualified electrician for formal circuit design."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-electrical-layout-fails",
+      "heading": "Why first-fix electrical layouts fail when left until site day",
+      "body_html": "<p>Electrical layout mistakes are among the costliest faults in a finished renovation. When spotlights are chalked onto a bare ceiling before furniture is locked, downlights land above wall cupboards and cast dark shadows across kitchen counters, dining pendants miss the table centreline, and standard wall sockets clash with beds or wet zones.</p><p>Use Room by Room's browser <a href=\"{{root}}playground/index.html#mep-calculator\">Lighting, IP Wet-Zone &amp; Extract Fan Calculator</a> to size lumens, LED downlight grids and wet-zone boundaries before first fix. Treat every output as a <strong>design pre-check only; always commission a qualified electrician</strong> (NICEIC, NAPIT or Part P registered in the UK, or a licensed electrician under the US NEC) for cable sizing, consumer unit capacity and statutory certification.</p>"
+    },
+    {
+      "id": "lux-lumens-by-room",
+      "heading": "1. CIBSE and IES room lux targets, Kelvin and downlight spacing",
+      "body_html": "<p><strong>Lux</strong> measures light landing on a surface (1 lux = 1 lumen per m&sup2;), while <strong>lumens</strong> measure total output from a fitting. Because ceilings and matte walls absorb light, multiply floor area by target ambient lux and divide by an optical utilisation factor of <strong>0.80</strong> (with an extra allowance above 2.6 m ceiling height).</p><div class=\"table-wrap\"><table><thead><tr><th>Room type</th><th>Ambient lux</th><th>Task lux</th><th>Recommended Kelvin</th><th>Layering note</th></tr></thead><tbody><tr><td>Kitchen</td><td>300 lux</td><td>500 lux</td><td>3,000 K to 4,000 K</td><td>CRI &ge; 90 downlights 600 mm off walls + under-cabinet LED strips</td></tr><tr><td>Kitchen-Diner</td><td>250 lux</td><td>500 / 300 lux</td><td>2,700 K to 3,000 K</td><td>Separate dimmable circuit for dining pendants 750 to 850 mm above table</td></tr><tr><td>Bathroom / Wetroom</td><td>200 lux</td><td>300 to 500 lux</td><td>2,700 K to 3,000 K</td><td>IPX4/IP65 ceiling downlights + vertical glare-free mirror light</td></tr><tr><td>Living Room</td><td>150 lux</td><td>300 lux</td><td>2,700 K</td><td>Layered dimmable floor/table lamps instead of stark spotlight grids</td></tr><tr><td>Bedroom</td><td>100 lux</td><td>300 lux</td><td>2,700 K</td><td>Two-way door and bedside switching; shielded bedside reading lights</td></tr><tr><td>Home Office</td><td>300 lux</td><td>500 lux</td><td>3,500 K to 4,000 K</td><td>Low-glare overhead light (UGR &lt; 19) + task lamp perpendicular to screen</td></tr><tr><td>Conservatory</td><td>200 lux</td><td>300 lux</td><td>2,700 K to 3,000 K</td><td>Warm wall washers or beam uplights to avoid night-time glass glare</td></tr></tbody></table></div><p>A 4.2 &times; 3.4 m kitchen (14.3 m&sup2;) at 300 lux needs 4,284 net lumens, or roughly 5,355 installed lumens after the 0.80 factor: a clean <strong>3 &times; 3 grid of nine 600 lm LED downlights</strong> (~59 W total) plus switched 24 V under-cabinet strips.</p><figure><img src=\"{{root}}assets/ryecroft/photo-kitchen.jpg\" width=\"1400\" height=\"788\" loading=\"lazy\" alt=\"Ryecroft open-plan kitchen concept showing coordinated ceiling lighting, under-cabinet task light and natural daylight\"><figcaption>Aligning ceiling fittings to worktop edges and island centrelines removes counter shadows and dark corners.</figcaption></figure>"
+    },
+    {
+      "id": "bathroom-ip-zones",
+      "heading": "2. BS 7671 bathroom IP wet zones and the 3.0 m socket rule",
+      "body_html": "<p>UK Wiring Regulations (BS 7671 Section 701) divide bathrooms and wetrooms into four zones governing minimum Ingress Protection (IP) ratings:</p><ul><li><strong>Zone 0 (inside bath or shower tray):</strong> Minimum <strong>IPX7</strong> (immersion-proof) on SELV &le; 12 V AC / 30 V DC, with the transformer outside Zones 0 to 2.</li><li><strong>Zone 1 (above bath or shower to 2.25 m high):</strong> Minimum <strong>IPX4</strong> (IPX5 if cleaned with water jets). In an unscreened wetroom, Zone 1 extends <strong>1.2 m horizontally</strong> from the fixed shower head.</li><li><strong>Zone 2 (0.6 m horizontally outside Zone 1 to 2.25 m high):</strong> Minimum <strong>IPX4</strong>. Dedicated BS EN 61558-2-5 shaver sockets and IP44 mirror lights are permitted here.</li><li><strong>Outside Zones:</strong> Standard 13 A / 230 V sockets remain banned in UK bathrooms unless at least <strong>3.0 m horizontally beyond Zone 1</strong> (Reg 701.512.3). All bathroom circuits require <strong>30 mA RCD/RCBO</strong> protection; keep fan 3-pole isolators and towel-rail FCUs outside the wet zones.</li></ul><p>Under the US NEC, bathroom countertop outlets require 20 A GFCI circuits and wet-location luminaires inside the 3 ft by 8 ft tub/shower zone.</p><figure><img src=\"{{root}}3d-gallery/accessible-bathroom/plan.svg\" width=\"1280\" height=\"880\" loading=\"lazy\" alt=\"Dimensioned 2D CAD floor plan of an accessible wetroom showing shower zone, WC, basin and 1,500 mm turning circle\"><figcaption>Plotting Zone 1 (1.2 m from a wetroom shower head) and Zone 2 on your CAD plan catches non-compliant fittings early.</figcaption></figure>"
+    },
+    {
+      "id": "kitchen-circuits-and-sockets",
+      "heading": "3. Kitchen dedicated circuits, socket heights and agent brief",
+      "body_html": "<p>Confirm high-load kitchen circuits before demolition so your electrician can verify consumer unit capacity:</p><ul><li><strong>Cooking loads:</strong> Dedicated 32 A (or 40 A range) hob radial with accessible double-pole isolator off to one side of the hob, plus a separate 20 A radial if an oven exceeds 3 kW.</li><li><strong>Worktop sockets and grid isolators:</strong> Keep sockets at least <strong>300 mm horizontally from sink edges</strong>. Group dishwasher, washer and fridge 20 A double-pole grid switches in one accessible panel.</li><li><strong>Mounting heights and island power:</strong> UK Approved Document M places habitable switches and sockets between <strong>450 mm and 1,200 mm</strong> above finished floor; lay conduit for island power before floor screed or underfloor heating goes down.</li></ul><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"mep-elec-cli\">Copy</button><pre><code id=\"mep-elec-cli\"># Compile exact room geometry before laying out lighting grids and wet zones\npython -m room_by_room.cli compile examples/parametric-demo/willow-terrace.json --output ./willow-mep\npython -m room_by_room.cli audit examples/parametric-demo/willow-terrace.json --svg ./willow-ergonomics.svg</code></pre></div><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Lighting &amp; Electrical Pre-Check Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"mep-elec-prompt\">Copy</button><blockquote id=\"mep-elec-prompt\">Review house_spec.json and draft a room-by-room lighting, IP wet-zone and socket schedule for our electrician. Apply CIBSE/IES lux targets (300 lux kitchen, 200 lux bathroom, 150 lux living room), lay out 600 lm LED grids clear of cabinets, mark BS 7671 Zones 0, 1 and 2 plus the 3.0 m socket exclusion, list dedicated hob, oven and island circuits, and state clearly that a qualified electrician must certify the final design.</blockquote></div>"
+    }
+  ],
+  "checklist": [
+    "Occupied furniture, kitchen runs, island and shower boundaries locked in CAD before first fix",
+    "Ambient lux targets, installed lumens (0.80 optical factor) and 600 lm downlight grids calculated per room",
+    "Separate dimmable task circuits planned for dining pendants, under-cabinet strips and vanity mirrors",
+    "BS 7671 Zones 0 (IPX7), 1 (IPX4) and 2 (IPX4) mapped with 230 V sockets kept >= 3.0 m from Zone 1",
+    "Dedicated hob/oven circuits, 300 mm sink-socket clearances and under-floor island conduits scheduled before screed",
+    "Pre-check schedule handed to a qualified Part P / NICEIC / licensed electrician for cable sizing and sign-off"
+  ],
+  "faqs": [
+    {
+      "q": "How many LED downlights do I need for a kitchen or bathroom?",
+      "a": "Multiply floor area in square metres by target illuminance (300 lux kitchen, 200 lux bathroom), divide by 0.80 for luminaire utilisation, and divide by 600 lm per downlight. A 14 m2 kitchen typically takes a 3 x 3 grid of nine 600 lm fittings plus under-cabinet task LEDs."
+    },
+    {
+      "q": "Can I fit a normal 13 A plug socket inside a UK bathroom?",
+      "a": "Under BS 7671 Reg 701.512.3, standard 230 V 13 A sockets are only allowed in a UK bathroom at least 3.0 m horizontally outside Zone 1 and protected by a 30 mA RCD or RCBO. Most domestic bathrooms cannot fit that distance, so only BS EN 61558-2-5 shaver sockets are installed in Zone 2 or outside."
+    },
+    {
+      "q": "What Kelvin colour temperature works best in open-plan kitchen-diners?",
+      "a": "Use 2,700 K to 3,000 K warm white with CRI 90+ across the whole room so food, timber and paint tones stay consistent. Wire worktop downlights, under-cabinet strips and dining pendants on separate dimmable circuits."
+    },
+    {
+      "q": "Does the browser MEP calculator replace an electrician's circuit design?",
+      "a": "No. Tool 5 is strictly a design-stage pre-check for fixture planning and wet-zone coordination. Always commission a qualified electrician to verify consumer unit load, earthing, cable routes, protection and statutory certification."
+    }
+  ],
+  "related": ["plumbing-drainage-falls-and-ventilation", "accessible-bathroom-wetroom-planning", "kitchen-island-and-diner-clearances"]
+}

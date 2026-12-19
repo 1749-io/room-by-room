@@ -194,6 +194,8 @@ class SiteBuildTests(unittest.TestCase):
         robots = (self.site_dir / "robots.txt").read_text(encoding="utf-8")
         self.assertIn("Allow: /", robots)
         self.assertIn(f"Sitemap: {BASE_URL}sitemap.xml", robots)
+        self.assertIn(f"{BASE_URL}llms.txt", robots)
+        self.assertIn(f"{BASE_URL}llms-full.txt", robots)
 
         og_card = self.site_dir / "og-card.png"
         self.assertTrue(og_card.is_file())
@@ -251,6 +253,56 @@ class SiteBuildTests(unittest.TestCase):
 
         self.assertTrue((self.site_dir / "assets" / "budget-example.svg").is_file())
 
+    def test_llms_txt_and_llms_full_txt_geo_readiness(self) -> None:
+        from room_by_room import mcp_server
+
+        llms_path = self.site_dir / "llms.txt"
+        llms_full_path = self.site_dir / "llms-full.txt"
+        self.assertTrue(llms_path.is_file(), "Missing /llms.txt")
+        self.assertTrue(llms_full_path.is_file(), "Missing /llms-full.txt")
+
+        llms_txt = llms_path.read_text(encoding="utf-8")
+        llms_full = llms_full_path.read_text(encoding="utf-8")
+        self.assertGreater(len(llms_txt), 1500)
+        self.assertGreater(len(llms_full), 8000)
+        self.assertNotIn("\u2014", llms_txt, "Em dash found in llms.txt")
+        self.assertNotIn("\u2014", llms_full, "Em dash found in llms-full.txt")
+
+        for heading in (
+            "# Room by Room",
+            "## Core Links",
+            "## Interactive Browser Tools",
+            "## Flagship Case Studies",
+            "## Renovation Guides (19)",
+            "## Capabilities & MCP Server",
+            "## Verified Benchmark Figures",
+        ):
+            self.assertIn(heading, llms_txt)
+
+        self.assertIn(BASE_URL + "llms-full.txt", llms_txt)
+        self.assertIn(BASE_URL + "playground/#mep-calculator", llms_txt)
+        for slug in build_site.GUIDE_ORDER:
+            guide_url = f"{BASE_URL}guides/{slug}.html"
+            self.assertIn(guide_url, llms_txt, f"Missing guide URL in llms.txt: {guide_url}")
+            self.assertIn(guide_url, llms_full, f"Missing guide URL in llms-full.txt: {guide_url}")
+
+        catalogue = json.loads(build_site.CATALOGUE_JSON.read_text(encoding="utf-8-sig"))
+        assets = catalogue["assets"]
+        self.assertEqual(len(assets), 54)
+        for asset_name in assets:
+            self.assertIn(f"`{asset_name}`", llms_full, f"Missing Blender asset in llms-full.txt: {asset_name}")
+
+        for tool in mcp_server.TOOLS:
+            self.assertIn(f"`{tool['name']}`", llms_full, f"Missing MCP tool in llms-full.txt: {tool['name']}")
+
+        for spec_slug in build_site.GALLERY_PREFERRED_ORDER:
+            self.assertIn(spec_slug, llms_full, f"Missing parametric house in llms-full.txt: {spec_slug}")
+
+        self.assertIn("Ryecroft Road", llms_full)
+        self.assertIn("0.005 mm", llms_full)
+        self.assertIn("Orchard Fold", llms_full)
+        self.assertIn("67.2 °C", llms_full)
+
     def test_seo_metadata_uniqueness_and_json_ld(self) -> None:
         titles: dict[str, str] = {}
         descriptions: dict[str, str] = {}
@@ -305,8 +357,8 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertTrue({"Article", "BreadcrumbList"}.issubset(types), f"{rel}: {types}")
 
     def test_sitemap_contains_exact_canonical_pages(self) -> None:
-        self.assertEqual(len(build_site.GUIDE_ORDER), 17)
-        self.assertEqual(len(CANONICAL_REL_PATHS), 24)
+        self.assertEqual(len(build_site.GUIDE_ORDER), 19)
+        self.assertEqual(len(CANONICAL_REL_PATHS), 26)
         tree = ET.parse(self.site_dir / "sitemap.xml")
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = [el.text for el in tree.findall("sm:url/sm:loc", ns)]
@@ -358,6 +410,10 @@ class SiteBuildTests(unittest.TestCase):
             "home-renovation-budget-and-contingency",
             "room-ergonomics-and-code-clearances",
         }
+        wave4_guides = {
+            "lighting-and-electrical-layout-guide",
+            "plumbing-drainage-falls-and-ventilation",
+        }
         for slug in build_site.GUIDE_ORDER:
             g_file = self.site_dir / "guides" / f"{slug}.html"
             words = re.findall(r"[A-Za-z0-9]+", " ".join(self.parsed_pages[g_file].text_parts))
@@ -365,13 +421,17 @@ class SiteBuildTests(unittest.TestCase):
             if slug in wave3_guides:
                 self.assertGreaterEqual(len(words), 950, f"Wave 3 guide {slug} below 950 words ({len(words)})")
                 self.assertLessEqual(len(words), 1500, f"Wave 3 guide {slug} above 1,500 words ({len(words)})")
+            if slug in wave4_guides:
+                self.assertGreaterEqual(len(words), 950, f"Wave 4 guide {slug} below 950 words ({len(words)})")
+                self.assertLessEqual(len(words), 1350, f"Wave 4 guide {slug} above 1,350 words ({len(words)})")
 
-        # Enforce zero em dashes across all generated HTML/CSS/JS/SVG and owned source files
+        # Enforce zero em dashes across all generated HTML/CSS/JS/SVG/TXT and owned source files
         generated_text_files = (
             list(self.site_dir.rglob("*.html"))
             + list(self.site_dir.rglob("*.css"))
             + list(self.site_dir.rglob("*.js"))
             + list(self.site_dir.rglob("*.svg"))
+            + [self.site_dir / "llms.txt", self.site_dir / "llms-full.txt", self.site_dir / "robots.txt"]
         )
         for out_file in generated_text_files:
             if out_file.name == "_worker.js":
@@ -421,6 +481,8 @@ class SiteBuildTests(unittest.TestCase):
                         "/guides/us-imperial-renovation-workflow.html",
                         "/guides/home-renovation-budget-and-contingency.html",
                         "/guides/room-ergonomics-and-code-clearances.html",
+                        "/guides/lighting-and-electrical-layout-guide.html",
+                        "/guides/plumbing-drainage-falls-and-ventilation.html",
                     )
 
                     # Block external font/video network calls during offline unit test verification
@@ -468,8 +530,25 @@ class SiteBuildTests(unittest.TestCase):
                     page.click("#tab-claude")
                     self.assertFalse(page.locator("#panel-claude").is_hidden())
 
-                    # 2. Playground sandbox, Turning Circle, Floor Plan Tracer, Prompt Studio & Beam Calculator
+                    # 2. Playground sandbox, Auto-Optimise Layout, Turning Circle, Floor Plan Tracer, Prompt Studio & Beam Calculator
                     page.goto(base + "/playground/", wait_until="networkidle")
+                    # 2.0 Click Auto-Optimise Layout on the default Pinched Dining Room preset
+                    self.assertIn("CLASH", page.locator("#sb-out-door").inner_text())
+                    self.assertIn("PINCH", page.locator("#sb-out-route").inner_text())
+                    page.click("#sb-optimise-btn")
+                    page.wait_for_function(
+                        "() => document.getElementById('sb-out-door').innerText.includes('PASS') "
+                        "&& document.getElementById('sb-out-route').innerText.includes('PASS') "
+                        "&& !document.getElementById('sb-opt-result').hidden",
+                        timeout=4000,
+                    )
+                    self.assertIn("PASS", page.locator("#sb-out-door").inner_text())
+                    self.assertIn("PASS", page.locator("#sb-out-route").inner_text())
+                    self.assertIn("PASS", page.locator("#sb-out-chairs").inner_text())
+                    opt_banner_text = page.locator("#sb-opt-result").inner_text()
+                    self.assertIn("Optimised:", opt_banner_text)
+                    self.assertIn("zero door clash", opt_banner_text)
+
                     page.select_option("#sb-preset", "fixed")
                     self.assertIn("PASS", page.locator("#sb-out-door").inner_text())
                     page.select_option("#sb-units", "imperial")
@@ -536,6 +615,28 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertGreater(bespoke_mid, mid_tier_mid, "Bespoke tier should exceed mid-range tier")
                     self.assertIn("estimate_renovation_budget", page.locator("#bg-brief-out").inner_text())
 
+                    # 2F. Tool 5: Lighting (Lux/Lumens), Bathroom IP Wet-Zone & Extract Fan Calculator (#mep-calculator)
+                    page.goto(base + "/playground/#mep-calculator", wait_until="networkidle")
+                    self.assertIn("300 lux", page.locator("#mep-out-lux").inner_text())
+                    self.assertIn("30 l/s", page.locator("#mep-out-extract").inner_text())
+                    self.assertIn("Design pre-check only", page.locator("#mep-calculator").inner_text())
+                    page.select_option("#mep-room-type", "bathroom")
+                    self.assertIn("200 lux", page.locator("#mep-out-lux").inner_text())
+                    self.assertIn("15 l/s", page.locator("#mep-out-extract").inner_text())
+                    self.assertIn("IPX4", page.locator("#mep-ip-panel").inner_text())
+                    self.assertIn("IPX7", page.locator("#mep-ip-panel").inner_text())
+                    self.assertIn("3.0 m", page.locator("#mep-ip-panel").inner_text())
+                    self.assertIn("IPX4", page.locator("#mep-out-ip-verdict").inner_text())
+                    self.assertIn("COMMISSION A QUALIFIED ELECTRICIAN AND PLUMBER", page.locator("#mep-brief-out").inner_text())
+                    mep_overflow_desktop = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                    self.assertLessEqual(mep_overflow_desktop, 1, f"Tool 5 desktop overflow: {mep_overflow_desktop}px")
+
+                    # Check Tool 5 Bathroom wet-zone state also has <= 1 px overflow at 375px mobile width
+                    page.set_viewport_size({"width": 375, "height": 812})
+                    mep_overflow_mobile = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                    self.assertLessEqual(mep_overflow_mobile, 1, f"Tool 5 mobile overflow at 375px: {mep_overflow_mobile}px")
+                    page.set_viewport_size({"width": 1280, "height": 860})
+
                     # 3. Live Interactive 3D Gallery switcher (3D iframe + 2D SVG + Ergonomics scorecard & downloads)
                     page.goto(base + "/3d-gallery/", wait_until="networkidle")
                     self.assertIn("Maple Cottage", page.locator("#gal-title").inner_text())
@@ -577,11 +678,11 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertEqual(page.locator("[data-kpi-peak]").inner_text(), "25.0 °C")
                     self.assertEqual(page.locator('[data-season-val="Summer"]').inner_text(), "100.0%")
 
-                    # 5. Guides search filter across all 17 guides
+                    # 5. Guides search filter across all 19 guides
                     page.goto(base + "/guides/", wait_until="networkidle")
-                    self.assertIn("Showing 17 of 17", page.locator("[data-guide-count]").inner_text())
+                    self.assertIn("Showing 19 of 19", page.locator("[data-guide-count]").inner_text())
                     page.fill("[data-guide-search]", "EnergyPlus")
-                    self.assertNotIn("Showing 17", page.locator("[data-guide-count]").inner_text())
+                    self.assertNotIn("Showing 19", page.locator("[data-guide-count]").inner_text())
 
                     # 6. Legacy redirect preserving hash
                     page.goto(base + "/library.html#downloads", wait_until="networkidle")

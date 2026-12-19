@@ -1,0 +1,84 @@
+{
+  "slug": "plumbing-drainage-falls-and-ventilation",
+  "title": "Moving a Kitchen Sink or Bathroom WC: Drainage Falls, Soil Stacks and Extract Ventilation Guide",
+  "meta_title": "Drainage Falls, Soil Stacks & Extract Ventilation Guide | Room by Room",
+  "description": "Check gravity drainage gradients (1:40 waste and 1:40 to 1:80 soil pipes), joist directions, kitchen island sinks and UK Part F / ASHRAE 62.2 extract fan rates before moving plumbing.",
+  "category": "Engineering",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/CAM-KITCHEN-01.jpg",
+  "hero_alt": "Blender 3D camera of the Ryecroft kitchen looking past the fixed sink and perimeter cabinetry towards the garden",
+  "hero_caption": "Keeping sinks, cookers and WCs close to existing soil stacks and external walls avoids boxed-in pipework, joist weakening and costly underground drain trenches.",
+  "summary": "Moving a kitchen sink onto a central island or flipping a bathroom WC across the room looks effortless on paper, yet gravity drainage falls and floor joists obey strict geometry. Check waste gradients, soil stack routes and UK Part F / ASHRAE 62.2 extract ventilation before committing to a layout.",
+  "howto_total_time": "PT30M",
+  "howto_steps": [
+    {
+      "name": "Locate existing 110 mm soil stacks, gullies and joist span direction",
+      "text": "Mark vertical soil stacks, external inspection chambers and timber floor joist directions on your existing CAD plan before relocating wet fixtures."
+    },
+    {
+      "name": "Calculate total horizontal drainage run and required gravity drop",
+      "text": "Multiply horizontal pipe run in metres by 25 mm/m (1:40 gradient) for 32 to 40 mm wastes and 18 to 25 mm/m for 110 mm WC branches, checking whether joists or slabs permit that drop."
+    },
+    {
+      "name": "Verify unvented branch limits, trap depth and Air Admittance Valves",
+      "text": "Keep unvented 32 mm basin runs within 1.7 m, 40 mm sink/bath runs within 3.0 m and 110 mm WC runs within 6.0 m (UK Approved Document H), or upsize pipework and fit accessible AAVs."
+    },
+    {
+      "name": "Size extract fans to UK Approved Document F and ASHRAE 62.2",
+      "text": "Specify at least 30 l/s adjacent to a kitchen hob (60 l/s elsewhere), 15 l/s intermittent in bathrooms with a 15-minute overrun timer, and smooth rigid ducting vented outdoors."
+    },
+    {
+      "name": "Allow 10 mm door undercuts and brief a qualified plumber",
+      "text": "Ensure 10 mm clear undercuts under wet-room doors for replacement air, then commission a qualified plumber and Building Control inspector to verify routes on site."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-moving-plumbing-costs-more",
+      "heading": "Why moving a sink or toilet 3 metres can cost thousands",
+      "body_html": "<p>Pressurised hot and cold water pipes run easily through lofts or walls in 15 mm copper or PEX, whereas <strong>foul drainage relies strictly on gravity</strong>. Waste water must fall continuously towards a soil stack or gulley without flat spots or sharp bends.</p><p>Cutting 50 mm trenches across load-bearing timber joists breaks structural notch limits, while routing a waste pipe to a central kitchen island over a concrete floor demands diamond-sawing the slab, breaching the damp-proof membrane and re-tanking before screed. Check soil stacks, gradients and extract duct routes upfront, and remember this is a <strong>design pre-check only; always commission a qualified plumber and Building Control inspector</strong> before altering drainage.</p>"
+    },
+    {
+      "id": "gravity-drainage-gradients",
+      "heading": "1. Gravity drainage gradients, pipe sizes and branch limits",
+      "body_html": "<p>Drainage pipes must fall fast enough to keep solids moving without letting water outrun waste. UK Approved Document H and the US International Plumbing Code (IPC) set clear domestic limits:</p><div class=\"table-wrap\"><table><thead><tr><th>Fixture &amp; pipe</th><th>Pipe bore</th><th>Gravity fall</th><th>Drop per 3 m</th><th>Max unvented run (Doc H)</th></tr></thead><tbody><tr><td>Washbasin / bidet</td><td>32 mm (1.25 in)</td><td>1:40 to 1:55 (18 to 25 mm/m)</td><td>55 to 75 mm</td><td>1.7 m (upsize to 40 mm if longer)</td></tr><tr><td>Sink / shower / bath</td><td>40 mm (1.5 in)</td><td>1:40 to 1:55 (18 to 25 mm/m)</td><td>55 to 75 mm</td><td>3.0 m (50 mm pipe allows 4.0 m)</td></tr><tr><td>Island sink (trenched)</td><td>50 mm (2.0 in)</td><td>1:40 (25 mm/m, 1/4 in/ft)</td><td>75 mm + trap</td><td>4.0 m with swept bends &amp; rodding</td></tr><tr><td>WC soil branch</td><td>110 mm (4.0 in)</td><td>1:40 to 1:80 (12.5 to 25 mm/m)</td><td>38 to 75 mm</td><td>6.0 m single WC branch</td></tr><tr><td>Wetroom former</td><td>40 / 50 mm trap</td><td>1:50 surface fall to gully</td><td>20 mm/m tray</td><td>Confirm 65 to 95 mm trap fits joists</td></tr></tbody></table></div><p>A WC outlet sits roughly <strong>180 mm above finished floor</strong>, so boxing a 110 mm soil branch along a 3.5 m wall eats 160 mm of room depth and can clash with door frames. Exhaust every gravity route before considering a noisy, maintenance-prone electric macerator.</p><figure><img src=\"{{root}}assets/ryecroft/existing-plan.jpg\" width=\"900\" height=\"1319\" loading=\"lazy\" alt=\"Existing ground floor CAD plan of Ryecroft Road showing original kitchen sink and perimeter wall layout\"><figcaption>Recording existing perimeter sinks, gullies and soil stacks on the CAD plan shows immediately which moves stay simple.</figcaption></figure>"
+    },
+    {
+      "id": "wetrooms-and-kitchen-islands",
+      "heading": "2. Checking floor joists, wetroom trays and Air Admittance Valves",
+      "body_html": "<p>Run three quick structural checks before ordering bathroom suites or island cabinetry:</p><ul><li><strong>Joist span direction:</strong> A 40 or 50 mm shower waste runs neatly <em>parallel</em> between timber joists; running <em>perpendicular</em> forces a raised plinth (ruining level-access wetrooms) or a lowered ceiling below.</li><li><strong>Wetroom trap depth:</strong> Level-access shower formers need a 22 mm deck plus a 65 to 95 mm high-flow trap (&ge; 30 l/min) recessed cleanly between joists.</li><li><strong>Air Admittance Valves (AAVs):</strong> Long unvented branches can syphon dry nearby basin traps, admitting drain smells. Fit an accessible internal AAV above the highest connected flood level (never tiled shut) or vent externally.</li></ul><figure><img src=\"{{root}}3d-gallery/accessible-bathroom/plan.svg\" width=\"1280\" height=\"880\" loading=\"lazy\" alt=\"Compiled 2D CAD floor plan of an accessible wetroom grouping WC, vanity basin and shower close to one wet wall\"><figcaption>Grouping WC, vanity basin and shower along one wet service wall shortens waste runs and protects a 1,961 mm turning circle.</figcaption></figure>"
+    },
+    {
+      "id": "extract-ventilation-rates",
+      "heading": "3. Extract ventilation (UK Part F & ASHRAE 62.2) and ducting physics",
+      "body_html": "<p>Well-insulated homes trap kitchen steam and shower humidity unless mechanical extract fans are sized and ducted cleanly. Check any room in the live <a href=\"{{root}}playground/index.html#mep-calculator\">Tool 5 MEP Calculator</a>:</p><ul><li><strong>Kitchen extract rate:</strong> UK Approved Document F requires at least <strong>30 l/s (64 CFM)</strong> adjacent to the hob, or <strong>60 l/s (127 CFM)</strong> elsewhere (13 l/s continuous boost). US ASHRAE 62.2 specifies a <strong>100 CFM (50 l/s)</strong> vented range hood. Recirculating charcoal hoods return 100% of moisture into the room.</li><li><strong>Bathroom extract rate:</strong> UK Part F requires <strong>15 l/s (32 CFM)</strong> intermittent with a 15-minute overrun timer (or 8 l/s continuous); ASHRAE 62.2 requires <strong>50 CFM (25 l/s)</strong> intermittent.</li><li><strong>Smooth rigid ducting and 10 mm door undercuts:</strong> Replace corrugated flexi hose with smooth rigid 100 mm (bathroom) or 125 to 150 mm (kitchen) ducting insulated through cold lofts, sloped slightly outward with a backdraught shutter, and leave a <strong>10 mm undercut</strong> below wet-room doors for make-up air.</li></ul><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"mep-plumb-cli\">Copy</button><pre><code id=\"mep-plumb-cli\"># Compile floor plan and model wetroom budget allowances before confirming plumbing moves\npython -m room_by_room.cli compile examples/parametric-demo/accessible-bathroom.json --output ./wetroom-mep\npython -m room_by_room.cli budget --market UK --tier mid_range --bathroom-m2 7 --accessible-wetroom --svg ./wetroom-budget.svg</code></pre></div><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Plumbing, Drainage &amp; Ventilation Pre-Check Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"mep-plumb-prompt\">Copy</button><blockquote id=\"mep-plumb-prompt\">Inspect house_spec.json and mark existing soil stacks and wet fixtures. Check 1:40 (25 mm/m) gravity drops for every moved sink, shower or WC, flag unvented branches above UK Doc H limits (1.7 m / 3.0 m / 6.0 m), size UK Part F and ASHRAE 62.2 extract fans (30 l/s kitchen hob, 15 l/s bathroom with 15 min overrun), specify rigid duct routes and 10 mm door undercuts, and list site checks for a qualified plumber.</blockquote></div>"
+    }
+  ],
+  "checklist": [
+    "Existing 110 mm soil stack, external gullies and timber joist span direction recorded on CAD",
+    "Gravity waste falls verified at 1:40 (25 mm/m) for 32 to 50 mm wastes and 1:40 to 1:80 for 110 mm soil branches",
+    "Unvented branch runs checked against UK Doc H limits with accessible AAVs or upsized pipework",
+    "Island concrete slab trenching or 65 to 95 mm wetroom trap recess confirmed against real floor construction",
+    "Externally ducted extract fans sized to 30 l/s adjacent to hob (60 l/s elsewhere) and 15 l/s bathroom with overrun",
+    "Smooth rigid insulated ducting and 10 mm door undercuts specified and issued to a qualified plumber"
+  ],
+  "faqs": [
+    {
+      "q": "Can I put a kitchen sink on a central island over a concrete floor?",
+      "a": "Yes, if you verify the distance and vertical drop to an external gully first. A 50 mm waste pipe must be trenched into the slab at a 1:40 fall (25 mm drop per metre) with swept bends, rodding access and reinstated damp-proof membrane before screed."
+    },
+    {
+      "q": "What is the minimum fall for a bathroom waste or toilet soil pipe?",
+      "a": "Domestic sink, basin and shower wastes (32 to 50 mm) require a 1:40 to 1:55 gradient (18 to 25 mm/m, or 1/4 in/ft in US codes). A 110 mm WC soil branch normally runs between 1:40 and 1:80."
+    },
+    {
+      "q": "Why does my bathroom fan still leave mirror condensation?",
+      "a": "Common faults are crushed flexible hose restricting airflow, overly long uninsulated loft ducting without an inline fan, or thick carpet sealing the bottom of the door instead of leaving a 10 mm make-up air undercut."
+    },
+    {
+      "q": "Does a recirculating cooker hood satisfy UK Building Regulations?",
+      "a": "No. Recirculating hoods filter grease and odour but return 100% of moisture to the kitchen. Under UK Part F, a kitchen without an externally vented 30 l/s hob hood still needs a separate 60 l/s mechanical extract fan outdoors."
+    }
+  ],
+  "related": ["lighting-and-electrical-layout-guide", "accessible-bathroom-wetroom-planning", "home-renovation-budget-and-contingency"]
+}
