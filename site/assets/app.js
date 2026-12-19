@@ -616,4 +616,36 @@
       selectModel(initialHash, false);
     }
   });
+
+  /* Lightweight hover/focus prefetch for instant internal page navigation */
+  (function () {
+    var conn = navigator.connection;
+    if (conn && (conn.saveData || /2g/.test(conn.effectiveType || ""))) return;
+    var prefetched = {};
+    function maybePrefetch(event) {
+      var link = event.target && event.target.closest ? event.target.closest("a[href]") : null;
+      if (!link || link.hasAttribute("download")) return;
+      var raw = link.getAttribute("href") || "";
+      if (!raw || raw.charAt(0) === "#" || raw.indexOf("mailto:") === 0 || raw.indexOf("javascript:") === 0) return;
+      var url;
+      try {
+        url = new URL(link.href, window.location.href);
+      } catch (_e) {
+        return;
+      }
+      if (url.origin !== window.location.origin) return;
+      if (url.pathname === window.location.pathname) return;
+      if (/\.(zip|ifc|mp4|pdf|fcstd|blend|gltf|json|csv|svg|png|jpe?g|webp|py|txt|xml)$/i.test(url.pathname)) return;
+      var key = url.origin + url.pathname;
+      if (prefetched[key]) return;
+      prefetched[key] = true;
+      var el = document.createElement("link");
+      el.rel = "prefetch";
+      el.as = "document";
+      el.href = key;
+      document.head.appendChild(el);
+    }
+    document.addEventListener("pointerenter", maybePrefetch, true);
+    document.addEventListener("focusin", maybePrefetch, true);
+  })();
 })();

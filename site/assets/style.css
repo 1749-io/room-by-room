@@ -45,7 +45,7 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -56,7 +56,6 @@ body {
   font-family: var(--font-sans);
   font-size: 1rem;
   line-height: 1.65;
-  text-rendering: optimizeLegibility;
   overflow-x: hidden;
 }
 
@@ -139,15 +138,21 @@ h3[id] {
   max-width: 52rem;
 }
 
-/* Sticky glassmorphic navigation */
+/* Sticky solid-tinted navigation (avoids per-frame GPU backdrop blur readback) */
 .site-header {
   position: sticky;
   top: 0;
   z-index: 100;
-  background: var(--paper-glass);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
+  background: rgba(246, 243, 235, 0.97);
   border-bottom: 1px solid var(--line);
+}
+
+.section {
+  contain: style;
+}
+
+.card {
+  contain: layout style;
 }
 
 .nav-bar {

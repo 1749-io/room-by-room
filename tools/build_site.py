@@ -14,6 +14,7 @@ from html import escape
 import json
 import math
 from pathlib import Path
+import re
 import shutil
 import sys
 from tempfile import TemporaryDirectory
@@ -325,6 +326,191 @@ def _breadcrumbs_ld(base_url: str, crumbs: list[tuple[str, str]]) -> dict:
     }
 
 
+def _minify_css(css_text: str) -> str:
+    """Safely strip CSS comments and redundant whitespace while preserving strings and calc()."""
+    out: list[str] = []
+    i = 0
+    n = len(css_text)
+    in_str: str | None = None
+    while i < n:
+        ch = css_text[i]
+        if in_str:
+            out.append(ch)
+            if ch == "\\" and i + 1 < n:
+                out.append(css_text[i + 1])
+                i += 2
+                continue
+            if ch == in_str:
+                in_str = None
+            i += 1
+            continue
+        if ch in ('"', "'"):
+            in_str = ch
+            out.append(ch)
+            i += 1
+            continue
+        if ch == "/" and i + 1 < n and css_text[i + 1] == "*":
+            end = css_text.find("*/", i + 2)
+            i = n if end == -1 else end + 2
+            continue
+        out.append(ch)
+        i += 1
+    no_comments = "".join(out)
+    # Collapse runs of whitespace to single spaces while preserving quoted strings
+    tokens: list[str] = []
+    for part in re.split(r'("(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\])*\')', no_comments):
+        if part.startswith(('"', "'")):
+            tokens.append(part)
+        else:
+            collapsed = re.sub(r"\s+", " ", part)
+            collapsed = re.sub(r"\s*([{};,])\s*", r"\1", collapsed)
+            collapsed = re.sub(r";}", "}", collapsed)
+            tokens.append(collapsed)
+    return "".join(tokens).strip() + "\n"
+
+
+def _optimise_site_images(stage: Path) -> tuple[set[str], set[str]]:
+    """Generate compressed WebP display images (<=1280px) and card thumbnails (<=740px).
+
+    Keeps original PNG/JPG files intact for direct links, Open Graph and archives.
+    Returns sets of stage-relative POSIX paths for available full WebP and thumb WebP files.
+    """
+    webp_rel_set: set[str] = set()
+    thumb_rel_set: set[str] = set()
+    dirs = (stage / "assets" / "ryecroft", stage / "orchard", stage / "alder")
+    for folder in dirs:
+        if not folder.is_dir():
+            continue
+        for src in sorted(folder.iterdir()):
+            if not src.is_file() or src.suffix.lower() not in {".png", ".jpg", ".jpeg"}:
+                continue
+            full_dest = src.with_suffix(".webp")
+            thumb_dest = src.with_name(f"{src.stem}-thumb.webp")
+            with Image.open(src) as im:
+                im.load()
+                if im.mode not in ("RGB", "RGBA"):
+                    im = im.convert("RGBA" if "transparency" in im.info else "RGB")
+                # Full display WebP (capped at 1280px wide)
+                full_im = im
+                if im.width > 1280:
+                    ratio = 1280 / im.width
+                    full_im = im.resize((1280, max(1, round(im.height * ratio))), Image.Resampling.LANCZOS)
+                full_im.save(full_dest, format="WEBP", quality=76, method=6)
+                # Card thumbnail WebP (capped at 740px wide)
+                thumb_im = im
+                if im.width > 740:
+                    ratio = 740 / im.width
+                    thumb_im = im.resize((740, max(1, round(im.height * ratio))), Image.Resampling.LANCZOS)
+                thumb_im.save(thumb_dest, format="WEBP", quality=74, method=6)
+            webp_rel_set.add(full_dest.relative_to(stage).as_posix())
+            thumb_rel_set.add(thumb_dest.relative_to(stage).as_posix())
+    return webp_rel_set, thumb_rel_set
+
+
+def _resolve_stage_rel(page_file: Path, stage: Path, url: str) -> str | None:
+    if not url or url.startswith(("http://", "https://", "data:", "mailto:", "#", "/")):
+        return None
+    clean = url.split("#", 1)[0].split("?", 1)[0]
+    try:
+        resolved = (page_file.parent / clean).resolve()
+        return resolved.relative_to(stage.resolve()).as_posix()
+    except (OSError, ValueError):
+        return None
+
+
+def _swap_to_webp(url: str, *, use_thumb: bool, page_file: Path, stage: Path, webp_rel_set: set[str], thumb_rel_set: set[str]) -> str:
+    rel = _resolve_stage_rel(page_file, stage, url)
+    if not rel or not re.search(r"\.(png|jpe?g)$", rel, re.IGNORECASE):
+        return url
+    stem_rel = re.sub(r"\.(png|jpe?g)$", "", rel, flags=re.IGNORECASE)
+    if use_thumb and f"{stem_rel}-thumb.webp" in thumb_rel_set:
+        return re.sub(r"\.(png|jpe?g)(?=[?#]|$)", "-thumb.webp", url, flags=re.IGNORECASE)
+    if f"{stem_rel}.webp" in webp_rel_set:
+        return re.sub(r"\.(png|jpe?g)(?=[?#]|$)", ".webp", url, flags=re.IGNORECASE)
+    return url
+
+
+def _optimise_html_tree(stage: Path, webp_rel_set: set[str], thumb_rel_set: set[str]) -> None:
+    """Upgrade rendered HTML display images and video posters to WebP with async decoding."""
+    img_re = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+    video_poster_re = re.compile(r'(<video\b[^>]*\bposter=")([^"]+)(")', re.IGNORECASE)
+    data_src_re = re.compile(r'(\bdata-(?:cad|blender|photo)-src=")([^"]+)(")', re.IGNORECASE)
+    src_attr_re = re.compile(r'(\bsrc=")([^"]+)(")', re.IGNORECASE)
+    card_media_re = re.compile(r'(<div\b[^>]*class="[^"]*\bcard-media\b[^"]*"[^>]*>\s*)(<img\b[^>]*>)', re.IGNORECASE)
+
+    for html_file in sorted(stage.rglob("*.html")):
+        rel = html_file.relative_to(stage).as_posix()
+        if rel.startswith("3d-gallery/") and rel.endswith("/viewer_3d.html"):
+            continue
+        html = html_file.read_text(encoding="utf-8")
+
+        # Mark images directly inside .card-media as thumbnail candidates
+        html = card_media_re.sub(
+            lambda m: m.group(1) + (m.group(2) if "data-thumb=" in m.group(2) else m.group(2)[:-1] + ' data-thumb="1">'),
+            html,
+        )
+
+        def _rewrite_img(match: re.Match[str]) -> str:
+            tag = match.group(0)
+            use_thumb = 'data-thumb="1"' in tag
+            if use_thumb:
+                tag = tag.replace(' data-thumb="1"', "").replace('data-thumb="1"', "")
+            m_src = src_attr_re.search(tag)
+            if m_src:
+                old_url = m_src.group(2)
+                new_url = _swap_to_webp(
+                    old_url,
+                    use_thumb=use_thumb,
+                    page_file=html_file,
+                    stage=stage,
+                    webp_rel_set=webp_rel_set,
+                    thumb_rel_set=thumb_rel_set,
+                )
+                if new_url != old_url:
+                    tag = tag[: m_src.start(2)] + new_url + tag[m_src.end(2) :]
+            if "decoding=" not in tag.lower():
+                tag = tag[:-1] + ' decoding="async">'
+            is_eager = (
+                "fetchpriority=" in tag.lower()
+                or "data-stage-before" in tag
+                or "data-stage-after" in tag
+                or "brand-logo" in tag
+                or "guide-hero-img" in tag
+            )
+            if not is_eager and "loading=" not in tag.lower():
+                tag = tag[:-1] + ' loading="lazy">'
+            return tag
+
+        html = img_re.sub(_rewrite_img, html)
+        html = video_poster_re.sub(
+            lambda m: m.group(1)
+            + _swap_to_webp(
+                m.group(2),
+                use_thumb=False,
+                page_file=html_file,
+                stage=stage,
+                webp_rel_set=webp_rel_set,
+                thumb_rel_set=thumb_rel_set,
+            )
+            + m.group(3),
+            html,
+        )
+        html = data_src_re.sub(
+            lambda m: m.group(1)
+            + _swap_to_webp(
+                m.group(2),
+                use_thumb=False,
+                page_file=html_file,
+                stage=stage,
+                webp_rel_set=webp_rel_set,
+                thumb_rel_set=thumb_rel_set,
+            )
+            + m.group(3),
+            html,
+        )
+        html_file.write_text(html, encoding="utf-8", newline="\n")
+
+
 def _render_base(
     template: str,
     *,
@@ -381,7 +567,7 @@ def _build_guide_card(guide: dict, *, href_prefix: str) -> str:
     return (
         f'<article class="card" data-guide-card data-category="{escape(guide["category"])}">'
         f'<div class="card-media">'
-        f'<img src="{{{{root}}}}{escape(guide["hero_image"])}" loading="lazy" alt="{escape(guide["hero_alt"])}">'
+        f'<img src="{{{{root}}}}{escape(guide["hero_image"])}" width="740" height="440" loading="lazy" decoding="async" data-thumb="1" alt="{escape(guide["hero_alt"])}">'
         f'<span class="card-tag">{escape(guide["category"])} · {escape(guide["reading_time"])}</span>'
         f"</div>"
         f'<div class="card-body">'
@@ -439,7 +625,7 @@ def _render_guide_page(guide: dict, guides_by_slug: dict[str, dict]) -> str:
   <div class="container guide-layout">
     <article class="guide-article">
       <figure style="margin-top:0;">
-        <img src="{{{{root}}}}{escape(guide["hero_image"])}" alt="{escape(guide["hero_alt"])}">
+        <img class="guide-hero-img" src="{{{{root}}}}{escape(guide["hero_image"])}" fetchpriority="high" decoding="async" alt="{escape(guide["hero_alt"])}">
         <figcaption>{escape(guide["hero_caption"])}</figcaption>
       </figure>
 
@@ -1077,10 +1263,12 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         stage = Path(tmp_dir) / "site"
         stage.mkdir(parents=True)
 
-        # 1. Copy static CSS, JS and SVG brand assets
+        # 1. Copy static CSS (minified), JS and SVG brand assets
         assets_dir = stage / "assets"
         (assets_dir / "brand").mkdir(parents=True)
-        for name in ("style.css", "app.js", "playground.js"):
+        raw_css = (SITE_SRC / "assets" / "style.css").read_text(encoding="utf-8-sig")
+        (assets_dir / "style.css").write_text(_minify_css(raw_css), encoding="utf-8", newline="\n")
+        for name in ("app.js", "playground.js"):
             shutil.copyfile(SITE_SRC / "assets" / name, assets_dir / name)
         shutil.copyfile(BRAND_SVG, assets_dir / "brand" / "room-by-room.svg")
         shutil.copyfile(BRAND_SVG, stage / "favicon.svg")
@@ -1126,6 +1314,9 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         downloads_dir = stage / "downloads"
         downloads_dir.mkdir(parents=True)
         _recover_alder_zips(downloads_dir)
+
+        # 4b. Generate compressed WebP display images and 740px card thumbnails
+        webp_rel_set, thumb_rel_set = _optimise_site_images(stage)
 
         # 5. Compile all parametric demo specs into /3d-gallery/<slug>/
         gallery_dir = stage / "3d-gallery"
@@ -1260,6 +1451,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
                 root_prefix="",
                 content=home_content,
                 json_ld_obj=home_ld,
+                extra_head='<link rel="preload" as="image" href="assets/ryecroft/cons-cad.webp" fetchpriority="high">',
             ),
             encoding="utf-8",
         )
@@ -1708,6 +1900,9 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             "</urlset>\n",
             encoding="utf-8",
         )
+
+        # 8. Rewrite HTML display images & posters to compressed WebP / thumbnails with async decoding
+        _optimise_html_tree(stage, webp_rel_set, thumb_rel_set)
 
         stage.rename(output)
 

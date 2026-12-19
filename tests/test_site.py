@@ -803,6 +803,54 @@ class SiteBuildTests(unittest.TestCase):
             server.shutdown()
             server.server_close()
 
+    def test_performance_budget_webp_async_fonts_and_no_eager_video(self) -> None:
+        # 1. Heavy raw PNGs must have dramatically compressed WebP display and thumbnail variants
+        for rel, max_full_kb, max_thumb_kb in (
+            ("orchard/concept", 230, 100),
+            ("orchard/camera", 160, 80),
+            ("alder/library-concept", 180, 90),
+            ("alder/library-camera", 160, 80),
+            ("assets/ryecroft/cons-photo", 140, 70),
+            ("assets/ryecroft/cons-cad", 120, 60),
+        ):
+            full_p = self.site_dir / f"{rel}.webp"
+            thumb_p = self.site_dir / f"{rel}-thumb.webp"
+            self.assertTrue(full_p.is_file(), f"Missing WebP display image: {full_p}")
+            self.assertTrue(thumb_p.is_file(), f"Missing WebP thumbnail: {thumb_p}")
+            self.assertLess(full_p.stat().st_size, max_full_kb * 1024, f"{rel}.webp too large")
+            self.assertLess(thumb_p.stat().st_size, max_thumb_kb * 1024, f"{rel}-thumb.webp too large")
+
+        # 2. All canonical pages use WebP/SVG for displayed images with async decoding and non-blocking fonts
+        img_tag_re = re.compile(r"<img\b[^>]*>", re.IGNORECASE)
+        src_re = re.compile(r'\bsrc="([^"]+)"', re.IGNORECASE)
+        for rel_path in CANONICAL_REL_PATHS:
+            html = (self.site_dir / rel_path).read_text(encoding="utf-8")
+            # Non-blocking Google Fonts (media="print" onload)
+            self.assertIn('media="print" onload="this.media=\'all\'"', html, f"Render-blocking font stylesheet on {rel_path}")
+            for tag in img_tag_re.findall(html):
+                self.assertIn('decoding="async"', tag, f"Missing decoding=async on {rel_path}: {tag}")
+                m = src_re.search(tag)
+                if m:
+                    src = m.group(1)
+                    self.assertFalse(
+                        re.search(r"\.(png|jpe?g)(?:[?#]|$)", src, re.IGNORECASE),
+                        f"Unoptimised raster image referenced in <img> on {rel_path}: {src}",
+                    )
+
+        # 3. Orchard Fold video must not eagerly preload megabytes of MP4 and must use WebP poster
+        orch_html = (self.site_dir / "case-studies" / "orchard-fold" / "index.html").read_text(encoding="utf-8")
+        self.assertIn('preload="none"', orch_html)
+        self.assertIn('poster="../../orchard/concept.webp"', orch_html)
+
+        # 4. Homepage preloads its LCP WebP image and CSS is minified without backdrop-filter blur
+        home_html = (self.site_dir / "index.html").read_text(encoding="utf-8")
+        self.assertIn('rel="preload" as="image" href="assets/ryecroft/cons-cad.webp"', home_html)
+        built_css = (self.site_dir / "assets" / "style.css").read_text(encoding="utf-8")
+        self.assertNotIn("backdrop-filter", built_css)
+        self.assertIn("contain: layout style", built_css)
+        src_css = (ROOT / "site" / "assets" / "style.css").read_text(encoding="utf-8")
+        self.assertLess(len(built_css), len(src_css) * 0.85, "CSS minifier did not shrink style.css as expected")
+
 
 if __name__ == "__main__":
     unittest.main()
