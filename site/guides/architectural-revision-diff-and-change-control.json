@@ -1,0 +1,89 @@
+{
+  "slug": "architectural-revision-diff-and-change-control",
+  "title": "Architectural Revision Diffing and Change Control: Red/Green Overlays, Fixed Services and Audit Trails",
+  "meta_title": "Architectural Revision Diff & Change Control Guide (Red/Green Overlays) | Room by Room",
+  "description": "Track before-vs-after floor plan revisions with room-by-room diff, red/green demolition and new-build overlays, locked fixed plumbing and structure, cad-assumptions.csv and append-only revision history.",
+  "category": "Workflow",
+  "reading_time": "8 min read",
+  "hero_image": "3d-gallery/maple-cottage-fixed/cutaway.webp",
+  "hero_alt": "Blender 5.3 studio isometric cutaway of Maple Cottage Fixed showing the relocated sideboard and clear carrying-shopping route",
+  "hero_caption": "Maple Cottage Fixed studio cutaway. Diffing R1 against R2 proves mathematically that moving one sideboard adds +447 mm of walking clearance with zero demolition and every fixed item untouched.",
+  "summary": "Renovations rarely fail on revision one; they fail on revision seven when a quick tweak pinches a doorway, shifts a soil stack or breaks a builder's quote. Diff declarative floor plans with red/green overlays, lock fixed services, track assumptions in cad-assumptions.csv and seal milestones with append-only revision control.",
+  "howto_total_time": "PT20M",
+  "howto_steps": [
+    {
+      "name": "Lock fixed structure and plumbing in house_spec.json",
+      "text": "Tag soil stacks, sinks, chimney breasts and load-bearing walls with permission \"fixed\" so diffs and optimisers flag any unauthorised shift."
+    },
+    {
+      "name": "Open a clean working draft with begin-revision",
+      "text": "Start an isolated revision folder so previously accepted CAD files, route scores and drawings remain untouched."
+    },
+    {
+      "name": "Diff existing vs proposed layouts with room-by-room diff",
+      "text": "Generate a JSON delta summary and red/green demolition vs new-build SVG overlay highlighting moved walls, openings, furniture and route changes."
+    },
+    {
+      "name": "Audit provisional dimensions in cad-assumptions.csv",
+      "text": "Confirm every assumed wall thickness, ceiling height or pipe drop is tape-measured or explicitly flagged as an installer hold."
+    },
+    {
+      "name": "Freeze the milestone with save-revision and deterministic IFC4 export",
+      "text": "Write SHA-256 checksums, update review.csv stage gates and re-export IFC4 BIM with stable buildingSMART GlobalIds."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-uncontrolled-revisions-cause-site-drift",
+      "heading": "Why ad-hoc floor-plan tweaks silently break budgets and clearances",
+      "body_html": "<p>Typical domestic projects cycle through six to twelve plan iterations between brief and tender. Without structured change control, a 200 mm wider dining table in R5 pinches the garden door, a kitchen quote shifts the sink 400 mm east in R6, and a builder still prices R4 from an old email PDF. Room by Room applies software change-control discipline to residential CAD: every layout lives in millimetre-exact <code>house_spec.json</code> backed by append-only revision records (<code>revisions/R1</code>, <code>R2</code>) and <code>review.csv</code> stage gates. Compare a real before-and-after revision pair live in the <a href=\"{{root}}3d-gallery/index.html\">Interactive 3D Gallery</a> (<strong>Maple Cottage Before</strong> vs <strong>Fixed</strong>).</p>"
+    },
+    {
+      "id": "running-room-by-room-diff",
+      "heading": "1. Tracking before-vs-after revisions in room-by-room diff",
+      "body_html": "<p>Rather than comparing two flat PDFs by eye, run <code>room-by-room diff</code> across any two declarative specs. It aligns rooms, walls, openings and furniture by stable ID, recomputes occupied Shapely route widths and ergonomic livability scores on both plans, and outputs both a structured JSON delta report and a vector overlay SVG.</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"diff-cli-1\">Copy</button><pre><code id=\"diff-cli-1\"># Compare existing vs proposed specs and render a red/green demolition overlay SVG\npython -m room_by_room.cli diff examples/parametric-demo/maple-cottage.json examples/parametric-demo/maple-cottage-fixed.json --svg maple-diff.svg\n\n# Create and seal an append-only house revision record with SHA-256 checksums\npython house.py begin-revision \"Maple Cottage\" R2 --from R1\npython house.py save-revision \"Maple Cottage\" R2 --summary \"Relocate sideboard east wall; clear route 617 -> 1064 mm\"</code></pre></div><p>On Maple Cottage, the diff proves in one glance that relocating one oak sideboard requires <strong>zero wall demolition</strong>, leaves fixed kitchen services untouched, lifts the carrying-shopping pinch from <strong>617 mm (restricted)</strong> to <strong>1,064 mm (clear, +447 mm)</strong>, and keeps the furnishing allowance unchanged.</p>"
+    },
+    {
+      "id": "reading-red-green-demolition-overlays",
+      "heading": "2. Red/green demolition vs new-build architectural overlays",
+      "body_html": "<p>Professional drawing sets separate Existing, Demolition and Proposed sheets so builders never confuse old partitions with new work. A red/green overlay brings that same clarity to every iteration:</p><div class=\"table-wrap\"><table><thead><tr><th>Overlay Style</th><th>Architectural Meaning</th><th>Typical Elements Flagged</th><th>Pre-Approval Check</th></tr></thead><tbody><tr><td><strong>Neutral Grey</strong></td><td>Unchanged baseline</td><td>External walls, retained windows, fixed kitchen run and soil stack</td><td>Confirm every <code>\"permission\": \"fixed\"</code> element stays grey.</td></tr><tr><td><strong>Red (dashed)</strong></td><td>Demolished or prior footprint</td><td>Removed partition wall, replaced hinged door leaf, old sideboard spot</td><td>Confirm structural load path and Building Control Part A sign-off.</td></tr><tr><td><strong>Green (solid)</strong></td><td>New build or proposed position</td><td>Widened 895 mm doorway, 1,540 mm sliding doors, moved sideboard</td><td>Confirm occupied route clearances and door-swing checks pass.</td></tr><tr><td><strong>Amber Callout</strong></td><td>Metric or constraint delta</td><td>Route gain (<code>+447 mm</code>), floor area change, livability score, cost variance</td><td>Confirm clearance gain justifies added trade cost and disruption.</td></tr></tbody></table></div><figure><img src=\"{{root}}assets/ryecroft/proposed-plan.jpg\" width=\"900\" height=\"919\" loading=\"lazy\" alt=\"Proposed ground floor plan of Ryecroft Road highlighting widened kitchen doorway and verified occupied routes\"><figcaption>On Ryecroft Road, diffing proposed openings against the locked baseline proved widening the kitchen doorway from 756 mm to 895 mm cleared the shopping route without touching the fixed cooker or sink.</figcaption></figure>"
+    },
+    {
+      "id": "locking-fixed-plumbing-and-structure",
+      "heading": "3. Locking \"fixed\" plumbing, drainage stacks and structural elements",
+      "body_html": "<p>Every home has expensive anchors that neither a human edit nor an automated optimiser should move accidentally: 110 mm soil stacks, incoming gas meters, chimney breasts, structural piers and retained furniture. Every item in <code>house_spec.json</code> declares an explicit <code>permission</code> rule:</p><ul><li><strong><code>\"permission\": \"fixed\"</code>:</strong> Strictly locked. Ignored by <code>room-by-room optimise</code> and flagged as a high-priority violation if any revision diff shifts its coordinates or size.</li><li><strong><code>\"permission\": \"movable\"</code>:</strong> Free to reposition or rotate within the room envelope (tables, sideboards, armchairs, desks).</li><li><strong><code>\"permission\": \"replaceable\"</code>:</strong> Free to swap dimensions for a better-fitting SKU (for example shortening a table to clear a 1,500 mm wheelchair turning circle).</li></ul><p>When a layout genuinely warrants moving a fixed sink or WC, unlock it intentionally in one named revision alongside a fall calculation from our <a href=\"{{root}}guides/plumbing-drainage-falls-and-ventilation.html\">Drainage Falls &amp; Ventilation Guide</a>.</p>"
+    },
+    {
+      "id": "cad-assumptions-and-append-only-audit-trail",
+      "heading": "4. cad-assumptions.csv, begin-revision / save-revision & IFC4 GlobalIds",
+      "body_html": "<p>Complete change control pairs geometric diffs with measurement provenance:</p><ol><li><strong><code>cad-assumptions.csv</code>:</strong> Logs every assumed wall thickness, ceiling height or joist direction with source and status (<code>assumed</code> vs <code>verified</code>) so provisional brochure numbers never slip silently onto tender drawings.</li><li><strong>Append-only <code>begin-revision</code> &amp; <code>save-revision</code>:</strong> Draft edits stay isolated inside <code>.revision-work/R2</code> until verified; <code>save-revision</code> freezes <code>revisions/R2</code> with SHA-256 checksums for every private CAD file, render and CSV register without overwriting R1.</li><li><strong>Deterministic IFC4 GlobalIds:</strong> Exporting R1 and R2 with <a href=\"{{root}}guides/ifc4-bim-export-from-floor-plan.html\"><code>room-by-room ifc</code></a> preserves identical 22-character buildingSMART GlobalIds on unchanged walls and doors so Revit, ArchiCAD, FreeCAD BIM and Bonsai track true deltas cleanly.</li></ol><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Revision Diff &amp; Change-Control Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"diff-prompt-1\">Copy</button><blockquote id=\"diff-prompt-1\">Open draft revision R2 from R1 for Maple Cottage via begin-revision, lock all existing plumbing, soil stacks, cooker and structural piers with permission \"fixed\", apply our dining layout tweak, and run room-by-room diff between R1 and R2 to produce a red/green demolition vs new-build overlay SVG. Verify zero fixed elements moved, report exact route clearance, livability score and cost deltas, list open rows in cad-assumptions.csv, and hold save-revision until I approve.</blockquote></div>"
+    }
+  ],
+  "checklist": [
+    "All soil stacks, sinks, boilers, chimney breasts and structural piers tagged permission \"fixed\" in house_spec.json",
+    "Proposed edits isolated inside a clean working draft using begin-revision without altering saved history",
+    "Before-vs-after specs compared via room-by-room diff with red/green demolition vs new-build overlay inspected",
+    "Route clearance, ergonomic livability score and budget deltas checked for zero unintended regressions",
+    "Provisional measurements audited in cad-assumptions.csv and marked verified or held for site check",
+    "Approved revision sealed with save-revision SHA-256 checksums and review.csv updated before issuing trade packs"
+  ],
+  "faqs": [
+    {
+      "q": "Why diff declarative house_spec.json instead of checking two exported PDFs visually?",
+      "a": "Visual PDF comparisons easily miss a 45 mm doorway pinch or shifted radiator. Diffing house_spec.json catches every millimetre coordinate change, verifies zero \"fixed\" anchors moved, and recomputes occupied Shapely clearances automatically."
+    },
+    {
+      "q": "Can an automated layout optimiser relocate a \"fixed\" kitchen sink or chimney breast?",
+      "a": "No. Elements tagged permission \"fixed\" are locked out of optimisation moves and highlighted immediately in revision diffs. Only \"movable\" and \"replaceable\" items are repositioned unless you explicitly unlock a fixture."
+    },
+    {
+      "q": "Does save-revision commit private house CAD files or family photos to Git?",
+      "a": "No. Private models, photos and handover packs remain local outside Git while save-revision records portable manifests and SHA-256 file checksums so every milestone stays verifiable and reproducible."
+    },
+    {
+      "q": "How do deterministic IFC4 GlobalIds help architects review my revision R2?",
+      "a": "Because unchanged rooms, walls and doors keep identical 22-character buildingSMART GlobalIds across exports, FreeCAD BIM, Revit, ArchiCAD and Bonsai match existing elements cleanly instead of treating the entire model as recreated."
+    }
+  ],
+  "related": ["ifc4-bim-export-from-floor-plan", "layout", "handover"]
+}

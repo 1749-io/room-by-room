@@ -235,15 +235,17 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertIn("Start here.html", names)
                 self.assertIn("Link-register.csv", names)
 
-        # Compiled 3D Gallery models: every examples/parametric-demo/*.json spec compiled with all deliverables + IFC4 BIM
+        # Compiled 3D Gallery models: every examples/parametric-demo/*.json spec compiled with all deliverables + IFC4 BIM + Blender 5.3 cutaway
         spec_slugs = [p.stem for p in build_site._discover_parametric_specs()]
         self.assertEqual(len(spec_slugs), 6)
         gallery_index_html = (self.site_dir / "3d-gallery" / "index.html").read_text(encoding="utf-8")
+        home_index_html = (self.site_dir / "index.html").read_text(encoding="utf-8")
         for slug in spec_slugs:
             for fname in (
                 "house_spec.json",
                 "plan.svg",
                 "ergonomics.svg",
+                "cutaway.webp",
                 "viewer_3d.html",
                 "scene.gltf",
                 "build_freecad.py",
@@ -252,6 +254,13 @@ class SiteBuildTests(unittest.TestCase):
             ):
                 fpath = self.site_dir / "3d-gallery" / slug / fname
                 self.assertTrue(fpath.is_file(), f"Missing 3D Gallery deliverable: 3d-gallery/{slug}/{fname}")
+
+            cutaway_path = self.site_dir / "3d-gallery" / slug / "cutaway.webp"
+            with Image.open(cutaway_path) as cut_img:
+                self.assertEqual(cut_img.format, "WEBP", f"Cutaway is not WebP for {slug}")
+                self.assertEqual(cut_img.width, 1280, f"Unexpected cutaway width for {slug}: {cut_img.size}")
+                self.assertEqual(cut_img.height, 800, f"Unexpected cutaway height for {slug}: {cut_img.size}")
+            self.assertIn(f'src="{slug}/cutaway.webp"', gallery_index_html, f"Missing cutaway render on /3d-gallery/ for {slug}")
 
             ifc_path = self.site_dir / "3d-gallery" / f"{slug}.ifc"
             self.assertTrue(ifc_path.is_file(), f"Missing IFC4 BIM export: 3d-gallery/{slug}.ifc")
@@ -264,6 +273,13 @@ class SiteBuildTests(unittest.TestCase):
             self.assertGreaterEqual(ifc_check["counts"]["doors"], 1)
             self.assertIn(f'href="{slug}.ifc"', gallery_index_html, f"Missing .ifc link on /3d-gallery/ for {slug}")
             self.assertIn(f'download="{slug}.ifc"', gallery_index_html, f"Missing download attr on /3d-gallery/ for {slug}")
+
+        for home_slug in ("maple-cottage-fixed", "brooklyn-brownstone", "accessible-bathroom"):
+            self.assertIn(
+                f'src="3d-gallery/{home_slug}/cutaway.webp"',
+                home_index_html,
+                f"Missing Blender 5.3 cutaway on Homepage for {home_slug}",
+            )
 
         self.assertTrue((self.site_dir / "assets" / "budget-example.svg").is_file())
 
@@ -287,7 +303,7 @@ class SiteBuildTests(unittest.TestCase):
             "## Core Links",
             "## Interactive Browser Tools",
             "## Flagship Case Studies",
-            "## Renovation Guides (21)",
+            "## Renovation Guides (23)",
             "## Capabilities & MCP Server",
             "## Verified Benchmark Figures",
         ):
@@ -295,8 +311,10 @@ class SiteBuildTests(unittest.TestCase):
 
         self.assertIn("IFC4 BIM", llms_txt)
         self.assertIn(".ifc", llms_txt)
+        self.assertIn("cutaway.webp", llms_txt)
         self.assertIn(BASE_URL + "llms-full.txt", llms_txt)
         self.assertIn(BASE_URL + "playground/#mep-calculator", llms_txt)
+        self.assertIn(BASE_URL + "playground/#consents-screener", llms_txt)
         for slug in build_site.GUIDE_ORDER:
             guide_url = f"{BASE_URL}guides/{slug}.html"
             self.assertIn(guide_url, llms_txt, f"Missing guide URL in llms.txt: {guide_url}")
@@ -314,6 +332,11 @@ class SiteBuildTests(unittest.TestCase):
         for spec_slug in build_site.GALLERY_PREFERRED_ORDER:
             self.assertIn(spec_slug, llms_full, f"Missing parametric house in llms-full.txt: {spec_slug}")
             self.assertIn(f"{BASE_URL}3d-gallery/{spec_slug}.ifc", llms_full, f"Missing IFC4 URL in llms-full.txt: {spec_slug}")
+            self.assertIn(
+                f"{BASE_URL}3d-gallery/{spec_slug}/cutaway.webp",
+                llms_full,
+                f"Missing cutaway URL in llms-full.txt: {spec_slug}",
+            )
 
         self.assertIn("Ryecroft Road", llms_full)
         self.assertIn("0.005 mm", llms_full)
@@ -374,8 +397,8 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertTrue({"Article", "BreadcrumbList"}.issubset(types), f"{rel}: {types}")
 
     def test_sitemap_contains_exact_canonical_pages(self) -> None:
-        self.assertEqual(len(build_site.GUIDE_ORDER), 21)
-        self.assertEqual(len(CANONICAL_REL_PATHS), 28)
+        self.assertEqual(len(build_site.GUIDE_ORDER), 23)
+        self.assertEqual(len(CANONICAL_REL_PATHS), 30)
         tree = ET.parse(self.site_dir / "sitemap.xml")
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = [el.text for el in tree.findall("sm:url/sm:loc", ns)]
@@ -435,6 +458,10 @@ class SiteBuildTests(unittest.TestCase):
             "ifc4-bim-export-from-floor-plan",
             "rightmove-zillow-floor-plan-to-3d",
         }
+        wave6_guides = {
+            "uk-permitted-development-and-party-wall-guide",
+            "architectural-revision-diff-and-change-control",
+        }
         for slug in build_site.GUIDE_ORDER:
             g_file = self.site_dir / "guides" / f"{slug}.html"
             words = re.findall(r"[A-Za-z0-9]+", " ".join(self.parsed_pages[g_file].text_parts))
@@ -448,6 +475,9 @@ class SiteBuildTests(unittest.TestCase):
             if slug in wave5_guides:
                 self.assertGreaterEqual(len(words), 1100, f"Wave 5 guide {slug} below 1,100 words ({len(words)})")
                 self.assertLessEqual(len(words), 1450, f"Wave 5 guide {slug} above 1,450 words ({len(words)})")
+            if slug in wave6_guides:
+                self.assertGreaterEqual(len(words), 1100, f"Wave 6 guide {slug} below 1,100 words ({len(words)})")
+                self.assertLessEqual(len(words), 1500, f"Wave 6 guide {slug} above 1,500 words ({len(words)})")
 
         # Enforce zero em dashes across all generated HTML/CSS/JS/SVG/IFC/TXT and owned source files
         generated_text_files = (
@@ -510,6 +540,8 @@ class SiteBuildTests(unittest.TestCase):
                         "/guides/plumbing-drainage-falls-and-ventilation.html",
                         "/guides/ifc4-bim-export-from-floor-plan.html",
                         "/guides/rightmove-zillow-floor-plan-to-3d.html",
+                        "/guides/uk-permitted-development-and-party-wall-guide.html",
+                        "/guides/architectural-revision-diff-and-change-control.html",
                     )
 
                     # Block external font/video network calls during offline unit test verification
@@ -728,7 +760,7 @@ class SiteBuildTests(unittest.TestCase):
 
                     self.assertIsNotNone(page.locator("#mep-brief-code").get_attribute("data-no-copy"))
                     self.assertEqual(page.locator("#mep-brief-code").locator("..").locator(".copy-btn").count(), 0)
-                    for anchor_id in ("mep-calculator", "budget-estimator", "floor-plan-tracer", "prompt-builder"):
+                    for anchor_id in ("consents-screener", "mep-calculator", "budget-estimator", "floor-plan-tracer", "prompt-builder"):
                         smt = page.evaluate(f"getComputedStyle(document.getElementById({anchor_id!r})).scrollMarginTop")
                         self.assertEqual(smt, "84px", f"Unexpected scroll-margin-top on #{anchor_id}: {smt}")
 
@@ -739,16 +771,72 @@ class SiteBuildTests(unittest.TestCase):
                     page.set_viewport_size({"width": 375, "height": 812})
                     mep_overflow_mobile = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
                     self.assertLessEqual(mep_overflow_mobile, 1, f"Tool 5 mobile overflow at 375px: {mep_overflow_mobile}px")
-                    page.set_viewport_size({"width": 1280, "height": 860})
+                    page.set_viewport_size({"width": 1440, "height": 900})
 
-                    # 3. Live Interactive 3D Gallery switcher (3D iframe + 2D SVG + Ergonomics scorecard & IFC4 downloads)
+                    # 2G. Tool 6: UK Permitted Development, Party Wall & US Permit Pre-Screener (#consents-screener)
+                    page.goto(base + "/playground/#consents-screener", wait_until="networkidle")
+                    self.assertIn(
+                        "Pre-screening guide only, not legal or statutory planning advice",
+                        page.locator("#consents-screener").inner_text(),
+                    )
+                    self.assertEqual(page.locator("#cs-verdict-pill").inner_text().strip(), "Likely Permitted Development")
+                    self.assertIn("Not triggered", page.locator("#cs-party-wall-pill").inner_text())
+
+                    # Raise rear extension depth from 3.5 m to 5.5 m -> Prior Approval (42-day scheme)
+                    page.locator("#cs-ext-depth").fill("5.5")
+                    page.locator("#cs-ext-depth").dispatch_event("input")
+                    self.assertEqual(page.locator("#cs-verdict-pill").inner_text().strip(), "Prior Approval (42-day scheme)")
+
+                    # Enable Listed Building + Party Wall cutting -> Listed Building Consent + Sec 2 triggered
+                    page.check("#cs-con-listed")
+                    page.check("#cs-con-party-wall")
+                    self.assertEqual(page.locator("#cs-verdict-pill").inner_text().strip(), "Listed Building Consent Required")
+                    self.assertIn("Triggered: 2 months notice (Sec 2)", page.locator("#cs-party-wall-pill").inner_text())
+                    self.assertIsNotNone(page.locator("#consents-brief-code").get_attribute("data-no-copy"))
+                    self.assertEqual(page.locator("#consents-brief-code").locator("..").locator(".copy-btn").count(), 0)
+                    self.assertIn("Listed Building Consent Required", page.locator("#consents-brief-out").inner_text())
+                    self.assertIn("Triggered: 2 months notice (Sec 2)", page.locator("#consents-brief-out").inner_text())
+
+                    cs_overflow_1440 = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                    self.assertLessEqual(cs_overflow_1440, 1, f"Tool 6 desktop (1440px) overflow: {cs_overflow_1440}px")
+                    page.set_viewport_size({"width": 375, "height": 812})
+                    cs_overflow_375 = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
+                    self.assertLessEqual(cs_overflow_375, 1, f"Tool 6 mobile (375px) overflow: {cs_overflow_375}px")
+
+                    # Check US IRC mode resets Party Wall to N/A and shows IRC/NEC/IPC/IECC codes
+                    page.set_viewport_size({"width": 1280, "height": 860})
+                    page.uncheck("#cs-con-listed")
+                    page.select_option("#cs-jurisdiction", "us_irc")
+                    self.assertIn("N/A in Scotland or US", page.locator("#cs-party-wall-pill").inner_text())
+                    self.assertIn("IRC", page.locator("#cs-reg-badges").inner_text())
+
+                    # 3. Live Interactive 3D Gallery switcher (3D iframe + Blender 5.3 Studio Cutaway + 2D SVG + Ergonomics scorecard & IFC4 downloads)
                     page.goto(base + "/3d-gallery/", wait_until="networkidle")
                     self.assertIn("Maple Cottage", page.locator("#gal-title").inner_text())
                     self.assertEqual(page.locator("#gal-dl-ifc").get_attribute("href"), "maple-cottage.ifc")
+                    self.assertEqual(page.locator("#gal-dl-cutaway").get_attribute("href"), "maple-cottage/cutaway.webp")
                     self.assertIn("Opens in FreeCAD BIM, Revit, ArchiCAD", page.locator("#gal-ifc-meta").inner_text())
                     self.assertTrue(page.locator("#gallery-3d-frame").get_attribute("src").endswith("maple-cottage/viewer_3d.html"))
+
+                    # 3A. Studio Cutaway (Blender 5.3) tab switches cleanly and renders crisp 1280px WebP
+                    page.click("#gal-tab-cutaway")
+                    self.assertFalse(page.locator("#gal-panel-cutaway").is_hidden())
+                    self.assertTrue(page.locator("#gallery-cutaway-img").get_attribute("src").endswith("maple-cottage/cutaway.webp"))
+                    page.wait_for_function(
+                        "() => { const img = document.getElementById('gallery-cutaway-img'); return Boolean(img && img.complete && img.naturalWidth > 0); }",
+                        timeout=4000,
+                    )
+                    cut_nat_w = page.evaluate("document.getElementById('gallery-cutaway-img').naturalWidth")
+                    self.assertEqual(cut_nat_w, 1280)
+
                     page.click('.gallery-pill[data-gallery-pick="maple-cottage-fixed"]')
                     self.assertEqual(page.locator("#gal-dl-ifc").get_attribute("href"), "maple-cottage-fixed.ifc")
+                    self.assertEqual(page.locator("#gal-dl-cutaway").get_attribute("href"), "maple-cottage-fixed/cutaway.webp")
+                    self.assertTrue(page.locator("#gallery-cutaway-img").get_attribute("src").endswith("maple-cottage-fixed/cutaway.webp"))
+                    page.wait_for_function(
+                        "() => { const img = document.getElementById('gallery-cutaway-img'); return Boolean(img && img.complete && img.naturalWidth > 0); }",
+                        timeout=4000,
+                    )
                     self.assertTrue(page.locator("#gallery-3d-frame").get_attribute("src").endswith("maple-cottage-fixed/viewer_3d.html"))
                     self.assertTrue(page.locator("#gal-dl-freecad").get_attribute("href").endswith("maple-cottage-fixed/build_freecad.py"))
                     self.assertIn("FITS", page.locator("#gal-kpi-route").inner_text())
@@ -785,11 +873,11 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertEqual(page.locator("[data-kpi-peak]").inner_text(), "25.0 °C")
                     self.assertEqual(page.locator('[data-season-val="Summer"]').inner_text(), "100.0%")
 
-                    # 5. Guides search filter across all 21 guides
+                    # 5. Guides search filter across all 23 guides
                     page.goto(base + "/guides/", wait_until="networkidle")
-                    self.assertIn("Showing 21 of 21", page.locator("[data-guide-count]").inner_text())
+                    self.assertIn("Showing 23 of 23", page.locator("[data-guide-count]").inner_text())
                     page.fill("[data-guide-search]", "EnergyPlus")
-                    self.assertNotIn("Showing 21", page.locator("[data-guide-count]").inner_text())
+                    self.assertNotIn("Showing 23", page.locator("[data-guide-count]").inner_text())
 
                     # 6. Legacy redirect preserving hash
                     page.goto(base + "/library.html#downloads", wait_until="networkidle")

@@ -405,14 +405,17 @@
     var ergoFindings = document.getElementById("gal-ergo-findings");
     var ergoCaveat = document.getElementById("gal-ergo-caveat");
     var iframeEl = document.getElementById("gallery-3d-frame");
+    var cutawayImg = document.getElementById("gallery-cutaway-img");
     var svgImg = document.getElementById("gallery-2d-img");
     var ergoImg = document.getElementById("gallery-ergo-img");
     var open3d = document.getElementById("gal-open-3d");
+    var openCutaway = document.getElementById("gal-open-cutaway");
     var open2d = document.getElementById("gal-open-2d");
     var openErgo = document.getElementById("gal-open-ergo");
     var dlIfc = document.getElementById("gal-dl-ifc");
     var ifcMeta = document.getElementById("gal-ifc-meta");
     var dlSpec = document.getElementById("gal-dl-spec");
+    var dlCutaway = document.getElementById("gal-dl-cutaway");
     var dlSvg = document.getElementById("gal-dl-svg");
     var dlErgo = document.getElementById("gal-dl-ergo");
     var dlGltf = document.getElementById("gal-dl-gltf");
@@ -420,9 +423,11 @@
     var dlBlender = document.getElementById("gal-dl-blender");
 
     var tab3d = document.getElementById("gal-tab-3d");
+    var tabCutaway = document.getElementById("gal-tab-cutaway");
     var tab2d = document.getElementById("gal-tab-2d");
     var tabErgo = document.getElementById("gal-tab-ergo");
     var panel3d = document.getElementById("gal-panel-3d");
+    var panelCutaway = document.getElementById("gal-panel-cutaway");
     var panel2d = document.getElementById("gal-panel-2d");
     var panelErgo = document.getElementById("gal-panel-ergo");
 
@@ -437,9 +442,10 @@
     }
 
     function setView(mode) {
-      var target = mode === "2d" || mode === "ergo" ? mode : "3d";
+      var target = mode === "cutaway" || mode === "2d" || mode === "ergo" ? mode : "3d";
       var mapping = [
         { key: "3d", tab: tab3d, panel: panel3d },
+        { key: "cutaway", tab: tabCutaway, panel: panelCutaway },
         { key: "2d", tab: tab2d, panel: panel2d },
         { key: "ergo", tab: tabErgo, panel: panelErgo }
       ];
@@ -457,6 +463,9 @@
 
     if (tab3d) {
       tab3d.addEventListener("click", function () { setView("3d"); });
+    }
+    if (tabCutaway) {
+      tabCutaway.addEventListener("click", function () { setView("cutaway"); });
     }
     if (tab2d) {
       tab2d.addEventListener("click", function () { setView("2d"); });
@@ -507,9 +516,14 @@
       if (kpiRoute) kpiRoute.textContent = item.route_kpi;
       if (marketPill) marketPill.textContent = item.market_badge;
 
+      var cutRel = item.cutaway_rel || (slug + "/cutaway.webp");
       if (iframeEl) {
         iframeEl.src = slug + "/viewer_3d.html";
         iframeEl.title = "Interactive 3D architectural viewer for " + item.display_title;
+      }
+      if (cutawayImg) {
+        cutawayImg.src = cutRel;
+        cutawayImg.alt = "Blender 5.3 studio isometric cutaway render for " + item.display_title;
       }
       if (svgImg) {
         svgImg.src = slug + "/plan.svg";
@@ -520,6 +534,7 @@
         ergoImg.alt = "Automated ergonomic and code pre-check scorecard SVG for " + item.display_title;
       }
       if (open3d) open3d.href = slug + "/viewer_3d.html";
+      if (openCutaway) openCutaway.href = cutRel;
       if (open2d) open2d.href = slug + "/plan.svg";
       if (openErgo) openErgo.href = slug + "/ergonomics.svg";
       if (dlIfc) {
@@ -531,6 +546,10 @@
         ifcMeta.innerHTML = "<strong>" + escHtml(item.ifc_badge) + "</strong> · Opens in FreeCAD BIM, Revit, ArchiCAD &amp; Bonsai (validated with IfcOpenShell).";
       }
       if (dlSpec) dlSpec.href = slug + "/house_spec.json";
+      if (dlCutaway) {
+        dlCutaway.href = cutRel;
+        dlCutaway.setAttribute("download", slug + "-cutaway.webp");
+      }
       if (dlSvg) dlSvg.href = slug + "/plan.svg";
       if (dlErgo) dlErgo.href = slug + "/ergonomics.svg";
       if (dlGltf) dlGltf.href = slug + "/scene.gltf";
