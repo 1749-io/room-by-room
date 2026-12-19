@@ -19,7 +19,6 @@ from typing import Any, Sequence
 from xml.sax.saxutils import escape
 
 from room_by_room import units as units_mod
-from room_by_room.ergonomics import audit_ergonomics
 from room_by_room.parametric import geometry as geom
 from room_by_room.parametric.routes import build_routes_study, evaluate_routes
 from room_by_room.parametric.schema import (
@@ -1163,7 +1162,9 @@ def diff_house_specs(
         display_units=display_units,
     )
 
-    # Ergonomics audit (always pure-Python capable)
+    # Ergonomics audit (always pure-Python capable; lazy import avoids circular init)
+    from room_by_room.ergonomics import audit_ergonomics
+
     before_ergo = audit_ergonomics(before_dict)
     after_ergo = audit_ergonomics(after_dict)
     livability_before = int(before_ergo["livability_score"])
