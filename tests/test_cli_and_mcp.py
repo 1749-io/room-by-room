@@ -222,7 +222,7 @@ class MCPServerTests(unittest.TestCase):
             stdout = io.StringIO()
             server.serve_stdio(stdin=stdin, stdout=stdout)
             raw_resps = {r["id"]: r["result"] for r in map(json.loads, stdout.getvalue().splitlines())}
-            self.assertEqual(len(raw_resps[1]["tools"]), 22)
+            self.assertEqual(len(raw_resps[1]["tools"]), 24)
             mep_res = json.loads(raw_resps[2]["content"][0]["text"])
             opt_res = json.loads(raw_resps[3]["content"][0]["text"])
             self.assertTrue(mep_svg.is_file())
@@ -290,6 +290,59 @@ class MCPServerTests(unittest.TestCase):
                 buf.seek(0)
                 cli.main(["parse-listing", "--text", listing_text, "--market", "UK"])
                 self.assertEqual(json.loads(buf.getvalue())["rooms_parsed"], 3)
+            finally:
+                cli.sys.stdout = old
+
+    def test_mcp_and_cli_diff_and_consents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = mcp_server.RoomByRoomMCPServer(houses_dir=Path(tmp) / "houses")
+            before_path = Path(__file__).resolve().parents[1] / "examples/parametric-demo/maple-cottage.json"
+            after_path = Path(__file__).resolve().parents[1] / "examples/parametric-demo/maple-cottage-fixed.json"
+            diff_svg = Path(tmp) / "diff.svg"
+            con_svg = Path(tmp) / "consents.svg"
+            reqs = [
+                {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                    "name": "diff_floorplans",
+                    "arguments": {
+                        "before_spec_path": str(before_path),
+                        "after_spec_path": str(after_path),
+                        "svg_path": str(diff_svg),
+                    },
+                }},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
+                    "name": "screen_planning_consents",
+                    "arguments": {
+                        "params": {
+                            "jurisdiction": "UK_ENGLAND",
+                            "property_type": "semi_detached",
+                            "works": ["rear_extension", "internal_structural_wall"],
+                            "rear_projection_m": 4.5,
+                            "cuts_into_party_wall": True,
+                        },
+                        "svg_path": str(con_svg),
+                    },
+                }},
+            ]
+            stdin = io.StringIO("\n".join(json.dumps(r) for r in reqs) + "\n")
+            stdout = io.StringIO()
+            server.serve_stdio(stdin=stdin, stdout=stdout)
+            resps = {r["id"]: json.loads(r["result"]["content"][0]["text"]) for r in map(json.loads, stdout.getvalue().splitlines())}
+            self.assertTrue(diff_svg.is_file())
+            self.assertTrue(resps[1]["respects_fixed_items"])
+            self.assertGreater(resps[1]["metrics_delta"]["change_counts"]["furniture_moved"], 0)
+            self.assertTrue(con_svg.is_file())
+            self.assertEqual(resps[2]["planning_route"], "prior_approval_required")
+            self.assertTrue(resps[2]["party_wall"]["triggered"])
+            buf = io.StringIO()
+            old = cli.sys.stdout
+            cli.sys.stdout = buf
+            try:
+                cli.main(["diff", str(before_path), str(after_path)])
+                self.assertTrue(json.loads(buf.getvalue())["respects_fixed_items"])
+                buf.truncate(0)
+                buf.seek(0)
+                cli.main(["consents", "--jurisdiction", "US", "--works", "internal_structural_wall", "--hoa"])
+                self.assertIn("caveat", json.loads(buf.getvalue()))
             finally:
                 cli.sys.stdout = old
 

@@ -10,7 +10,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | Renovation Pack, the 22-tool built-in MCP server (`room-by-room-mcp`), the property listing dimension parser (`parse_listing_dimensions`), and `room-by-room` / `house.py` start, list, add-room and doctor capture the original sources, market units, household routines and budget. The checklist, status, history and local House Studio bring survey evidence and outstanding reviews together. |
+| Tools | Renovation Pack, the 24-tool built-in MCP server (`room-by-room-mcp`), the property listing dimension parser (`parse_listing_dimensions`), the UK/US consents pre-screener (`screen_planning_consents`), and `room-by-room` / `house.py` start, list, add-room and doctor capture the original sources, market units, household routines and budget. The checklist, status, history and local House Studio bring survey evidence and outstanding reviews together. |
 | Check | On a new house, preserve the original brief, plans and photos. Create CHECKLIST.md at intake. On resuming, read it with history, dashboard, brief, decisions and room reviews. Record household routines, shared seats and routes, retained pieces, shopping, budget and commissioned outputs. |
 | Next review or output | Scope / Existing CAD / Buyer assessment |
 | Return destinations | Brief |

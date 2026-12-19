@@ -14,21 +14,25 @@ from pathlib import Path
 from typing import Any
 
 import house as house_cli
+from room_by_room import _pkgdata
 from room_by_room import doctor as doctor_mod
 from room_by_room import house_checklist, house_revisions as revisions
 from room_by_room import units as units_mod
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "room-by-room", "version": "2.2.0"}
+SERVER_INFO = {"name": "room-by-room", "version": "2.3.0"}
 
-ASSET_CATALOGUE_PATH = (
-    Path(__file__).resolve().parents[1]
-    / "skills/blender-interiors/scripts/room_assets/catalogue.json"
-)
+try:
+    ASSET_CATALOGUE_PATH = _pkgdata.find_asset_catalogue()
+except FileNotFoundError:
+    ASSET_CATALOGUE_PATH = (
+        Path(__file__).resolve().parents[1]
+        / "skills/blender-interiors/scripts/room_assets/catalogue.json"
+    )
 
 
 def _load_catalogue() -> dict[str, Any]:
-    return json.loads(ASSET_CATALOGUE_PATH.read_text(encoding="utf-8"))
+    return json.loads(_pkgdata.find_asset_catalogue().read_text(encoding="utf-8"))
 
 
 def _houses_dir(root: Path, houses_dir: Path | None) -> Path:
@@ -338,6 +342,33 @@ TOOLS: list[dict[str, Any]] = [
                 "script_only": {"type": "boolean", "description": "Generate the deterministic Blender Python script without invoking Blender."},
             },
             "required": ["output_png"],
+        },
+    },
+    {
+        "name": "diff_floorplans",
+        "description": "Compare two parametric house_spec v1 JSON revisions (before vs after) to detect demolished/new walls, opening edits, relocated furniture motion vectors, fixed-item governance violations, route clearance deltas and livability deltas, with optional red/green alteration SVG.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "before_spec": {"type": "object", "description": "Baseline house_spec v1 object."},
+                "before_spec_path": {"type": "string", "description": "Alternative path to baseline JSON spec file."},
+                "after_spec": {"type": "object", "description": "Proposed house_spec v1 object."},
+                "after_spec_path": {"type": "string", "description": "Alternative path to proposed JSON spec file."},
+                "units": {"type": "string", "enum": ["metric", "imperial"]},
+                "svg_path": {"type": "string", "description": "Optional path to write the red/green alteration plan SVG."},
+            },
+        },
+    },
+    {
+        "name": "screen_planning_consents",
+        "description": "Run a zero-dependency UK (England GPDO / Scotland / Wales / NI) & US (IRC / HOA / historic district) planning permission, Permitted Development, Party Wall etc. Act 1996 and Building Regulations pre-screener, with optional SVG decision card.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "params": {"type": "object", "description": "Consents screening parameters (jurisdiction, property_type, works, rear_projection_m, loft_added_volume_m3, listed_building, conservation_area, cuts_into_party_wall, excavation_within_3m_of_neighbour, us_hoa, us_historic_district)."},
+                "svg_path": {"type": "string", "description": "Optional path to write the editorial consents summary SVG."},
+            },
+            "required": ["params"],
         },
     },
 ]
@@ -798,6 +829,42 @@ class RoomByRoomMCPServer:
                 output_blend=out_blend,
             )
 
+        if name == "diff_floorplans":
+            from room_by_room.parametric import diff as diff_mod
+
+            if "before_spec" in args and args["before_spec"] is not None:
+                before = args["before_spec"]
+            elif args.get("before_spec_path"):
+                before = Path(args["before_spec_path"])
+            else:
+                raise ValueError("Supply either 'before_spec' or 'before_spec_path'")
+
+            if "after_spec" in args and args["after_spec"] is not None:
+                after = args["after_spec"]
+            elif args.get("after_spec_path"):
+                after = Path(args["after_spec_path"])
+            else:
+                raise ValueError("Supply either 'after_spec' or 'after_spec_path'")
+
+            result = diff_mod.diff_house_specs(before, after, units=args.get("units"))
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(diff_mod.render_diff_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
+
+        if name == "screen_planning_consents":
+            from room_by_room import consents
+
+            result = consents.screen_consents(args.get("params") or {})
+            if args.get("svg_path"):
+                svg_dest = Path(args["svg_path"]).resolve()
+                svg_dest.parent.mkdir(parents=True, exist_ok=True)
+                svg_dest.write_text(consents.render_consents_svg(result), encoding="utf-8")
+                result["svg_written"] = str(svg_dest)
+            return result
+
         raise ValueError(f"Unknown tool: {name}")
 
     def _list_resources(self) -> list[dict[str, Any]]:
@@ -829,7 +896,7 @@ class RoomByRoomMCPServer:
                 "contents": [{
                     "uri": uri,
                     "mimeType": "application/json",
-                    "text": ASSET_CATALOGUE_PATH.read_text(encoding="utf-8"),
+                    "text": _pkgdata.find_asset_catalogue().read_text(encoding="utf-8"),
                 }]
             }
         if uri == "room-by-room://doctor":

@@ -1,0 +1,89 @@
+{
+  "slug": "uk-permitted-development-and-party-wall-guide",
+  "title": "UK Permitted Development, Party Wall Act 1996 and Building Regulations Pre-Check Guide",
+  "meta_title": "UK Permitted Development, Party Wall Act 1996 & Building Regs Guide | Room by Room",
+  "description": "Screen England GPDO Class A and Class B limits, 42-day Prior Approval vs Full Planning, Party Wall etc. Act 1996 Section 1/2/6 notices, Scottish Building Warrants and Building Regulations Parts A to P before hiring builders.",
+  "category": "Engineering",
+  "reading_time": "9 min read",
+  "hero_image": "3d-gallery/willow-terrace/cutaway.webp",
+  "hero_alt": "Blender 5.3 studio isometric cutaway of Willow Terrace showing rear extension walls, glazing and internal room layout",
+  "hero_caption": "Willow Terrace studio cutaway compiled from house_spec.json. Checking statutory planning routes, Party Wall notices and Building Regulations early prevents redesigns and site delays.",
+  "summary": "Map the three independent statutory tracks governing UK home renovations before commissioning builders: Planning Control (GPDO Permitted Development or Full Planning), the Party Wall etc. Act 1996, and Building Regulations (or a Scottish Building Warrant). Screen your exact scope live in our browser calculator.",
+  "howto_total_time": "PT25M",
+  "howto_steps": [
+    {
+      "name": "Check property type and heritage designations",
+      "text": "Confirm house vs flat status, Listed Building status, Conservation Area, AONB, National Park or Article 4 Direction constraints."
+    },
+    {
+      "name": "Measure rear depth and loft volume against GPDO Class A and B caps",
+      "text": "Compare proposed geometry against England limits (4 m / 3 m standard PD, 8 m / 6 m Prior Approval, 50 m3 / 40 m3 loft cap)."
+    },
+    {
+      "name": "Schedule Party Wall etc. Act 1996 Section 1, 2 and 6 notices early",
+      "text": "Allow 2 months notice for cutting steel padstones into a party wall (Sec 2) and 1 month for boundary walls (Sec 1) or deep excavations within 3 m (Sec 6)."
+    },
+    {
+      "name": "Verify Building Regulations Parts A to P or a Scottish Building Warrant",
+      "text": "Scope structural, fire, ventilation, thermal, access and electrical sign-off, noting Scotland requires a granted Building Warrant before site start."
+    },
+    {
+      "name": "Issue a structured pre-brief to your architect or LPA",
+      "text": "Export a pre-brief from Playground Tool 6 to confirm local planning history, sewer build-over rules and statutory timelines."
+    }
+  ],
+  "sections": [
+    {
+      "id": "three-separate-uk-statutory-tracks",
+      "heading": "Why UK renovations sit across three separate statutory tracks",
+      "body_html": "<p>The costliest misconception in UK home renovation is assuming that <strong>Permitted Development</strong> removes all paperwork. Three independent regimes apply in parallel: <strong>Planning Control</strong> (GPDO 2015), <strong>Boundary Law</strong> (Party Wall etc. Act 1996), and <strong>Technical Safety</strong> (Building Regulations 2010). A 3.5 m rear extension on a detached England house may bypass Full Planning yet still require Building Control for foundations, beams and glazing plus a Section 6 Party Wall notice near neighbour footings. Screen your exact scope interactively in <a href=\"{{root}}playground/index.html#consents-screener\">Playground Tool 6: Planning &amp; Party Wall Pre-Screener</a>.</p><div class=\"callout callout-warn\"><strong>Pre-screening guide only, not legal or statutory planning advice;</strong> always verify planning history, restrictive covenants, Article 4 Directions and statutory submissions with your Local Planning Authority (LPA), building department or qualified architect before starting work.</div>"
+    },
+    {
+      "id": "england-gpdo-class-a-and-b-limits",
+      "heading": "1. England GPDO Class A & Class B limits table",
+      "body_html": "<p>Householder Permitted Development rights under <strong>Schedule 2, Part 1 of the England GPDO 2015</strong> apply only to single dwellinghouses (not flats or maisonettes) and are measured from the <strong>original house</strong> as it stood on 1 July 1948 (or when first built). Previous extensions count against your remaining allowance.</p><div class=\"table-wrap\"><table><thead><tr><th>GPDO Class &amp; Work</th><th>Detached Limit</th><th>Semi / Terraced Limit</th><th>Key Conditions &amp; Exclusions</th></tr></thead><tbody><tr><td><strong>Class A: Rear extension (Standard PD)</strong></td><td><code>&le; 4.0 m</code> depth</td><td><code>&le; 3.0 m</code> depth</td><td>Max 4.0 m height (3.0 m eaves within 2 m of boundary); &le; 50% curtilage coverage; matching materials.</td></tr><tr><td><strong>Class A.1(g): Larger Home Extension</strong></td><td><code>4.0 to 8.0 m</code></td><td><code>3.0 to 6.0 m</code></td><td>Single-storey only via 42-day Prior Approval. <strong>Excluded</strong> on Article 2(3) Conservation Area / AONB / National Park land.</td></tr><tr><td><strong>Class B: Loft conversion</strong></td><td><code>&le; 50 m&sup3;</code> volume</td><td><code>50 m&sup3;</code> semi / <code>40 m&sup3;</code> terraced</td><td>No extension past front roof plane or ridge; side windows obscure and fixed below 1.7 m. <strong>Excluded on Article 2(3) land.</strong></td></tr><tr><td><strong>Flats, Listed Buildings &amp; Article 4</strong></td><td>No Class A/B PD</td><td>No Class A/B PD</td><td>Listed alterations require <strong>Listed Building Consent (LBC)</strong> (unauthorised work is criminal). Flats need Full Planning plus Licence to Alter.</td></tr></tbody></table></div><p>Even inside standard PD limits, apply for a <strong>Lawful Development Certificate (LDC, ~8 weeks)</strong> so future buyers' solicitors receive written proof of compliance.</p>"
+    },
+    {
+      "id": "prior-approval-vs-full-planning",
+      "heading": "2. 42-day Prior Approval vs Full Planning Permission",
+      "body_html": "<p>For England rear extensions between 4.0 and 8.0 m (detached) or 3.0 and 6.0 m (semi/terraced), compare two routes:</p><ul><li><strong>42-day Prior Approval (Neighbour Consultation Scheme):</strong> Faster statutory decision (42 days) and lower fee. The LPA gives adjoining neighbours 21 days to comment; with zero objections, compliant geometry is approved automatically. Valid neighbour amenity objections (daylight or overbearing mass) trigger an LPA impact test and can cause refusal.</li><li><strong>Householder Full Planning Permission:</strong> 8-week statutory target (budget 10 to 16 weeks with design and validation). Mandatory for wrap-around extensions, Conservation Area dormers, flats, Article 4 sites or contrasting contemporary cladding outside PD rules.</li></ul>"
+    },
+    {
+      "id": "party-wall-act-1996-timelines",
+      "heading": "3. Party Wall etc. Act 1996: Section 1, 2 & 6 timelines",
+      "body_html": "<p>In England and Wales, late Party Wall notices frequently stall contractors on site. Three sections cover domestic renovations:</p><div class=\"table-wrap\"><table><thead><tr><th>Section</th><th>Common Renovation Trigger</th><th>Min. Notice</th><th>Key Requirement</th></tr></thead><tbody><tr><td><strong>Section 1</strong></td><td>New wall built up to or astride the boundary line</td><td><code>1 month</code></td><td>Written notice; astride-boundary wall requires explicit neighbour consent.</td></tr><tr><td><strong>Section 2</strong></td><td>Cutting shared party wall for steel beam padstones, loft steels or chimney removal</td><td><code>2 months</code></td><td>Serve immediately after structural beam positions settle so the 2-month clock overlaps design.</td></tr><tr><td><strong>Section 6</strong></td><td>Excavating within <code>3.0 m</code> deeper than neighbour footings (or <code>6.0 m</code> at 45&deg;)</td><td><code>1 month</code></td><td>Must attach foundation plans and depth sections with the notice.</td></tr></tbody></table></div><p>Adjoining owners have <strong>14 days</strong> to consent or dissent (silence counts as dissent). Dissent triggers an Agreed Surveyor or two-surveyor <strong>Party Wall Award</strong>, typically adding 4 to 8 weeks and £1,200 to £3,500+ in surveyor fees outside standard build budgets (<a href=\"{{root}}playground/index.html#budget-estimator\">Tool 4 Budget Calculator</a>).</p>"
+    },
+    {
+      "id": "scotland-building-warrant-and-building-regs",
+      "heading": "4. Scotland Building Warrants, US permits & Building Regulations Parts A to P",
+      "body_html": "<p><strong>Scotland note:</strong> The Party Wall etc. Act 1996 does <em>not</em> apply in Scotland (check title deeds instead). Crucially, Scotland has no Building Notice start-at-risk route: you <strong>must</strong> hold a granted <strong>Scottish Building Warrant</strong> before starting structural, extension or drainage work (allow 10 to 18 weeks). Wales and Northern Ireland retain 4.0 m / 3.0 m PD caps without England's 42-day scheme (the Party Wall Act applies in Wales only). In the <strong>US</strong>, there is no national PD: municipal zoning and <strong>IRC / NEC / IPC / IECC</strong> permits govern additions and structural changes.</p><p>In England and Wales, even PD projects must satisfy technical <strong>Building Regulations</strong> across six core parts:</p><ul><li><strong>Part A (Structure):</strong> Chartered structural engineer beam, padstone and foundation calculations (<a href=\"{{root}}guides/structural-wall-removal.html\">Wall Removal Guide</a>).</li><li><strong>Part B (Fire Safety):</strong> 30-minute fire boarding to steelwork, interlinked alarms and protected escape stairs for 3-storey lofts.</li><li><strong>Part F (Ventilation) &amp; Part O:</strong> 30 l/s hob and 15 l/s bath extract plus overheating control (<a href=\"{{root}}playground/index.html#mep-calculator\">Tool 5 MEP Calculator</a>).</li><li><strong>Part L (Thermal):</strong> Roof, wall and floor U-values and solar-control low-g glazing.</li><li><strong>Part M (Access):</strong> Threshold coordination, 450 to 1,200 mm socket heights and clear door widths.</li><li><strong>Part P (Electrical / BS 7671):</strong> Certified new circuits, consumer units and bathroom wet zones (NICEIC / NAPIT / Building Control).</li></ul><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Planning, Party Wall &amp; Building Regs Pre-Brief Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"consents-prompt-1\">Copy</button><blockquote id=\"consents-prompt-1\">Review our verified house_spec.json for Maple Cottage (UK England, semi-detached) with a 4.5 m rear extension and 2.8 m load-bearing knock-through. Screen GPDO Class A (42-day Prior Approval vs Full Planning), flag Party Wall etc. Act 1996 Section 2 (2 months) and Section 6 (1 month) notices, list Building Regulations Parts A, B, C, F, H, L, M and P, and draft a concise architect and LPA verification brief with a clear non-legal pre-screening caveat.</blockquote></div>"
+    }
+  ],
+  "checklist": [
+    "Property type (house vs flat), Listed status, Conservation Area / AONB and Article 4 Directions checked on LPA map",
+    "Rear extension depth and loft volume checked against original-house GPDO Class A / B caps minus prior extensions",
+    "Planning track chosen between Lawful Development Certificate (LDC), 42-day Prior Approval or Full Planning",
+    "Party Wall etc. Act 1996 Section 1 (1 mo), Section 2 (2 mo) and Section 6 (1 mo) notices timetabled before start",
+    "Building Regulations Full Plans pack (or granted Scottish Building Warrant) scoped across Parts A, B, F, L, M and P",
+    "Water authority public-sewer map checked for Build-Over Agreement needs within 3 m of shared drains"
+  ],
+  "faqs": [
+    {
+      "q": "If my rear extension is Permitted Development, do I still need Building Regulations approval?",
+      "a": "Yes. Permitted Development only removes the need for a Full Planning application. Structural beams, footings, drainage, insulation, ventilation and electrics still require Building Regulations approval (or a granted Scottish Building Warrant before starting)."
+    },
+    {
+      "q": "Can my neighbour block my extension under the Party Wall etc. Act 1996?",
+      "a": "No. The Act is an enabling procedure, not a planning veto. A neighbour can dissent to your notice, requiring a surveyor Party Wall Award with a Schedule of Condition and working rules, which adds time and surveyor fees without cancelling lawful rights."
+    },
+    {
+      "q": "Do flats and maisonettes have Permitted Development rights for extensions or lofts?",
+      "a": "No. GPDO Part 1 householder Permitted Development applies only to single dwellinghouses. Flats require Full Planning Permission for external alterations plus formal written Licence to Alter from the freeholder."
+    },
+    {
+      "q": "When should I serve a Section 2 Party Wall notice for a kitchen knock-through?",
+      "a": "Serve Section 2 written notice at least 2 full months before cutting pockets into a shared party wall for steel padstones, ideally as soon as structural engineer beam locations are fixed so it runs in parallel with Building Control."
+    }
+  ],
+  "related": ["structural-wall-removal", "home-renovation-budget-and-contingency", "handover"]
+}

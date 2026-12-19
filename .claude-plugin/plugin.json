@@ -1,6 +1,6 @@
 {
   "name": "room-by-room",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "description": "Open-source AI home renovation toolkit: parametric floor plans, verified FreeCAD & Blender geometry, route clearances, EnergyPlus comfort studies, live 3D studio and trade handover packs.",
   "author": {
     "name": "1749",

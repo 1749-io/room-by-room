@@ -1,0 +1,56 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.1749-io/room-by-room",
+  "title": "Room by Room",
+  "description": "Grounded AI home renovation MCP server: 24 zero-dep tools for 2D/3D/IFC4 BIM, layouts & physics.",
+  "version": "2.3.0",
+  "websiteUrl": "https://roombyroom.1749.io/",
+  "icons": [
+    {
+      "src": "https://roombyroom.1749.io/assets/brand/room-by-room.svg",
+      "mimeType": "image/svg+xml",
+      "sizes": ["any"]
+    }
+  ],
+  "repository": {
+    "url": "https://github.com/1749-io/room-by-room",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "pypi",
+      "registryBaseUrl": "https://pypi.org",
+      "identifier": "room-by-room",
+      "version": "2.3.0",
+      "runtimeHint": "uvx",
+      "transport": {
+        "type": "stdio"
+      },
+      "packageArguments": [
+        {
+          "type": "positional",
+          "value": "mcp",
+          "description": "Start the Room by Room MCP stdio server."
+        }
+      ]
+    }
+  ],
+  "_meta": {
+    "io.modelcontextprotocol.registry/publisher-provided": {
+      "license": "MIT",
+      "command": "room-by-room-mcp",
+      "toolCount": 24,
+      "zeroDependencies": true,
+      "capabilities": [
+        "parametric 2D/3D/IFC4 BIM compilation",
+        "property listing dimension parser",
+        "layout optimiser",
+        "ergonomics audit",
+        "MEP pre-checks",
+        "physics pre-checks",
+        "renovation budgets",
+        "House Studio"
+      ]
+    }
+  }
+}

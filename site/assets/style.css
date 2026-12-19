@@ -1006,7 +1006,8 @@ pre code {
 .guide-layout,
 .gallery-stage,
 .tracer-shell,
-.beam-shell {
+.beam-shell,
+.consents-shell {
   min-width: 0;
 }
 
@@ -1021,7 +1022,8 @@ pre code {
 .guide-layout > *,
 .gallery-stage > *,
 .tracer-shell > *,
-.beam-shell > * {
+.beam-shell > *,
+.consents-shell > * {
   min-width: 0;
 }
 
@@ -2097,6 +2099,29 @@ details.faq-item p {
   display: block;
 }
 
+.gallery-cutaway-wrap {
+  margin: 0;
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  overflow: hidden;
+}
+
+.gallery-cutaway-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.gallery-cutaway-wrap figcaption {
+  padding: 0.75rem 1rem;
+  font-size: 0.84rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+  background: var(--paper);
+}
+
 .gallery-routes {
   display: grid;
   gap: 0.6rem;
@@ -2800,6 +2825,143 @@ details.faq-item p {
   border: 1px solid var(--line);
 }
 
+/* Tool 6: UK Permitted Development, Party Wall & US Permit Pre-Screener */
+.consents-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.94fr) minmax(0, 1.26fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.consents-results-col {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.consents-results-col .verdict-row {
+  flex-wrap: wrap;
+}
+
+.consents-results-col .verdict-row strong {
+  text-align: right;
+}
+
+.consents-slider-box {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.consents-slider-box[hidden] {
+  display: none;
+}
+
+.consents-hint {
+  margin: 0.25rem 0 0;
+  font-size: 0.79rem;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: none;
+}
+
+.consents-verdict-card {
+  padding: 1rem 1.1rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1.5px solid var(--line-strong);
+  border-left: 4px solid var(--pass);
+  margin-bottom: 1.1rem;
+}
+
+.consents-verdict-card.is-warn {
+  border-left-color: var(--brass);
+}
+
+.consents-verdict-card.is-fail {
+  border-left-color: var(--fail);
+  background: #fdf6f5;
+}
+
+.consents-verdict-card.is-neutral {
+  border-left-color: var(--line-strong);
+}
+
+.consents-verdict-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.consents-verdict-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.consents-verdict-card h3 {
+  font-size: 1.16rem;
+  margin: 0 0 0.35rem;
+}
+
+.consents-verdict-card p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.52;
+  color: var(--muted);
+  max-width: none;
+}
+
+.consents-kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1.1rem;
+}
+
+.consents-detail-box {
+  padding: 0.85rem 0.95rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  font-size: 0.85rem;
+  line-height: 1.52;
+  color: var(--ink);
+  margin-bottom: 1.1rem;
+}
+
+.consents-regs-card {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin-bottom: 1.1rem;
+}
+
+.consents-regs-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.65rem;
+}
+
+.consents-regs-head strong {
+  color: var(--forest);
+  font-size: 0.94rem;
+}
+
+.consents-reg-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.7rem;
+}
+
 /* Site plan SVG chart */
 .survey-svg {
   width: 100%;
@@ -2886,7 +3048,8 @@ details.faq-item p {
   .tracer-shell,
   .beam-shell,
   .budget-shell,
-  .mep-shell {
+  .mep-shell,
+  .consents-shell {
     grid-template-columns: 1fr;
   }
 
@@ -2953,6 +3116,10 @@ details.faq-item p {
   .gallery-kpis-5,
   .budget-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .consents-kpis {
+    grid-template-columns: 1fr;
   }
 
   .budget-kpis .kpi-box-featured {

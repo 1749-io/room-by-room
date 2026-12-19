@@ -41,8 +41,10 @@ MAX_INLINE_BYTES = 4 * 1024 * 1024
 
 
 def _load_brand_svg() -> str:
-    candidate = Path(__file__).resolve().parents[2] / "docs" / "brand" / "room-by-room.svg"
-    if candidate.is_file():
+    from room_by_room import _pkgdata
+
+    candidate = _pkgdata.find_brand_svg()
+    if candidate is not None and candidate.is_file():
         try:
             raw = candidate.read_text(encoding="utf-8").strip()
             if "<svg" in raw:

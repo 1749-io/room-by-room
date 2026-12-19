@@ -11,13 +11,17 @@ import unicodedata
 from pathlib import Path
 
 from room_by_room import house_backup
+from room_by_room import _pkgdata
 from room_by_room import house_checklist
 from room_by_room import house_openings
 from room_by_room import house_revisions as revisions
 
 ROOT = Path(__file__).resolve().parent
 HOUSES = ROOT / "houses"
-TEMPLATES = ROOT / "templates"
+try:
+    TEMPLATES = _pkgdata.find_templates_dir()
+except FileNotFoundError:
+    TEMPLATES = ROOT / "templates"
 GATES = ("brief", "existing-cad", "proposed-cad", "blender", "products", "final-ai", "handover")
 ROOM_REGISTERS = ("layout-checks.csv", "activity-positions.csv", "route-journeys.csv", "finish-checks.csv", "decorator-finishes.csv")
 VISUAL_EVIDENCE = {".png", ".jpg", ".jpeg", ".webp", ".pdf", ".tif", ".tiff"}

@@ -6,8 +6,8 @@
       <span aria-current="page">Interactive Playground</span>
     </nav>
     <div class="eyebrow">100% Client-Side Browser Tools · Zero Server Upload</div>
-    <h1>Room Clearance Sandbox, Floor Plan Tracer, Beam, Budget &amp; MEP Calculators</h1>
-    <p class="lead">Test furniture, door swings, one-click layout optimisation and 1,500 mm wheelchair turning circles in real time, trace and calibrate any property listing floor plan image privately in your browser, generate tailored AI agent prompts, run trial steel beam deflection checks, model multi-market renovation budgets, and size room lighting, bathroom IP wet zones and extract fans.</p>
+    <h1>Room Clearance Sandbox, Floor Plan Tracer, Beam, Budget, MEP &amp; Planning Tools</h1>
+    <p class="lead">Test furniture, door swings, one-click layout optimisation and 1,500 mm wheelchair turning circles in real time, trace and calibrate any property listing floor plan image privately in your browser, generate tailored AI agent prompts, run trial steel beam deflection checks, model multi-market renovation budgets, size room lighting, bathroom IP wet zones and extract fans, and pre-screen UK Permitted Development, Party Wall and US permit routes.</p>
     <div class="btn-row" style="margin-top:1.1rem;">
       <a class="btn btn-primary btn-sm" href="#clearance-sandbox">1A. Clearance Sandbox</a>
       <a class="btn btn-accent btn-sm" href="#floor-plan-tracer" data-open-tracer>1B. Floor Plan Tracer</a>
@@ -15,6 +15,7 @@
       <a class="btn btn-secondary btn-sm" href="#beam-estimator">3. Trial Beam Calculator</a>
       <a class="btn btn-secondary btn-sm" href="#budget-estimator">4. Renovation Budget Calculator</a>
       <a class="btn btn-secondary btn-sm" href="#mep-calculator">5. Lighting, IP &amp; Extract Calculator</a>
+      <a class="btn btn-secondary btn-sm" href="#consents-screener">6. Planning &amp; Party Wall Screener</a>
     </div>
   </div>
 </section>
@@ -1005,6 +1006,189 @@
             </div>
             <div class="code-block-wrap" style="margin-top:0.65rem;">
               <pre id="mep-brief-code" data-no-copy style="white-space:pre-wrap;max-height:11.5rem;"><code id="mep-brief-out"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="consents-screener">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:1.25rem;">
+      <div>
+        <div class="eyebrow">Tool 6 · UK GPDO Permitted Development, Party Wall Act 1996 &amp; US IRC Permits</div>
+        <h2>UK Permitted Development, Party Wall &amp; US Permit Pre-Screener</h2>
+        <p class="lead">Screen whether proposed structural works, rear extensions, loft conversions or glazing upgrades fall under Permitted Development, 42-day Prior Approval, Full Planning, Listed Building Consent or US municipal IRC permits, alongside Party Wall notice windows and Building Regulations triggers.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-secondary btn-sm" href="{{root}}guides/uk-permitted-development-and-party-wall-guide.html">Planning &amp; Party Wall Guide &rarr;</a>
+      </div>
+    </div>
+
+    <div class="callout callout-warn" style="margin-top:0;margin-bottom:1.5rem;">
+      <strong>Pre-screening guide only, not legal or statutory planning advice;</strong> always verify with your Local Planning Authority (LPA), building department or qualified architect before starting work.
+    </div>
+
+    <div class="consents-shell" id="consents-screener-app">
+      <div class="control-panel">
+        <div class="grid-2" style="gap:0.75rem;">
+          <div class="control-group">
+            <label for="cs-jurisdiction">Jurisdiction</label>
+            <select id="cs-jurisdiction">
+              <option value="uk_england" selected>UK (England GPDO)</option>
+              <option value="uk_scotland">UK (Scotland)</option>
+              <option value="uk_wales_ni">UK (Wales / NI)</option>
+              <option value="us_irc">US (IRC / Municipal Permits)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="cs-property-type">Property type</label>
+            <select id="cs-property-type">
+              <option value="detached" selected>Detached House</option>
+              <option value="semi_detached">Semi-Detached</option>
+              <option value="terraced">Terraced / Townhouse</option>
+              <option value="flat">Flat / Maisonette / Condo</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label>Proposed renovation works</label>
+          <div class="check-grid">
+            <label class="check-pill" for="cs-work-wall">
+              <input type="checkbox" id="cs-work-wall">
+              <span>Load-bearing wall removal</span>
+            </label>
+            <label class="check-pill" for="cs-work-extension">
+              <input type="checkbox" id="cs-work-extension" checked>
+              <span>Single-storey rear extension</span>
+            </label>
+            <label class="check-pill" for="cs-work-loft">
+              <input type="checkbox" id="cs-work-loft">
+              <span>Loft / attic conversion</span>
+            </label>
+            <label class="check-pill" for="cs-work-conservatory">
+              <input type="checkbox" id="cs-work-conservatory">
+              <span>Conservatory / glazing rebuild</span>
+            </label>
+            <label class="check-pill" for="cs-work-mep">
+              <input type="checkbox" id="cs-work-mep">
+              <span>Bathroom / kitchen rewire &amp; plumbing</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="control-group consents-slider-box" id="cs-ext-depth-group">
+          <label for="cs-ext-depth">
+            <span>Rear extension depth (m / ft)</span>
+            <strong id="cs-ext-depth-out">3.5 m (11.5 ft)</strong>
+          </label>
+          <input id="cs-ext-depth" type="range" min="1.5" max="9.0" step="0.1" value="3.5">
+          <p class="consents-hint" id="cs-ext-limit-hint">England Detached GPDO Class A: &le; 4.0 m standard PD; 4.0 to 8.0 m 42-day Prior Approval; &gt; 8.0 m Full Planning.</p>
+        </div>
+
+        <div class="control-group consents-slider-box" id="cs-loft-vol-group" hidden>
+          <label for="cs-loft-vol">
+            <span>Loft volume added (m&sup3;)</span>
+            <strong id="cs-loft-vol-out">35 m&sup3; (1,236 cu ft)</strong>
+          </label>
+          <input id="cs-loft-vol" type="range" min="15" max="65" step="1" value="35">
+          <p class="consents-hint" id="cs-loft-limit-hint">England Class B GPDO volume cap: 50 m&sup3; (detached / semi-detached) or 40 m&sup3; (terraced).</p>
+        </div>
+
+        <div class="control-group" style="border-top:1px solid var(--line);padding-top:0.95rem;">
+          <label>Site, heritage &amp; boundary constraints</label>
+          <div class="check-grid">
+            <label class="check-pill" for="cs-con-listed">
+              <input type="checkbox" id="cs-con-listed">
+              <span>Listed building / Historic district</span>
+            </label>
+            <label class="check-pill" for="cs-con-conservation">
+              <input type="checkbox" id="cs-con-conservation">
+              <span>Conservation Area / AONB / National Park</span>
+            </label>
+            <label class="check-pill" for="cs-con-article4">
+              <input type="checkbox" id="cs-con-article4">
+              <span>Article 4 Direction / HOA review</span>
+            </label>
+            <label class="check-pill" for="cs-con-party-wall">
+              <input type="checkbox" id="cs-con-party-wall">
+              <span>Cutting into shared party wall (beam padstones)</span>
+            </label>
+            <label class="check-pill" for="cs-con-excavation">
+              <input type="checkbox" id="cs-con-excavation">
+              <span>Excavating within 3 m of neighbour</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="consents-results-col">
+        <div class="canvas-frame">
+          <div class="consents-verdict-card" id="cs-verdict-card" aria-live="polite">
+            <div class="consents-verdict-head">
+              <span class="consents-verdict-label">Planning Route Verdict</span>
+              <span class="pill pill-pass" id="cs-verdict-pill">Likely Permitted Development</span>
+            </div>
+            <h3 id="cs-verdict-title">Standard Householder Permitted Development</h3>
+            <p id="cs-verdict-summary">Single-storey rear extension up to 4.0 m on a detached England house normally falls inside GPDO Schedule 2 Part 1 Class A subject to eaves height, curtilage coverage and matching materials.</p>
+          </div>
+
+          <div class="kpi-strip consents-kpis" aria-live="polite">
+            <div class="kpi-box kpi-box-featured">
+              <strong id="cs-out-lead-time">6 to 10 weeks</strong>
+              <span id="cs-out-lead-sub">Estimated statutory lead time</span>
+            </div>
+            <div class="kpi-box">
+              <strong id="cs-out-party-wall-short">Not triggered</strong>
+              <span id="cs-out-party-wall-sub">Party Wall etc. Act 1996</span>
+            </div>
+            <div class="kpi-box">
+              <strong id="cs-out-reg-count">5 Parts</strong>
+              <span id="cs-out-reg-sub">Building Regs / Code triggers</span>
+            </div>
+          </div>
+
+          <div class="verdict-list" style="margin-bottom:1.1rem;" aria-live="polite">
+            <div class="verdict-row">
+              <span>Party Wall etc. Act 1996 status</span>
+              <span id="cs-party-wall-pill"><span class="pill pill-pass">Not triggered</span></span>
+            </div>
+            <div class="verdict-row">
+              <span>Recommended confirmation route</span>
+              <strong id="cs-cert-tip">Lawful Development Certificate (LDC)</strong>
+            </div>
+            <div class="verdict-row">
+              <span>Statutory sequence</span>
+              <strong id="cs-sequence-tip">Design &rarr; LDC / Building Control &rarr; Site Start</strong>
+            </div>
+          </div>
+
+          <div class="consents-detail-box" id="cs-party-wall-note" aria-live="polite">
+            No shared party wall cutting or adjacent deep excavation selected. Confirm exact boundary footing distances with your structural engineer before trenching.
+          </div>
+
+          <div class="consents-regs-card" aria-live="polite">
+            <div class="consents-regs-head">
+              <strong id="cs-regs-title">Building Regulations / Code Triggers</strong>
+              <span class="pill pill-brass" id="cs-regs-authority">UK Building Control</span>
+            </div>
+            <div class="consents-reg-badges" id="cs-reg-badges"></div>
+            <ul class="mep-checklist" id="cs-reg-list"></ul>
+          </div>
+
+          <div class="budget-brief-box">
+            <div class="budget-brief-head">
+              <div>
+                <strong>Copyable Architect / LPA Pre-Brief</strong>
+                <p style="font-size:0.83rem;color:var(--muted);margin:0.15rem 0 0;">Send to your architect, planning consultant or AI coding agent to verify local policies and prepare submissions.</p>
+              </div>
+              <button type="button" class="btn btn-pine btn-sm" data-copy-target="consents-brief-out" id="consents-copy-brief">Copy Architect / LPA Pre-Brief</button>
+            </div>
+            <div class="code-block-wrap" style="margin-top:0.65rem;">
+              <pre id="consents-brief-code" data-no-copy style="white-space:pre-wrap;max-height:11.5rem;"><code id="consents-brief-out"></code></pre>
             </div>
           </div>
         </div>

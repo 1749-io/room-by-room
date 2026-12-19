@@ -4265,4 +4265,507 @@
     });
     updateMep();
   }
+
+  /* =========================================================================
+   * TOOL 6: UK PERMITTED DEVELOPMENT, PARTY WALL & US PERMIT PRE-SCREENER
+   * Deterministic pre-screening matrix for England GPDO (Class A & Class B),
+   * Scotland (Building Warrant), Wales / NI, US IRC / Municipal Permits and
+   * Party Wall etc. Act 1996 (Sections 1, 2 & 6).
+   * ========================================================================= */
+  var consentsApp = document.getElementById("consents-screener-app");
+  if (consentsApp) {
+    var CS_FT_PER_M = 3.280839895;
+    var CS_CUFT_PER_M3 = 35.3146667;
+
+    var csJurisdiction = document.getElementById("cs-jurisdiction");
+    var csProperty = document.getElementById("cs-property-type");
+    var csWorkWall = document.getElementById("cs-work-wall");
+    var csWorkExt = document.getElementById("cs-work-extension");
+    var csWorkLoft = document.getElementById("cs-work-loft");
+    var csWorkCons = document.getElementById("cs-work-conservatory");
+    var csWorkMep = document.getElementById("cs-work-mep");
+
+    var csExtGroup = document.getElementById("cs-ext-depth-group");
+    var csExtDepth = document.getElementById("cs-ext-depth");
+    var csExtDepthOut = document.getElementById("cs-ext-depth-out");
+    var csExtLimitHint = document.getElementById("cs-ext-limit-hint");
+
+    var csLoftGroup = document.getElementById("cs-loft-vol-group");
+    var csLoftVol = document.getElementById("cs-loft-vol");
+    var csLoftVolOut = document.getElementById("cs-loft-vol-out");
+    var csLoftLimitHint = document.getElementById("cs-loft-limit-hint");
+
+    var csConListed = document.getElementById("cs-con-listed");
+    var csConConservation = document.getElementById("cs-con-conservation");
+    var csConArticle4 = document.getElementById("cs-con-article4");
+    var csConPartyWall = document.getElementById("cs-con-party-wall");
+    var csConExcavation = document.getElementById("cs-con-excavation");
+
+    var csVerdictCard = document.getElementById("cs-verdict-card");
+    var csVerdictPill = document.getElementById("cs-verdict-pill");
+    var csVerdictTitle = document.getElementById("cs-verdict-title");
+    var csVerdictSummary = document.getElementById("cs-verdict-summary");
+    var csOutLeadTime = document.getElementById("cs-out-lead-time");
+    var csOutLeadSub = document.getElementById("cs-out-lead-sub");
+    var csOutPwShort = document.getElementById("cs-out-party-wall-short");
+    var csOutPwSub = document.getElementById("cs-out-party-wall-sub");
+    var csOutRegCount = document.getElementById("cs-out-reg-count");
+    var csOutRegSub = document.getElementById("cs-out-reg-sub");
+    var csPwPill = document.getElementById("cs-party-wall-pill");
+    var csCertTip = document.getElementById("cs-cert-tip");
+    var csSeqTip = document.getElementById("cs-sequence-tip");
+    var csPwNote = document.getElementById("cs-party-wall-note");
+    var csRegsTitle = document.getElementById("cs-regs-title");
+    var csRegsAuth = document.getElementById("cs-regs-authority");
+    var csRegBadges = document.getElementById("cs-reg-badges");
+    var csRegList = document.getElementById("cs-reg-list");
+    var csBriefOut = document.getElementById("consents-brief-out");
+
+    var JUR_LABELS = {
+      uk_england: "UK (England GPDO)",
+      uk_scotland: "UK (Scotland)",
+      uk_wales_ni: "UK (Wales / NI)",
+      us_irc: "US (IRC / Municipal Permits)"
+    };
+    var PROP_LABELS = {
+      detached: "Detached House",
+      semi_detached: "Semi-Detached",
+      terraced: "Terraced / Townhouse",
+      flat: "Flat / Maisonette / Condo"
+    };
+
+    function escCsHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateConsents() {
+      var jur = (csJurisdiction && csJurisdiction.value) || "uk_england";
+      var prop = (csProperty && csProperty.value) || "detached";
+      var wWall = Boolean(csWorkWall && csWorkWall.checked);
+      var wExt = Boolean(csWorkExt && csWorkExt.checked);
+      var wLoft = Boolean(csWorkLoft && csWorkLoft.checked);
+      var wCons = Boolean(csWorkCons && csWorkCons.checked);
+      var wMep = Boolean(csWorkMep && csWorkMep.checked);
+
+      var extDepth = clamp(Number((csExtDepth && csExtDepth.value) || 3.5), 1.5, 9.0);
+      var loftVol = clamp(Number((csLoftVol && csLoftVol.value) || 35), 15, 65);
+
+      var cListed = Boolean(csConListed && csConListed.checked);
+      var cCons = Boolean(csConConservation && csConConservation.checked);
+      var cArt4 = Boolean(csConArticle4 && csConArticle4.checked);
+      var cPartyWall = Boolean(csConPartyWall && csConPartyWall.checked);
+      var cExcavation = Boolean(csConExcavation && csConExcavation.checked);
+
+      var hasExtSlider = wExt || wCons;
+      if (csExtGroup) csExtGroup.hidden = !hasExtSlider;
+      if (csLoftGroup) csLoftGroup.hidden = !wLoft;
+
+      if (csExtDepthOut) {
+        csExtDepthOut.textContent = extDepth.toFixed(1) + " m (" + (extDepth * CS_FT_PER_M).toFixed(1) + " ft)";
+      }
+      if (csLoftVolOut) {
+        csLoftVolOut.textContent = Math.round(loftVol) + " m\u00b3 (" + Math.round(loftVol * CS_CUFT_PER_M3).toLocaleString("en-GB") + " cu ft)";
+      }
+
+      var isDetached = prop === "detached";
+      var isFlat = prop === "flat";
+      var isTerraced = prop === "terraced";
+      var stdExtLimit = isDetached ? 4.0 : 3.0;
+      var paExtLimit = isDetached ? 8.0 : 6.0;
+      var loftLimit = isTerraced ? 40 : 50;
+
+      if (csExtLimitHint) {
+        if (jur === "us_irc") {
+          csExtLimitHint.textContent = "US residential additions require zoning setback / FAR review plus a municipal building permit (IRC).";
+        } else if (isFlat) {
+          csExtLimitHint.textContent = "Flats and maisonettes do not hold UK householder Permitted Development rights for rear extensions.";
+        } else if (jur === "uk_england") {
+          csExtLimitHint.textContent = "England " + (isDetached ? "Detached" : "Semi/Terraced") + " GPDO Class A: <= " + stdExtLimit.toFixed(1) + " m standard PD; " + stdExtLimit.toFixed(1) + " to " + paExtLimit.toFixed(1) + " m 42-day Prior Approval; > " + paExtLimit.toFixed(1) + " m Full Planning.";
+        } else {
+          csExtLimitHint.textContent = (jur === "uk_scotland" ? "Scotland" : "Wales / NI") + " single-storey rear PD is generally <= " + stdExtLimit.toFixed(1) + " m (no England-style 42-day larger-extension scheme).";
+        }
+      }
+      if (csLoftLimitHint) {
+        if (jur === "us_irc") {
+          csLoftLimitHint.textContent = "US attic conversions require municipal building permit, IRC egress window, stair headroom and floor joist verification.";
+        } else if (isFlat) {
+          csLoftLimitHint.textContent = "Flats and maisonettes require Full Planning (and freeholder demise / Licence to Alter) for roof extensions.";
+        } else {
+          csLoftLimitHint.textContent = "UK Class B loft volume cap: " + loftLimit + " m\u00b3 for " + PROP_LABELS[prop].toLowerCase() + " (dormers excluded from PD in Conservation Areas / AONB).";
+        }
+      }
+
+      var worksList = [];
+      if (wWall) worksList.push("Load-bearing wall removal");
+      if (wExt) worksList.push("Single-storey rear extension (" + extDepth.toFixed(1) + " m / " + (extDepth * CS_FT_PER_M).toFixed(1) + " ft)");
+      if (wLoft) worksList.push("Loft / attic conversion (" + Math.round(loftVol) + " m3)");
+      if (wCons) worksList.push("Conservatory / glazing rebuild");
+      if (wMep) worksList.push("Bathroom / kitchen rewire & plumbing");
+
+      var anyWork = worksList.length > 0;
+      var anyExternal = wExt || wLoft || wCons;
+
+      /* 1. Determine Planning Route Verdict */
+      var verdictLabel = "Likely Permitted Development";
+      var verdictCls = "pill-pass";
+      var verdictTone = "is-pass";
+      var verdictTitle = "Standard Permitted Development Route";
+      var verdictSummary = "";
+      var certTip = "Lawful Development Certificate (LDC)";
+      var seqTip = "Design -> LDC / Building Control -> Start";
+      var leadMin = 6;
+      var leadMax = 10;
+
+      if (!anyWork) {
+        verdictLabel = "Select Proposed Works";
+        verdictCls = "pill";
+        verdictTone = "is-neutral";
+        verdictTitle = "Tick one or more work items to screen statutory routes";
+        verdictSummary = "Choose at least one structural, extension, loft, glazing or MEP package on the left to evaluate planning, Party Wall and Building Regulations triggers.";
+        certTip = "Select works first";
+        seqTip = "Define project scope first";
+        leadMin = 0;
+        leadMax = 0;
+      } else if (cListed) {
+        verdictLabel = "Listed Building Consent Required";
+        verdictCls = "pill-fail";
+        verdictTone = "is-fail";
+        if (jur === "us_irc") {
+          verdictTitle = "Historic Preservation COA & Municipal Permit Required";
+          verdictSummary = "Alterations to a listed historic property or designated US Historic District require a Certificate of Appropriateness (COA) from the local preservation board plus a full municipal building permit before any demolition or structural change.";
+          certTip = "Historic Preservation COA + Building Permit";
+          seqTip = "Heritage Design -> COA Review -> Municipal Permit";
+        } else {
+          verdictTitle = "Listed Building Consent" + (anyExternal ? " + Full Planning Permission" : " Required (Criminal Offence Without Consent)");
+          verdictSummary = "Listed buildings hold zero Permitted Development rights for alterations affecting special architectural or historic interest, including internal load-bearing walls, extensions, dormers and invasive service chases. Submit a Heritage Impact Assessment alongside Listed Building Consent" + (anyExternal ? " and Householder Full Planning" : "") + ".";
+          certTip = anyExternal ? "Listed Building Consent + Full Planning" : "Listed Building Consent (LBC)";
+          seqTip = "Heritage Brief -> LBC / LPA -> Building Control";
+        }
+        leadMin = 14;
+        leadMax = 24;
+      } else if (jur === "us_irc") {
+        verdictLabel = "Full Planning / Municipal Permit Required";
+        verdictCls = "pill-warn";
+        verdictTone = "is-warn";
+        verdictTitle = "US Municipal Building & Trade Permits (IRC / Zoning)";
+        verdictSummary = "US residential works are regulated locally via municipal zoning (setbacks, lot coverage, FAR) and building/trade permits under the adopted IRC, NEC, IPC and IECC." + (cArt4 ? " HOA architectural committee sign-off is also required before permit issue." : "") + (cCons ? " Local coastal, park or historic overlay rules may add design review." : "");
+        certTip = cArt4 ? "Municipal Permit + HOA Architectural Approval" : "Municipal Plan Check & Building Permit";
+        seqTip = "Plans & PE Stamp -> Zoning / Permit -> Inspections";
+        leadMin = anyExternal ? 8 : 4;
+        leadMax = anyExternal ? 16 : 8;
+        if (cArt4 || cCons) {
+          leadMin += 3;
+          leadMax += 6;
+        }
+      } else if (isFlat && anyExternal) {
+        verdictLabel = "Full Planning / Municipal Permit Required";
+        verdictCls = "pill-warn";
+        verdictTone = "is-warn";
+        verdictTitle = "Full Planning Permission + Freeholder Licence to Alter";
+        verdictSummary = "Flats and maisonettes do not benefit from UK GPDO Part 1 householder Permitted Development rights for extensions, loft conversions or conservatories. Submit a Full Planning application to the LPA and check your lease for formal freeholder Licence to Alter.";
+        certTip = "Full Planning Application + Leasehold Licence";
+        seqTip = "Freeholder Check -> Full Planning -> Building Control";
+        leadMin = 12;
+        leadMax = 18;
+      } else if (cArt4 && anyExternal) {
+        verdictLabel = "Full Planning / Municipal Permit Required";
+        verdictCls = "pill-warn";
+        verdictTone = "is-warn";
+        verdictTitle = "Full Planning Required (Article 4 Direction Active)";
+        verdictSummary = "An Article 4 Direction withdraws specific Permitted Development rights locally. Confirm the exact wording of the Direction with your LPA and submit a Householder Full Planning application before starting external alterations.";
+        certTip = "Householder Full Planning Application";
+        seqTip = "Verify Article 4 -> Full Planning -> Building Control";
+        leadMin = 10;
+        leadMax = 16;
+      } else if (jur === "uk_england") {
+        var needsFullEng = false;
+        var needsPriorEng = false;
+        var reasonsEng = [];
+
+        if (cCons && wLoft) {
+          needsFullEng = true;
+          reasonsEng.push("roof enlargements and dormers are excluded from Class B Permitted Development on Article 2(3) land (Conservation Area / AONB / National Park)");
+        }
+        if (hasExtSlider && extDepth > paExtLimit) {
+          needsFullEng = true;
+          reasonsEng.push("rear depth (" + extDepth.toFixed(1) + " m) exceeds the " + paExtLimit.toFixed(1) + " m England GPDO Class A maximum for a " + PROP_LABELS[prop].toLowerCase());
+        } else if (hasExtSlider && extDepth > stdExtLimit) {
+          if (cCons) {
+            needsFullEng = true;
+            reasonsEng.push("Larger Home Extension Prior Approval (" + stdExtLimit.toFixed(1) + " to " + paExtLimit.toFixed(1) + " m) is not available on Article 2(3) Conservation Area / AONB land");
+          } else {
+            needsPriorEng = true;
+            reasonsEng.push("rear depth (" + extDepth.toFixed(1) + " m) sits in the England GPDO Class A.1(g) Larger Home Extension band (" + stdExtLimit.toFixed(1) + " to " + paExtLimit.toFixed(1) + " m)");
+          }
+        }
+        if (wLoft && loftVol > loftLimit) {
+          needsFullEng = true;
+          reasonsEng.push("added loft volume (" + Math.round(loftVol) + " m3) exceeds the Class B cap of " + loftLimit + " m3");
+        }
+
+        if (needsFullEng) {
+          verdictLabel = "Full Planning / Municipal Permit Required";
+          verdictCls = "pill-warn";
+          verdictTone = "is-warn";
+          verdictTitle = "Householder Full Planning Application Required";
+          verdictSummary = "Full Planning Permission is triggered because " + reasonsEng.join("; ") + ". Allow 8 weeks statutory LPA determination after validation plus pre-submission design.";
+          certTip = "Householder Full Planning Application (8-week target)";
+          seqTip = "Measured CAD -> Full Planning -> Building Control";
+          leadMin = 10;
+          leadMax = 16;
+        } else if (needsPriorEng) {
+          verdictLabel = "Prior Approval (42-day scheme)";
+          verdictCls = "pill-warn";
+          verdictTone = "is-warn";
+          verdictTitle = "Larger Home Extension Prior Approval (42-Day Neighbour Scheme)";
+          verdictSummary = "Your " + extDepth.toFixed(1) + " m rear projection qualifies for the England 42-day Prior Approval Neighbour Consultation Scheme (" + stdExtLimit.toFixed(1) + " to " + paExtLimit.toFixed(1) + " m for a " + PROP_LABELS[prop].toLowerCase() + "). The LPA notifies adjoining neighbours for 21 days; if no valid objection triggers refusal, Prior Approval is granted within 42 days.";
+          certTip = "Prior Approval Notice (Class A.1(g), 42 days)";
+          seqTip = "Drawings -> 42-Day Prior Approval -> Building Control";
+          leadMin = 8;
+          leadMax = 12;
+        } else {
+          verdictLabel = "Likely Permitted Development";
+          verdictCls = "pill-pass";
+          verdictTone = "is-pass";
+          verdictTitle = anyExternal ? "Likely Permitted Development (GPDO Part 1)" : "Internal Works (Planning Normally Not Required)";
+          if (!anyExternal) {
+            verdictSummary = "Internal structural alterations, kitchen/bathroom refits and rewiring on an unlisted dwelling normally do not require planning permission, though Building Regulations sign-off" + (isFlat ? " and freeholder Licence to Alter" : "") + " remain mandatory.";
+            certTip = isFlat ? "Building Control + Leasehold Licence to Alter" : "Building Control Full Plans / Notice";
+            seqTip = "Structural / MEP Design -> Building Control -> Start";
+            leadMin = 4;
+            leadMax = 8;
+          } else {
+            verdictSummary = "Proposed dimensions fall inside standard England GPDO limits (rear depth <= " + stdExtLimit.toFixed(1) + " m" + (wLoft ? ", loft volume <= " + loftLimit + " m3" : "") + "), assuming no previous extensions exhaust the 50% curtilage allowance, eaves stay <= 3.0 m within 2 m of a boundary, and external materials match." + (cCons ? " Note: in a Conservation Area, no exterior cladding or side extensions are permitted under PD." : "");
+            certTip = "Optional Lawful Development Certificate (LDC, ~8 wks)";
+            seqTip = "CAD -> Optional LDC + Building Control -> Start";
+            leadMin = 6;
+            leadMax = 10;
+          }
+        }
+      } else {
+        /* Scotland and Wales / NI */
+        var isScotland = jur === "uk_scotland";
+        var needsFullDev = false;
+        var reasonsDev = [];
+        if (cCons && anyExternal) {
+          needsFullDev = true;
+          reasonsDev.push((isScotland ? "Scottish" : "Wales / NI") + " Conservation Area / National Park restrictions remove most householder PD rights for extensions and roof alterations");
+        }
+        if (hasExtSlider && extDepth > stdExtLimit) {
+          needsFullDev = true;
+          reasonsDev.push("rear extension depth (" + extDepth.toFixed(1) + " m) exceeds the " + stdExtLimit.toFixed(1) + " m single-storey PD limit (no England-style 42-day Prior Approval scheme applies)");
+        }
+        if (wLoft && (isScotland || loftVol > loftLimit)) {
+          needsFullDev = true;
+          reasonsDev.push(isScotland ? "dormer / roof enlargements in Scotland commonly require Householder Planning Permission alongside a Building Warrant" : "added loft volume (" + Math.round(loftVol) + " m3) exceeds the " + loftLimit + " m3 Class B cap");
+        }
+
+        if (needsFullDev) {
+          verdictLabel = "Full Planning / Municipal Permit Required";
+          verdictCls = "pill-warn";
+          verdictTone = "is-warn";
+          verdictTitle = (isScotland ? "Scottish Householder Planning + Building Warrant" : "Householder Full Planning Application Required");
+          verdictSummary = "Full Planning Permission is indicated because " + reasonsDev.join("; ") + "." + (isScotland ? " In Scotland, a Building Warrant must also be formally granted before starting any structural, extension or drainage work." : "");
+          certTip = isScotland ? "Householder Planning + Mandatory Building Warrant" : "Householder Full Planning Application";
+          seqTip = isScotland ? "Design -> Planning + Building Warrant -> Start" : "Design -> Full Planning -> Building Control";
+          leadMin = isScotland ? 12 : 10;
+          leadMax = isScotland ? 20 : 16;
+        } else {
+          verdictLabel = "Likely Permitted Development";
+          verdictCls = "pill-pass";
+          verdictTone = "is-pass";
+          verdictTitle = isScotland ? "Likely Permitted Development (Building Warrant Still Mandatory)" : "Likely Permitted Development";
+          verdictSummary = (anyExternal
+            ? "Works appear within standard " + (isScotland ? "Scottish" : "Wales / NI") + " householder PD limits (<= " + stdExtLimit.toFixed(1) + " m rear projection)."
+            : "Internal works on an unlisted property normally do not require planning permission.") +
+            (isScotland ? " Crucial Scotland rule: unlike England's Building Notice, you MUST obtain a granted Scottish Building Warrant before starting structural or extension works on site." : " Apply for a Certificate of Lawfulness for clean resale records.");
+          certTip = isScotland ? "Scottish Building Warrant (Required Before Start)" : "Certificate of Lawfulness + Building Control";
+          seqTip = isScotland ? "Drawings -> Building Warrant Approval -> Start" : "Design -> Building Control -> Start";
+          leadMin = isScotland ? 10 : 6;
+          leadMax = isScotland ? 16 : 10;
+        }
+      }
+
+      /* 2. Party Wall etc. Act 1996 Status */
+      var pwPillText = "Not triggered";
+      var pwPillCls = "pill-pass";
+      var pwShort = "Not triggered";
+      var pwNote = "";
+      var pwExtraWeeksMax = 0;
+
+      if (jur === "uk_scotland" || jur === "us_irc") {
+        pwPillText = "N/A in Scotland or US";
+        pwPillCls = "pill";
+        pwShort = "N/A (Jurisdiction)";
+        pwNote = jur === "uk_scotland"
+          ? "The Party Wall etc. Act 1996 applies only in England and Wales, not Scotland. Check Scottish title deeds, common-law mutual wall rights and your Building Warrant neighbour notifications instead."
+          : "The UK Party Wall etc. Act 1996 does not apply in the US. Check local municipal zoning setbacks, HOA CC&Rs, and any state/city underpinning or right-of-entry agreements (for example NYC DOB TPPN / adjoining-owner access).";
+      } else {
+        var walesNiCaveat = jur === "uk_wales_ni" ? " (Note: the Act applies in Wales, not Northern Ireland.)" : "";
+        if (cPartyWall && cExcavation) {
+          pwPillText = "Triggered: 2 months notice (Sec 2) + 1 month (Sec 6)";
+          pwPillCls = "pill-fail";
+          pwShort = "Sec 2 (2m) + Sec 6 (1m)";
+          pwNote = "Both Section 2 (cutting into a shared party wall for steel beam padstones / loft steels: minimum 2 months written notice) and Section 6 (excavating foundations within 3 m deeper than neighbour footings: minimum 1 month notice) are triggered. Serve formal written notices early; if an adjoining owner dissents (or fails to reply within 14 days), a surveyor Party Wall Award is required before notifiable work begins." + walesNiCaveat;
+          pwExtraWeeksMax = 6;
+          leadMin = Math.max(leadMin, 9);
+        } else if (cPartyWall) {
+          pwPillText = "Triggered: 2 months notice (Sec 2)";
+          pwPillCls = "pill-fail";
+          pwShort = "2 months (Sec 2)";
+          pwNote = "Cutting pockets for steel beam padstones, inserting flashings or removing chimney breasts on a shared party wall triggers Section 2 of the Party Wall etc. Act 1996 (minimum 2 months written notice before starting notifiable works). Neighbours have 14 days to consent or dissent to a Party Wall Award." + walesNiCaveat;
+          pwExtraWeeksMax = 6;
+          leadMin = Math.max(leadMin, 9);
+        } else if (cExcavation) {
+          pwPillText = "Triggered: 1 month notice (Sec 6)";
+          pwPillCls = "pill-warn";
+          pwShort = "1 month (Sec 6)";
+          pwNote = "Excavating extension foundations within 3 m of a neighbour's building to a deeper level (or within 6 m intersecting a 45-degree plane) triggers Section 6 of the Party Wall etc. Act 1996 (minimum 1 month written notice accompanied by foundation section drawings)." + walesNiCaveat;
+          pwExtraWeeksMax = 4;
+          leadMin = Math.max(leadMin, 6);
+        } else if ((wWall || wExt || wLoft) && !isDetached) {
+          pwPillText = "Check boundary / party wall (Sec 1 or Sec 2)";
+          pwPillCls = "pill-warn";
+          pwShort = "Check Sec 1 / Sec 2";
+          pwNote = "Because this is a " + PROP_LABELS[prop].toLowerCase() + ", verify whether your structural engineer's beam padstones bear on the shared party wall (Sec 2: 2 months notice) or whether an extension wall sits on the boundary line (Sec 1: 1 month notice) before assuming zero Party Wall notice." + walesNiCaveat;
+        } else {
+          pwPillText = "Not triggered";
+          pwPillCls = "pill-pass";
+          pwShort = "Not triggered";
+          pwNote = "No shared party wall cutting or adjacent deep excavation selected. Confirm exact boundary footing distances with your structural engineer before trenching." + walesNiCaveat;
+        }
+      }
+
+      if (anyWork && pwExtraWeeksMax > 0) {
+        leadMax += pwExtraWeeksMax;
+      }
+
+      /* 3. Building Regulations / Code Triggers */
+      var regBadges = [];
+      var regItems = [];
+      var isUS = jur === "us_irc";
+      if (isUS) {
+        if (wWall || wExt || wLoft || wCons) {
+          regBadges.push("IRC Structure & Egress");
+          regItems.push("IRC (International Residential Code): structural beam/header sizing (PE stamp where required), lateral bracing, loft stair geometry and bedroom egress windows.");
+        }
+        if (wMep || wExt || wLoft || wWall) {
+          regBadges.push("NEC (NFPA 70)");
+          regItems.push("NEC Electrical Permit: GFCI/AFCI branch circuits, bathroom wet-location luminaires, dedicated kitchen appliance circuits and panel load check.");
+        }
+        if (wMep || wExt) {
+          regBadges.push("IPC Plumbing");
+          regItems.push("IPC Plumbing & Mechanical: DWV drain slopes (1/4 in per ft), venting, backflow prevention and ASHRAE 62.2 bath/kitchen exhaust ducting.");
+        }
+        if (wExt || wLoft || wCons) {
+          regBadges.push("IECC Energy");
+          regItems.push("IECC Thermal Envelope: climate-zone roof/wall R-values, glazing U-factor/SHGC and air-sealing inspection.");
+        }
+      } else {
+        var scotPrefix = jur === "uk_scotland" ? "Scottish Technical Handbook / " : "";
+        if (wWall || wExt || wLoft || wCons) {
+          regBadges.push("Part A Structure");
+          regItems.push(scotPrefix + "Part A (Structure): chartered structural engineer calculations for steel beams, padstones, foundations, roof rafters and lateral stability.");
+        }
+        if (wWall || wLoft || wExt) {
+          regBadges.push("Part B Fire");
+          regItems.push(scotPrefix + "Part B (Fire Safety): 30-min fire protection to structural steelwork, interlinked mains smoke/heat alarms and protected escape stair for 3-storey lofts.");
+        }
+        if (wExt || wCons) {
+          regBadges.push("Part C & H Drainage");
+          regItems.push(scotPrefix + "Part C (Moisture) & Part H (Drainage): damp-proof courses, surface water soakaways and Water Authority Build-Over Agreement if within 3 m of a public sewer.");
+        }
+        if (wMep || wExt || wLoft || wCons) {
+          regBadges.push("Part F Ventilation");
+          regItems.push(scotPrefix + "Part F (Ventilation): 30 l/s hob extract, 15 l/s bathroom extract, background trickle vents and Part O overheating check for high-glazing extensions.");
+        }
+        if (wExt || wLoft || wCons || wMep) {
+          regBadges.push("Part L Thermal");
+          regItems.push(scotPrefix + "Part L (Conservation of Fuel & Power): upgraded wall/roof/floor U-values, glazing solar control (low-g) and commissioning records.");
+        }
+        if (wMep || wWall || wExt || wLoft) {
+          regBadges.push("Part P Electrical");
+          regItems.push(scotPrefix + "Part P (Electrical Safety / BS 7671): notifiable new circuits, consumer unit changes and bathroom wet zones certified by a registered Part P electrician.");
+        }
+      }
+
+      /* 4. Paint DOM */
+      if (csVerdictCard) {
+        csVerdictCard.className = "consents-verdict-card " + verdictTone;
+      }
+      if (csVerdictPill) {
+        csVerdictPill.textContent = verdictLabel;
+        csVerdictPill.className = "pill " + verdictCls;
+      }
+      if (csVerdictTitle) csVerdictTitle.textContent = verdictTitle;
+      if (csVerdictSummary) csVerdictSummary.textContent = verdictSummary;
+      if (csOutLeadTime) {
+        csOutLeadTime.textContent = anyWork ? (leadMin + " to " + leadMax + " weeks") : "0 weeks";
+      }
+      if (csOutLeadSub) {
+        csOutLeadSub.textContent = pwExtraWeeksMax > 0 ? "Incl. Party Wall / award buffer" : "Estimated statutory lead time";
+      }
+      if (csOutPwShort) csOutPwShort.textContent = pwShort;
+      if (csOutPwSub) csOutPwSub.textContent = isUS ? "US boundary / HOA checks" : "Party Wall etc. Act 1996";
+      if (csOutRegCount) {
+        csOutRegCount.textContent = regBadges.length + (isUS ? (regBadges.length === 1 ? " Code" : " Codes") : (regBadges.length === 1 ? " Part" : " Parts"));
+      }
+      if (csOutRegSub) csOutRegSub.textContent = isUS ? "IRC / NEC / IPC / IECC" : (jur === "uk_scotland" ? "Scottish Building Warrant" : "Building Regulations triggers");
+
+      if (csPwPill) {
+        csPwPill.innerHTML = '<span class="pill ' + pwPillCls + '">' + escCsHtml(pwPillText) + "</span>";
+      }
+      if (csCertTip) csCertTip.textContent = certTip;
+      if (csSeqTip) csSeqTip.textContent = seqTip;
+      if (csPwNote) csPwNote.textContent = pwNote;
+
+      if (csRegsTitle) {
+        csRegsTitle.textContent = isUS ? "US Building & Trade Code Triggers" : (jur === "uk_scotland" ? "Scottish Building Warrant & Technical Standards" : "UK Building Regulations Triggers");
+      }
+      if (csRegsAuth) {
+        csRegsAuth.textContent = isUS ? "Local Building Dept" : (jur === "uk_scotland" ? "Local Authority Verifier" : "Building Control / RBCA");
+      }
+      if (csRegBadges) {
+        csRegBadges.innerHTML = regBadges.length
+          ? regBadges.map(function (b) { return '<span class="pill">' + escCsHtml(b) + "</span>"; }).join("")
+          : '<span class="pill">None selected</span>';
+      }
+      if (csRegList) {
+        csRegList.innerHTML = regItems.length
+          ? regItems.map(function (item) { return "<li>" + escCsHtml(item) + "</li>"; }).join("")
+          : "<li>Select one or more renovation works above to list applicable Building Regulations or code parts.</li>";
+      }
+
+      /* 5. Copyable Architect / LPA Pre-Brief */
+      if (csBriefOut) {
+        var constraintsList = [];
+        if (cListed) constraintsList.push("Listed building / Historic district");
+        if (cCons) constraintsList.push("Conservation Area / AONB / National Park");
+        if (cArt4) constraintsList.push("Article 4 Direction / HOA review");
+        if (cPartyWall) constraintsList.push("Cutting into shared party wall (beam padstones)");
+        if (cExcavation) constraintsList.push("Excavating within 3 m of neighbour");
+
+        var brief = [
+          "ROOM BY ROOM STATUTORY CONSENTS PRE-BRIEF (PRE-SCREENING GUIDE ONLY, NOT LEGAL OR STATUTORY PLANNING ADVICE)",
+          "Jurisdiction: " + JUR_LABELS[jur] + " | Property type: " + PROP_LABELS[prop],
+          "Proposed works: " + (worksList.length ? worksList.join("; ") : "None selected"),
+          "Site & boundary constraints: " + (constraintsList.length ? constraintsList.join("; ") : "None flagged"),
+          "Indicated planning route: " + verdictLabel + " (" + certTip + ")",
+          "Party Wall etc. Act 1996 status: " + pwPillText,
+          "Building Regulations / Code triggers: " + (regBadges.length ? regBadges.join(", ") : "None"),
+          "Estimated statutory lead time: " + (anyWork ? leadMin + " to " + leadMax + " weeks" : "N/A") + " (" + seqTip + ")",
+          "Verification action: Please confirm property planning history (any removed PD rights or prior extensions), exact local LPA/municipal constraints, drainage build-over needs and formal fee schedule before we submit or start works."
+        ];
+        csBriefOut.textContent = brief.join("\n");
+      }
+    }
+
+    consentsApp.addEventListener("input", updateConsents);
+    consentsApp.addEventListener("change", updateConsents);
+    updateConsents();
+  }
 })();

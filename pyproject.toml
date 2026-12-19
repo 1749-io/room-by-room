@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "room-by-room"
-version = "2.2.0"
-description = "Open-source AI home renovation toolkit: parametric floor plans, verified FreeCAD/Blender geometry, live 3D studio, and trade handover packs."
+version = "2.3.0"
+description = "Open-source AI home renovation toolkit and MCP server: parametric 2D/3D/IFC4 BIM floor plans, verified FreeCAD/Blender geometry, ergonomics, MEP, physics pre-checks, and live 3D studio."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -14,24 +14,31 @@ authors = [
     { name = "1749", email = "hello@1749.io" },
 ]
 keywords = [
-    "home-renovation",
-    "ai-agents",
+    "ifc4",
+    "bim",
+    "mcp-server",
+    "renovations",
+    "floor-plan",
     "freecad",
     "blender",
+    "home-renovation",
+    "ai-agents",
     "mcp",
     "architecture",
     "interior-design",
-    "floor-plan",
     "cad",
-    "bim",
 ]
 classifiers = [
     "Development Status :: 4 - Beta",
+    "Environment :: Console",
     "Intended Audience :: End Users/Desktop",
     "Intended Audience :: Developers",
+    "Operating System :: OS Independent",
     "Programming Language :: Python :: 3",
     "Programming Language :: Python :: 3.11",
     "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Graphics :: 3D Modeling",
     "Topic :: Scientific/Engineering :: Visualization",
 ]
 dependencies = []
@@ -76,6 +83,7 @@ Homepage = "https://roombyroom.1749.io/"
 Repository = "https://github.com/1749-io/room-by-room"
 Documentation = "https://roombyroom.1749.io/guides/start.html"
 Issues = "https://github.com/1749-io/room-by-room/issues"
+Changelog = "https://github.com/1749-io/room-by-room/releases"
 
 [project.scripts]
 room-by-room = "room_by_room.cli:main"
@@ -83,6 +91,31 @@ room-by-room-mcp = "room_by_room.mcp_server:main"
 
 [tool.setuptools]
 py-modules = ["house"]
+include-package-data = false
+packages = [
+    "room_by_room",
+    "room_by_room.parametric",
+    "room_by_room.physics",
+    "room_by_room.studio",
+    "room_by_room._bundled.room_assets",
+    "room_by_room._bundled.examples",
+    "room_by_room._bundled.templates",
+    "room_by_room._bundled.templates.house",
+    "room_by_room._bundled.brand",
+    "tools",
+]
 
-[tool.setuptools.packages.find]
-include = ["room_by_room*", "tools*"]
+[tool.setuptools.package-dir]
+"" = "."
+"room_by_room._bundled.room_assets" = "skills/blender-interiors/scripts/room_assets"
+"room_by_room._bundled.examples" = "examples/parametric-demo"
+"room_by_room._bundled.templates" = "templates"
+"room_by_room._bundled.templates.house" = "templates/house"
+"room_by_room._bundled.brand" = "docs/brand"
+
+[tool.setuptools.package-data]
+"room_by_room._bundled.room_assets" = ["catalogue.json"]
+"room_by_room._bundled.examples" = ["*.json"]
+"room_by_room._bundled.templates" = ["*.md", "*.csv"]
+"room_by_room._bundled.templates.house" = ["*.md", "*.csv"]
+"room_by_room._bundled.brand" = ["room-by-room.svg"]

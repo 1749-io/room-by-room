@@ -1,0 +1,92 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pypi-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    name: Build and smoke-test distributions
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.12'
+
+      - name: Install packaging build and verification tools
+        run: python -m pip install --upgrade "setuptools>=77" build twine
+
+      - name: Build sdist and wheel
+        run: python -m build --outdir dist
+
+      - name: Validate package metadata with twine
+        run: python -m twine check --strict dist/*
+
+      - name: Smoke-test installed wheel outside repository checkout
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -m venv "$RUNNER_TEMP/smoke-venv"
+          "$RUNNER_TEMP/smoke-venv/bin/python" -m pip install --no-deps dist/*.whl
+          mkdir -p "$RUNNER_TEMP/smoke-cwd"
+          cd "$RUNNER_TEMP/smoke-cwd"
+          "$RUNNER_TEMP/smoke-venv/bin/room-by-room" --help
+          "$RUNNER_TEMP/smoke-venv/bin/room-by-room" doctor --json
+          "$RUNNER_TEMP/smoke-venv/bin/room-by-room" assets --json
+          "$RUNNER_TEMP/smoke-venv/bin/python" -c "
+          import json
+          from room_by_room import _pkgdata
+
+          assert not _pkgdata.is_repo_checkout(), 'Expected isolated wheel install'
+          cat_path = _pkgdata.find_asset_catalogue()
+          catalogue = json.loads(cat_path.read_text(encoding='utf-8'))
+          assert len(catalogue.get('assets', {})) >= 54, cat_path
+          examples_dir = _pkgdata.find_parametric_examples_dir()
+          assert len(list(examples_dir.glob('*.json'))) >= 6, examples_dir
+          templates_dir = _pkgdata.find_templates_dir()
+          assert (templates_dir / 'room.md').is_file(), templates_dir
+          assert (templates_dir / 'house' / 'brief.md').is_file(), templates_dir
+          print('Wheel smoke test passed:', cat_path, examples_dir, templates_dir)
+          "
+
+      - name: Upload built distributions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: python-package-distributions
+          path: dist/
+
+  publish:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/p/room-by-room
+    permissions:
+      id-token: write
+    steps:
+      - name: Download built distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: python-package-distributions
+          path: dist/
+
+      - name: Publish distributions to PyPI via Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          skip-existing: true
