@@ -19,7 +19,7 @@ from room_by_room import house_checklist, house_revisions as revisions
 from room_by_room import units as units_mod
 
 PROTOCOL_VERSION = "2024-11-05"
-SERVER_INFO = {"name": "room-by-room", "version": "2.1.0"}
+SERVER_INFO = {"name": "room-by-room", "version": "2.2.0"}
 
 ASSET_CATALOGUE_PATH = (
     Path(__file__).resolve().parents[1]
@@ -290,6 +290,54 @@ TOOLS: list[dict[str, Any]] = [
                 "output_spec_path": {"type": "string", "description": "Optional path to write best_spec JSON."},
                 "svg_path": {"type": "string", "description": "Optional path to write the before/after comparison SVG."},
             },
+        },
+    },
+    {
+        "name": "export_ifc4",
+        "description": "Export a standards-compliant ISO-10303-21 IFC4 BIM file (.ifc) with spaces, walls, openings, doors, windows and furnishing elements from any house_spec JSON with zero third-party dependencies.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec": {"type": "object", "description": "Parametric house_spec v1 object."},
+                "spec_path": {"type": "string", "description": "Alternative path to a JSON spec file."},
+                "output_path": {"type": "string", "description": "Optional destination .ifc file path."},
+                "include_text": {"type": "boolean", "description": "Include raw STEP text in response (default true when output_path is omitted)."},
+            },
+        },
+    },
+    {
+        "name": "parse_listing_dimensions",
+        "description": "Parse pasted UK Rightmove/Zoopla, US Zillow/Redfin or EU property listing room dimensions into a valid multi-room house_spec v1 JSON with explicit cad_assumptions for missing wall thicknesses, door swings and bay qualifiers.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "text": {"type": "string", "description": "Raw property listing room dimension text or Markdown table."},
+                "house_name": {"type": "string", "description": "Project alias (default 'Parsed Property')."},
+                "market": {"type": "string", "enum": ["UK", "US", "EU", "CA", "AU"]},
+                "units": {"type": "string", "enum": ["metric", "imperial"]},
+                "add_starter_furniture": {"type": "boolean", "description": "Add scaled starter furniture inside parsed rooms (default true)."},
+                "output_spec_path": {"type": "string", "description": "Optional path to write the generated house_spec JSON."},
+            },
+            "required": ["text"],
+        },
+    },
+    {
+        "name": "render_blender_cutaway",
+        "description": "Render an architectural isometric dollhouse cutaway PNG of any house_spec JSON via headless Blender (using the 54-asset room library), or generate the deterministic Blender script when script_only is true.",
+        "inputSchema": {
+            "type": "object",
+            "properties": {
+                "spec": {"type": "object", "description": "Parametric house_spec v1 object."},
+                "spec_path": {"type": "string", "description": "Alternative path to a JSON spec file."},
+                "output_png": {"type": "string", "description": "Output PNG file path."},
+                "camera_angle": {"type": "string", "enum": ["iso_se", "iso_sw", "iso_ne", "iso_nw", "top_down"]},
+                "width": {"type": "integer", "description": "Image width in pixels (default 1280)."},
+                "height": {"type": "integer", "description": "Image height in pixels (default 800)."},
+                "samples": {"type": "integer", "description": "EEVEE/Cycles samples (default 16)."},
+                "output_blend": {"type": "string", "description": "Optional path to also save the .blend file."},
+                "script_only": {"type": "boolean", "description": "Generate the deterministic Blender Python script without invoking Blender."},
+            },
+            "required": ["output_png"],
         },
     },
 ]
@@ -663,6 +711,92 @@ class RoomByRoomMCPServer:
                 svg_dest.write_text(optimiser.render_optimisation_svg(result), encoding="utf-8")
                 result["svg_written"] = str(svg_dest)
             return result
+
+        if name == "export_ifc4":
+            from room_by_room.parametric.ifc4 import export_ifc4, validate_ifc_step
+
+            if "spec" in args and args["spec"] is not None:
+                spec = args["spec"]
+            elif args.get("spec_path"):
+                spec = json.loads(Path(args["spec_path"]).read_text(encoding="utf-8-sig"))
+            else:
+                raise ValueError("Supply either 'spec' or 'spec_path'")
+            out_path = Path(args["output_path"]).resolve() if args.get("output_path") else None
+            res = export_ifc4(spec, out_path)
+            validation = validate_ifc_step(res["ifc_text"])
+            include_text = args.get("include_text")
+            if include_text is None:
+                include_text = out_path is None
+            payload = {
+                "schema": res["schema"],
+                "project_name": res["project_name"],
+                "output_path": res["output_path"],
+                "counts": res["counts"],
+                "valid": validation["valid"],
+                "caveat": res["caveat"],
+            }
+            if include_text:
+                payload["ifc_text"] = res["ifc_text"]
+            return payload
+
+        if name == "parse_listing_dimensions":
+            from room_by_room import intake
+
+            res = intake.parse_listing_text(
+                args["text"],
+                house_name=args.get("house_name", "Parsed Property"),
+                market=args.get("market", "UK"),
+                unit_system=args.get("units"),
+                add_starter_furniture=bool(args.get("add_starter_furniture", True)),
+            )
+            if args.get("output_spec_path"):
+                spec_dest = Path(args["output_spec_path"]).resolve()
+                spec_dest.parent.mkdir(parents=True, exist_ok=True)
+                spec_dest.write_text(json.dumps(res["spec"], indent=2) + "\n", encoding="utf-8")
+                res["spec_written"] = str(spec_dest)
+            return res
+
+        if name == "render_blender_cutaway":
+            from room_by_room.parametric.render_blender import generate_cutaway_script, render_cutaway
+
+            if "spec" in args and args["spec"] is not None:
+                spec = args["spec"]
+            elif args.get("spec_path"):
+                spec = json.loads(Path(args["spec_path"]).read_text(encoding="utf-8-sig"))
+            else:
+                raise ValueError("Supply either 'spec' or 'spec_path'")
+            camera = args.get("camera_angle", "iso_se")
+            width = int(args.get("width", 1280))
+            height = int(args.get("height", 800))
+            samples = int(args.get("samples", 16))
+            out_png = Path(args["output_png"]).resolve()
+            out_blend = Path(args["output_blend"]).resolve() if args.get("output_blend") else None
+            if args.get("script_only"):
+                script = generate_cutaway_script(
+                    spec,
+                    out_png,
+                    width=width,
+                    height=height,
+                    samples=samples,
+                    camera_angle=camera,
+                    output_blend=out_blend,
+                )
+                return {
+                    "script_only": True,
+                    "output_png": str(out_png),
+                    "camera_angle": camera,
+                    "script_length": len(script),
+                    "script": script,
+                }
+            return render_cutaway(
+                spec,
+                out_png,
+                width=width,
+                height=height,
+                samples=samples,
+                camera_angle=camera,
+                output_blend=out_blend,
+            )
 
         raise ValueError(f"Unknown tool: {name}")
 

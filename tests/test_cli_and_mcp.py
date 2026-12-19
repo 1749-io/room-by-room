@@ -222,7 +222,7 @@ class MCPServerTests(unittest.TestCase):
             stdout = io.StringIO()
             server.serve_stdio(stdin=stdin, stdout=stdout)
             raw_resps = {r["id"]: r["result"] for r in map(json.loads, stdout.getvalue().splitlines())}
-            self.assertEqual(len(raw_resps[1]["tools"]), 19)
+            self.assertEqual(len(raw_resps[1]["tools"]), 22)
             mep_res = json.loads(raw_resps[2]["content"][0]["text"])
             opt_res = json.loads(raw_resps[3]["content"][0]["text"])
             self.assertTrue(mep_svg.is_file())
@@ -240,6 +240,56 @@ class MCPServerTests(unittest.TestCase):
                 buf.seek(0)
                 cli.main(["optimise", str(maple_path)])
                 self.assertGreater(json.loads(buf.getvalue())["route_gain_mm"], 200)
+            finally:
+                cli.sys.stdout = old
+
+    def test_mcp_and_cli_ifc4_listing_and_cutaway(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = mcp_server.RoomByRoomMCPServer(houses_dir=Path(tmp) / "houses")
+            maple_path = Path(__file__).resolve().parents[1] / "examples/parametric-demo/maple-cottage-fixed.json"
+            ifc_path = Path(tmp) / "maple.ifc"
+            parsed_spec = Path(tmp) / "parsed.json"
+            png_path = Path(tmp) / "cutaway.png"
+            listing_text = (
+                "Kitchen/Diner 15' 6\" x 11' 2\" (4.72m x 3.40m)\n"
+                "Living Room 14' 3\" x 12' 0\" into bay\n"
+                "Bathroom 2.40m x 1.95m\n"
+            )
+            reqs = [
+                {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {
+                    "name": "export_ifc4",
+                    "arguments": {"spec_path": str(maple_path), "output_path": str(ifc_path)},
+                }},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
+                    "name": "parse_listing_dimensions",
+                    "arguments": {"text": listing_text, "house_name": "Oak Terrace", "market": "UK", "output_spec_path": str(parsed_spec)},
+                }},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
+                    "name": "render_blender_cutaway",
+                    "arguments": {"spec_path": str(maple_path), "output_png": str(png_path), "script_only": True},
+                }},
+            ]
+            stdin = io.StringIO("\n".join(json.dumps(r) for r in reqs) + "\n")
+            stdout = io.StringIO()
+            server.serve_stdio(stdin=stdin, stdout=stdout)
+            resps = {r["id"]: json.loads(r["result"]["content"][0]["text"]) for r in map(json.loads, stdout.getvalue().splitlines())}
+            self.assertTrue(ifc_path.is_file())
+            self.assertTrue(resps[1]["valid"])
+            self.assertEqual(resps[1]["schema"], "IFC4")
+            self.assertTrue(parsed_spec.is_file())
+            self.assertEqual(resps[2]["rooms_parsed"], 3)
+            self.assertTrue(resps[3]["script_only"])
+            self.assertIn("bpy", resps[3]["script"])
+            buf = io.StringIO()
+            old = cli.sys.stdout
+            cli.sys.stdout = buf
+            try:
+                cli.main(["ifc", str(maple_path), "--output", str(Path(tmp) / "cli.ifc")])
+                self.assertTrue(json.loads(buf.getvalue())["valid"])
+                buf.truncate(0)
+                buf.seek(0)
+                cli.main(["parse-listing", "--text", listing_text, "--market", "UK"])
+                self.assertEqual(json.loads(buf.getvalue())["rooms_parsed"], 3)
             finally:
                 cli.sys.stdout = old
 
