@@ -1,0 +1,3 @@
+interface:
+  display_name: "Parametric Floorplan"
+  short_description: "Compile floor plans and listings into validated 2D/3D specs, route checks, Studio exports, and FreeCAD/Blender builders"
