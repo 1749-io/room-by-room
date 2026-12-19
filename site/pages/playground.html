@@ -7,7 +7,7 @@
     </nav>
     <div class="eyebrow">100% Client-Side Browser Tools · Zero Server Upload</div>
     <h1>Room Clearance Sandbox, Floor Plan Tracer, Beam, Budget &amp; MEP Calculators</h1>
-    <p class="lead">Test furniture, door swings, one-click layout optimisation and 1,500 mm wheelchair turning circles in real time, trace and calibrate any Rightmove or Zillow floor plan image privately in your browser, generate tailored AI agent prompts, run trial steel beam deflection checks, model multi-market renovation budgets, and size room lighting, bathroom IP wet zones and extract fans.</p>
+    <p class="lead">Test furniture, door swings, one-click layout optimisation and 1,500 mm wheelchair turning circles in real time, trace and calibrate any property listing floor plan image privately in your browser, generate tailored AI agent prompts, run trial steel beam deflection checks, model multi-market renovation budgets, and size room lighting, bathroom IP wet zones and extract fans.</p>
     <div class="btn-row" style="margin-top:1.1rem;">
       <a class="btn btn-primary btn-sm" href="#clearance-sandbox">1A. Clearance Sandbox</a>
       <a class="btn btn-accent btn-sm" href="#floor-plan-tracer" data-open-tracer>1B. Floor Plan Tracer</a>
@@ -38,7 +38,7 @@
       </button>
       <button type="button" class="tool-tab-btn" role="tab" id="tab-tracer" aria-controls="panel-tracer" aria-selected="false">
         <strong>Tool 1B · Floor Plan Image Tracer &amp; Calibrator</strong>
-        <small>Drop any Rightmove/Zillow PNG/JPG, calibrate mm/px &amp; export house_spec.json privately</small>
+        <small>Drop any floor plan PNG/JPG, calibrate mm/px &amp; export house_spec.json privately</small>
       </button>
     </div>
 
@@ -89,13 +89,13 @@
 
           <div class="listing-importer">
             <button type="button" class="btn btn-secondary btn-sm listing-toggle-btn" id="sb-listing-toggle" aria-expanded="false" aria-controls="sb-listing-panel">
-              <span>Paste Listing Dimensions (Rightmove / Zillow / EU)</span>
+              <span>Paste Listing Dimensions (UK / US / EU)</span>
               <span class="listing-toggle-caret" aria-hidden="true">+</span>
             </button>
             <div class="listing-panel" id="sb-listing-panel" hidden>
               <div class="listing-panel-head">
                 <label for="sb-listing-input">Paste estate-agent room text</label>
-                <button type="button" class="btn btn-ghost btn-sm" id="sb-listing-example">Try Rightmove Example</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="sb-listing-example">Try Listing Example</button>
               </div>
               <textarea id="sb-listing-input" rows="3" placeholder="Kitchen/Diner 15' 6&quot; x 11' 2&quot; (4.72m x 3.40m)&#10;Lounge 14' 3&quot; x 12' 0&quot;"></textarea>
               <div class="btn-row">
@@ -181,7 +181,7 @@
     <div id="panel-tracer" role="tabpanel" aria-labelledby="tab-tracer" hidden>
       <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;">
         <span class="privacy-badge">Private by design · Your floor plan stays in your browser (zero upload)</span>
-        <span style="font-size:0.86rem;color:var(--muted);">Works with Rightmove, Zillow, Redfin, estate-agent PDF screenshots or hand sketches.</span>
+        <span style="font-size:0.86rem;color:var(--muted);">Works with property listing floor plans, estate-agent PDF screenshots, survey drawings or hand sketches.</span>
       </div>
 
       <div class="tracer-shell" id="floor-plan-tracer-app">
@@ -367,7 +367,7 @@
         <div class="control-group">
           <label for="pg-input">Starting material</label>
           <select id="pg-input">
-            <option value="Property listing floor plan and photographs (Rightmove / Zillow)">Property listing floor plan &amp; photos (Rightmove / Zillow)</option>
+            <option value="Property listing floor plan and photographs">Property listing floor plan &amp; photos</option>
             <option value="Calibrated house_spec.json exported from the Browser Floor Plan Tracer">Calibrated house_spec.json from Browser Floor Plan Tracer</option>
             <option value="Measured hand sketch with room dimensions and door swings">Hand-drawn sketch with tape-measured walls</option>
             <option value="Architect PDF plan or existing FreeCAD / IFC model">Existing PDF drawing, FreeCAD or IFC4 file</option>

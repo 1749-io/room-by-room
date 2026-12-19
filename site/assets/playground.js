@@ -2071,7 +2071,7 @@
       off.height = 680;
       var c = off.getContext("2d");
 
-      /* Crisp Rightmove / estate-agent style 2-room floor plan */
+      /* Crisp estate-agent style 2-room floor plan */
       c.fillStyle = "#ffffff";
       c.fillRect(0, 0, 1000, 680);
 
@@ -2481,7 +2481,7 @@
         trCtx.fillStyle = "#163c32";
         trCtx.font = "600 16px 'Fraunces', Georgia, serif";
         trCtx.textAlign = "center";
-        trCtx.fillText("Drop a Rightmove / Zillow floor plan image here", cssW / 2, cssH / 2 - 12);
+        trCtx.fillText("Drop a floor plan image or sketch here", cssW / 2, cssH / 2 - 12);
         trCtx.fillStyle = "#4a5d54";
         trCtx.font = "500 13px 'Plus Jakarta Sans', sans-serif";
         trCtx.fillText('Or click "Load Sample Floor Plan" above to try calibration in 1 click', cssW / 2, cssH / 2 + 14);
