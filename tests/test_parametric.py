@@ -166,6 +166,7 @@ class CompileAllExamplesTests(unittest.TestCase):
             "plan_svg",
             "viewer_3d_html",
             "scene_gltf",
+            "model_ifc",
             "routes_json",
             "freecad_script",
             "blender_script",

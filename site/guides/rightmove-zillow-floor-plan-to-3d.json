@@ -1,0 +1,84 @@
+{
+  "slug": "rightmove-zillow-floor-plan-to-3d",
+  "title": "Turn a Rightmove, Zoopla, Zillow or Redfin Floor Plan into a Measured 3D Model Before Making an Offer",
+  "meta_title": "Rightmove, Zoopla, Zillow & Redfin Floor Plan to 3D Model | Room by Room",
+  "description": "Convert a Rightmove, Zoopla, Zillow or Redfin listing floor plan and room dimension table into a 2D/3D model before bidding, spot max/into-bay traps and plan your second viewing.",
+  "category": "Workflow",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/existing-plan.jpg",
+  "hero_alt": "Measured existing ground-floor architectural CAD plan reconstructed from a property listing with recorded walls and doorway widths",
+  "hero_caption": "Converting an estate-agent floor plan into a millimetre-checked 2D and 3D model before submitting an offer exposes pinched doorways and bay-window illusions early.",
+  "summary": "Estate-agent floor plans on Rightmove, Zoopla, Zillow and Redfin look generous on a phone screen until a dining table hits a chimney breast or an inward door leaf clips the sofa. Convert listing dimensions into a measured 2D/3D model before bidding, spot 'max' and 'into bay' traps, log cad-assumptions.csv and take the one deciding measurement on your second viewing.",
+  "howto_total_time": "PT25M",
+  "howto_steps": [
+    {
+      "name": "Save the raw listing floor plan, room table and photos locally",
+      "text": "Archive the Rightmove, Zoopla, Zillow or Redfin brochure PDF, floor-plan image and room photographs unchanged inside your private local house folder."
+    },
+    {
+      "name": "Parse room dimensions into the browser sandbox or house_spec.json",
+      "text": "Paste estate-agent text (imperial ft-in or metric m/cm) into the Playground Listing Importer or trace the floor plan image privately with zero upload."
+    },
+    {
+      "name": "Audit 'max', 'into bay' and 'narrowing to' measurement traps",
+      "text": "Subtract chimney breast projections, bay window tapers, radiators and door swings from headline room dimensions before testing real furniture."
+    },
+    {
+      "name": "Log every provisional span and tolerance in cad-assumptions.csv",
+      "text": "Record the listing basis, expected tolerance band and affected clearance check for each unmeasured wall so estimates never masquerade as survey facts."
+    },
+    {
+      "name": "Take the single deciding measurement on your second viewing",
+      "text": "Use a pocket laser measure to capture the one wall-to-architrave or doorway clear width that flips whether your preferred layout passes before making an offer."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-listing-dimensions-mislead",
+      "heading": "Why Rightmove, Zoopla, Zillow and Redfin floor plans mislead furniture fit",
+      "body_html": "<p>Buyers routinely fall for a property from wide-angle photos and a tidy marketing floor plan drawn for web clarity, not architectural tolerance. Almost every brochure warns that dimensions are approximate, yet buyers still bid assuming a 2.0 m dining table or 1.8 m island will drop straight in.</p><p>Turn any listing table into a live clearance check in under two minutes with zero cloud uploads. Open the <a href=\"{{root}}playground/index.html#clearance-sandbox\">Interactive Clearance Sandbox</a>, click <strong>Paste Listing Dimensions</strong> and paste raw Rightmove, Zoopla, Zillow or European text such as <code>Kitchen/Diner 15' 6\" x 11' 2\" (4.72m x 3.40m)</code>. One click resizes the sandbox to exact millimetres, checks door swings and pulled-back chairs, and copies a multi-room <code>house_spec.json</code>. Working from a floor-plan screenshot instead? Drop it privately into the <a href=\"{{root}}playground/index.html#floor-plan-tracer\">Browser Floor Plan Image Tracer</a> to calibrate <code>mm/px</code> locally.</p>"
+    },
+    {
+      "id": "five-estate-agent-traps",
+      "heading": "1. Five estate-agent measurement traps that shrink real rooms",
+      "body_html": "<p>Two rooms can print the exact same headline area on a listing while behaving completely differently once furniture arrives. Always screen a listing table for these five classic distortions:</p><div class=\"table-wrap\"><table><thead><tr><th>Listing phrase or omission</th><th>What the surveyor actually measured</th><th>Hidden clearance loss</th><th>How to model it safely</th></tr></thead><tbody><tr><td><code>4.72m x 3.40m max</code></td><td>Longest wall-to-alcove span, ignoring chimney breasts or piers</td><td>350 to 480 mm lost on main wall</td><td>Subtract 400 mm provisional breast projection and log in <code>cad-assumptions.csv</code></td></tr><tr><td><code>14' 6\" into bay</code></td><td>Includes trapezoidal front bay window where walls angle inward</td><td>600 to 900 mm unusable by square sofas</td><td>Model the rectangular main room separately from the bay recess</td></tr><tr><td><code>narrowing to 2.10m</code></td><td>L-shaped pinch beside staircase bulkhead or under-stairs WC</td><td>Pinches walking routes below 850 mm</td><td>Trace exact L-polygon in Tool 1B rather than one big rectangle</td></tr><tr><td>Unlabelled wall fittings</td><td>Radiators, boiler cupboards, pipe boxing and deep window reveals</td><td>110 to 220 mm stolen off usable wall</td><td>Cross-check listing photos wall by wall and mark every radiator</td></tr><tr><td>Imperial / metric rounding</td><td>3-inch rounding on UK/US tables or 2 to 5% smartphone LiDAR drift</td><td>75 to 180 mm drift across a room</td><td>Hold +/- 100 mm tolerance band until laser-checked on site</td></tr></tbody></table></div><p>Notice how quickly small errors compound. A room listed at 3.40 m wide looks comfortable for a 950 mm dining table with chairs on both sides, yet subtracting a 380 mm chimney breast on one wall and a 130 mm radiator opposite leaves only 2.89 m clear: barely enough to squeeze past an occupied seat carrying shopping.</p><figure><img src=\"{{root}}3d-gallery/maple-cottage/plan.svg\" width=\"1280\" height=\"880\" loading=\"lazy\" alt=\"Compiled 2D CAD floor plan of Maple Cottage highlighting a 617 mm pinched carrying-shopping route beside a sideboard\"><figcaption>In Maple Cottage, a room that looks spacious on a listing still pinches to 617 mm beside one misplaced sideboard once real chair pull-backs and open door leaves are drawn.</figcaption></figure>"
+    },
+    {
+      "id": "logging-cad-assumptions",
+      "heading": "2. Log provisional dimensions in cad-assumptions.csv before you bid",
+      "body_html": "<p>Treating guessed listing numbers as hard facts derails early layouts. Room by Room separates untouched listing files (archived in <code>source/original-brief/</code> and indexed in <code>sources.csv</code>) from editable provisional geometry tracked in <code>cad-assumptions.csv</code>.</p><p>Each row in <code>cad-assumptions.csv</code> records the assumed dimension (for example, east-wall chimney breast depth), working value (<code>400 mm</code>), uncertainty range (<code>320 to 480 mm</code>), affected clearance check and site measurement that closes it. Compiling that provisional <code>house_spec.json</code> into a 2D SVG, 3D WebGL viewer and IFC4 model immediately flags which clearances sit on a knife-edge.</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"rm-cli-1\">Copy</button><pre><code id=\"rm-cli-1\"># Parse pasted Rightmove/Zillow room lines straight into a house_spec.json\npython -m room_by_room.cli parse-listing --house-name \"Briar Terrace\" --text \"Kitchen/Diner 15' 6\\\" x 11' 2\\\" (4.72m x 3.40m); Lounge 14' 3\\\" x 12' 0\\\"\" --output-spec ./briar-spec.json\n\n# Compile the provisional spec into 2D SVG, 3D viewer, IFC4 BIM and ergonomic audit\npython -m room_by_room.cli compile ./briar-spec.json --output ./briar-provisional\npython -m room_by_room.cli audit ./briar-spec.json --svg ./briar-ergonomics.svg\npython -m room_by_room.cli studio ./briar-provisional --open</code></pre></div>"
+    },
+    {
+      "id": "the-single-second-viewing-measurement",
+      "heading": "3. The one deciding measurement to take on a second viewing",
+      "body_html": "<p>Second viewings last 15 to 20 minutes while an agent waits in the hall. Rather than attempting a full survey, use your provisional 3D model to identify the <strong>single deciding measurement</strong> whose worst-case value would break your layout or trigger structural steelwork:</p><ul><li><strong>Wall-to-architrave width beside a doorway:</strong> Decides whether a 600 mm tall kitchen unit, fridge or sofa clears the door casing.</li><li><strong>Chimney-face to opposite plaster wall:</strong> Decides whether a 900 mm dining table, two 520 mm chair zones and an 850 mm walkway fit without chimney removal.</li><li><strong>Existing structural doorway clear width:</strong> In <a href=\"{{root}}case-studies/ryecroft-road/index.html\">Ryecroft Road</a>, measuring 756 mm (below the 825 mm target) flagged immediately that widening to 895 mm required a trial beam check.</li><li><strong>Kitchen window-sill height:</strong> A 780 mm period sill blocks standard 900 mm worktops unless raised.</li></ul><figure><img src=\"{{root}}assets/ryecroft/door-choice.jpg\" width=\"1500\" height=\"945\" loading=\"lazy\" alt=\"Side-by-side CAD comparison showing a pinched 756 mm kitchen doorway versus a widened 895 mm clear route\"><figcaption>One five-second laser reading across the kitchen doorway exposes whether daily carrying-shopping routes fit as built or require structural alteration.</figcaption></figure><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Pre-Offer Listing Audit Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"rm-prompt-1\">Copy</button><blockquote id=\"rm-prompt-1\">Start a provisional pre-offer study for Briar Terrace from this Rightmove listing text and floor plan screenshot. Parse all imperial and metric room dimensions into house_spec.json, highlight every 'max', 'into bay' or 'narrowing to' trap, log wall thicknesses, radiators and chimney projections in cad-assumptions.csv, test whether a 1,800 x 900 mm dining table leaves 850 mm clear passage with chairs pulled out, and give me the single deciding laser measurement for tomorrow's second viewing.</blockquote></div>"
+    }
+  ],
+  "checklist": [
+    "Original Rightmove, Zoopla, Zillow or Redfin floor plan, room table and photos archived unchanged locally",
+    "Room dimensions parsed into house_spec.json or traced privately in the browser with zero server upload",
+    "Every 'max', 'into bay', 'narrowing to' and radiator/chimney projection flagged against listing photographs",
+    "All unmeasured wall thicknesses, ceiling heights and tolerances recorded in cad-assumptions.csv",
+    "Occupied furniture, chair pull-backs (520 mm) and 850 mm carrying routes tested before submitting an offer",
+    "Top 1 to 3 deciding measurements taken with a pocket laser measure on the second viewing and re-checked"
+  ],
+  "faqs": [
+    {
+      "q": "How accurate are Rightmove, Zoopla, Zillow and Redfin floor plans for checking furniture fit?",
+      "a": "Listing floor plans are usually within 2 to 5 percent on clear rectangular spans, which is accurate enough to rule out obvious dead ends before bidding. However, 'max' and 'into bay' labels routinely overstate usable width by 350 to 900 mm, so always check listing photos for chimney breasts and radiators and verify deciding spans on a second viewing."
+    },
+    {
+      "q": "What does 'max' or 'into bay' mean on a UK estate-agent room dimension?",
+      "a": "'Max' means the surveyor measured into the deepest recess, such as an alcove beside a chimney breast or an entrance lobby, rather than the narrowest wall-to-wall span. 'Into bay' includes the projecting bay window depth, which tapers at the sides and rarely accepts a full-width sofa or sideboard."
+    },
+    {
+      "q": "What if a listing mixes feet and inches with metres or European comma decimals?",
+      "a": "Paste the raw lines straight into Tool 1A's Paste Listing Dimensions drawer in the Playground. It parses imperial feet and inches (15' 6\" x 11' 2\"), metres (4.72m x 3.40m), centimetres, millimetres and European comma decimals (3,85m x 3,20m), preferring explicit metric readings when both appear on one line."
+    },
+    {
+      "q": "What is the best tool to take on a 15-minute second viewing?",
+      "a": "Bring a pocket laser distance measure and a printed 3-line viewing checklist derived from cad-assumptions.csv. A laser takes wall-to-chimney, doorway clear width and window-sill height readings quietly in under two minutes without needing a second person to hold a steel tape."
+    }
+  ],
+  "related": ["start", "floor-plan-to-3d", "us-imperial-renovation-workflow"]
+}

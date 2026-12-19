@@ -10,11 +10,16 @@ from __future__ import annotations
 
 from room_by_room.parametric.compiler import compile_house
 from room_by_room.parametric.demo import run_demo
+from room_by_room.parametric.ifc4 import export_ifc4, validate_ifc_step
+from room_by_room.parametric.render_blender import render_cutaway
 from room_by_room.parametric.schema import CompiledHouse, parse_house_spec
 
 __all__ = [
     "CompiledHouse",
     "compile_house",
+    "export_ifc4",
     "parse_house_spec",
+    "render_cutaway",
     "run_demo",
+    "validate_ifc_step",
 ]

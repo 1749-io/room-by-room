@@ -17,6 +17,7 @@ import zipfile
 
 from PIL import Image
 
+from room_by_room.parametric.ifc4 import validate_ifc_step
 from room_by_room.parametric.schema import parse_house_spec
 from tools import build_site
 
@@ -234,9 +235,10 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertIn("Start here.html", names)
                 self.assertIn("Link-register.csv", names)
 
-        # Compiled 3D Gallery models: every examples/parametric-demo/*.json spec compiled with all deliverables
+        # Compiled 3D Gallery models: every examples/parametric-demo/*.json spec compiled with all deliverables + IFC4 BIM
         spec_slugs = [p.stem for p in build_site._discover_parametric_specs()]
         self.assertEqual(len(spec_slugs), 6)
+        gallery_index_html = (self.site_dir / "3d-gallery" / "index.html").read_text(encoding="utf-8")
         for slug in spec_slugs:
             for fname in (
                 "house_spec.json",
@@ -250,6 +252,18 @@ class SiteBuildTests(unittest.TestCase):
             ):
                 fpath = self.site_dir / "3d-gallery" / slug / fname
                 self.assertTrue(fpath.is_file(), f"Missing 3D Gallery deliverable: 3d-gallery/{slug}/{fname}")
+
+            ifc_path = self.site_dir / "3d-gallery" / f"{slug}.ifc"
+            self.assertTrue(ifc_path.is_file(), f"Missing IFC4 BIM export: 3d-gallery/{slug}.ifc")
+            ifc_text = ifc_path.read_text(encoding="utf-8")
+            ifc_check = validate_ifc_step(ifc_text)
+            self.assertTrue(ifc_check["valid"], f"Invalid IFC4 STEP for {slug}: {ifc_check['errors']}")
+            self.assertEqual(ifc_check["schema"], "IFC4")
+            self.assertEqual(ifc_check["dangling_references"], [])
+            self.assertGreaterEqual(ifc_check["counts"]["walls"], 4)
+            self.assertGreaterEqual(ifc_check["counts"]["doors"], 1)
+            self.assertIn(f'href="{slug}.ifc"', gallery_index_html, f"Missing .ifc link on /3d-gallery/ for {slug}")
+            self.assertIn(f'download="{slug}.ifc"', gallery_index_html, f"Missing download attr on /3d-gallery/ for {slug}")
 
         self.assertTrue((self.site_dir / "assets" / "budget-example.svg").is_file())
 
@@ -273,12 +287,14 @@ class SiteBuildTests(unittest.TestCase):
             "## Core Links",
             "## Interactive Browser Tools",
             "## Flagship Case Studies",
-            "## Renovation Guides (19)",
+            "## Renovation Guides (21)",
             "## Capabilities & MCP Server",
             "## Verified Benchmark Figures",
         ):
             self.assertIn(heading, llms_txt)
 
+        self.assertIn("IFC4 BIM", llms_txt)
+        self.assertIn(".ifc", llms_txt)
         self.assertIn(BASE_URL + "llms-full.txt", llms_txt)
         self.assertIn(BASE_URL + "playground/#mep-calculator", llms_txt)
         for slug in build_site.GUIDE_ORDER:
@@ -297,6 +313,7 @@ class SiteBuildTests(unittest.TestCase):
 
         for spec_slug in build_site.GALLERY_PREFERRED_ORDER:
             self.assertIn(spec_slug, llms_full, f"Missing parametric house in llms-full.txt: {spec_slug}")
+            self.assertIn(f"{BASE_URL}3d-gallery/{spec_slug}.ifc", llms_full, f"Missing IFC4 URL in llms-full.txt: {spec_slug}")
 
         self.assertIn("Ryecroft Road", llms_full)
         self.assertIn("0.005 mm", llms_full)
@@ -357,8 +374,8 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertTrue({"Article", "BreadcrumbList"}.issubset(types), f"{rel}: {types}")
 
     def test_sitemap_contains_exact_canonical_pages(self) -> None:
-        self.assertEqual(len(build_site.GUIDE_ORDER), 19)
-        self.assertEqual(len(CANONICAL_REL_PATHS), 26)
+        self.assertEqual(len(build_site.GUIDE_ORDER), 21)
+        self.assertEqual(len(CANONICAL_REL_PATHS), 28)
         tree = ET.parse(self.site_dir / "sitemap.xml")
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = [el.text for el in tree.findall("sm:url/sm:loc", ns)]
@@ -414,6 +431,10 @@ class SiteBuildTests(unittest.TestCase):
             "lighting-and-electrical-layout-guide",
             "plumbing-drainage-falls-and-ventilation",
         }
+        wave5_guides = {
+            "ifc4-bim-export-from-floor-plan",
+            "rightmove-zillow-floor-plan-to-3d",
+        }
         for slug in build_site.GUIDE_ORDER:
             g_file = self.site_dir / "guides" / f"{slug}.html"
             words = re.findall(r"[A-Za-z0-9]+", " ".join(self.parsed_pages[g_file].text_parts))
@@ -424,13 +445,17 @@ class SiteBuildTests(unittest.TestCase):
             if slug in wave4_guides:
                 self.assertGreaterEqual(len(words), 950, f"Wave 4 guide {slug} below 950 words ({len(words)})")
                 self.assertLessEqual(len(words), 1350, f"Wave 4 guide {slug} above 1,350 words ({len(words)})")
+            if slug in wave5_guides:
+                self.assertGreaterEqual(len(words), 1100, f"Wave 5 guide {slug} below 1,100 words ({len(words)})")
+                self.assertLessEqual(len(words), 1450, f"Wave 5 guide {slug} above 1,450 words ({len(words)})")
 
-        # Enforce zero em dashes across all generated HTML/CSS/JS/SVG/TXT and owned source files
+        # Enforce zero em dashes across all generated HTML/CSS/JS/SVG/IFC/TXT and owned source files
         generated_text_files = (
             list(self.site_dir.rglob("*.html"))
             + list(self.site_dir.rglob("*.css"))
             + list(self.site_dir.rglob("*.js"))
             + list(self.site_dir.rglob("*.svg"))
+            + list(self.site_dir.rglob("*.ifc"))
             + [self.site_dir / "llms.txt", self.site_dir / "llms-full.txt", self.site_dir / "robots.txt"]
         )
         for out_file in generated_text_files:
@@ -483,6 +508,8 @@ class SiteBuildTests(unittest.TestCase):
                         "/guides/room-ergonomics-and-code-clearances.html",
                         "/guides/lighting-and-electrical-layout-guide.html",
                         "/guides/plumbing-drainage-falls-and-ventilation.html",
+                        "/guides/ifc4-bim-export-from-floor-plan.html",
+                        "/guides/rightmove-zillow-floor-plan-to-3d.html",
                     )
 
                     # Block external font/video network calls during offline unit test verification
@@ -561,6 +588,57 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertTrue("PASS" in turn_verdict or "CLASH" in turn_verdict, turn_verdict)
                     self.assertIn("accessibility_turning_circle", page.locator("#sb-spec-preview").inner_text())
 
+                    # 2A-2. Paste Listing Dimensions importer -> 4,720 mm x 3,400 mm + Copy house_spec.json
+                    page.select_option("#sb-units", "metric")
+                    page.click("#sb-listing-toggle")
+                    self.assertFalse(page.locator("#sb-listing-panel").is_hidden())
+                    page.fill(
+                        "#sb-listing-input",
+                        "Kitchen/Diner 15' 6\" x 11' 2\" (4.72m x 3.40m)\nLounge 14' 3\" x 12' 0\"",
+                    )
+                    page.click("#sb-listing-apply")
+                    self.assertEqual(page.locator("#sb-room-dims-out").inner_text().strip(), "4,720 mm x 3,400 mm")
+                    listing_preview = json.loads(page.locator("#sb-spec-preview").inner_text())
+                    self.assertEqual(listing_preview["room_mm"]["width"], 4720)
+                    self.assertEqual(listing_preview["room_mm"]["depth"], 3400)
+                    self.assertEqual(page.locator("#sb-listing-rooms .listing-room-pill").count(), 2)
+                    page.locator("#sb-listing-rooms .listing-room-pill").nth(1).click()
+                    self.assertEqual(page.locator("#sb-room-dims-out").inner_text().strip(), "4,343 mm x 3,658 mm")
+                    page.locator("#sb-listing-rooms .listing-room-pill").nth(0).click()
+                    self.assertEqual(page.locator("#sb-room-dims-out").inner_text().strip(), "4,720 mm x 3,400 mm")
+                    multi_room_spec = json.loads(page.locator("#sb-listing-copy-spec").get_attribute("data-last-spec-json") or "{}")
+                    self.assertEqual(len(parse_house_spec(multi_room_spec).rooms), 2)
+
+                    # 2A-3. Download Plan SVG button -> valid standalone SVG file
+                    with page.expect_download() as svg_dl_info:
+                        page.click("#sb-download-svg-btn")
+                    svg_dl = svg_dl_info.value
+                    self.assertEqual(svg_dl.suggested_filename, "room-by-room-plan.svg")
+                    svg_dl_path = svg_dl.path()
+                    self.assertIsNotNone(svg_dl_path)
+                    svg_text = Path(svg_dl_path).read_text(encoding="utf-8")
+                    self.assertIn('xmlns="http://www.w3.org/2000/svg"', svg_text)
+                    self.assertIn("4,720 mm", svg_text)
+                    self.assertNotIn("\u2014", svg_text)
+
+                    # 2A-4. Copy Shareable Room Link (#sandbox=<base64url JSON>) & restore on fresh page load
+                    page.click("#sb-share-btn")
+                    share_hash = page.evaluate("window.location.hash")
+                    self.assertTrue(share_hash.startswith("#sandbox="), f"Unexpected share hash: {share_hash}")
+                    share_url = page.locator("#sb-share-btn").get_attribute("data-share-url") or ""
+                    self.assertTrue(share_url.startswith("https://roombyroom.1749.io/playground/#sandbox="), share_url)
+                    restored_page = ctx.new_page()
+                    restored_page.route("**/*", route_filter)
+                    restored_page.on("pageerror", lambda err: interactive_errors.append(str(err)))
+                    restored_page.goto(base + "/playground/" + share_hash, wait_until="networkidle")
+                    self.assertEqual(restored_page.locator("#sb-room-dims-out").inner_text().strip(), "4,720 mm x 3,400 mm")
+                    restored_spec = json.loads(restored_page.locator("#sb-spec-preview").inner_text())
+                    self.assertEqual(restored_spec["room_mm"]["width"], 4720)
+                    self.assertEqual(restored_spec["room_mm"]["depth"], 3400)
+                    self.assertEqual(restored_spec["garden_door"]["type"], "sliding")
+                    self.assertTrue(restored_page.locator("#sb-turning-circle").is_checked())
+                    restored_page.close()
+
                     # 2B. Browser Floor Plan Image Tracer & Calibrator ("Load Sample Floor Plan" -> valid house_spec.json)
                     page.click("#tab-tracer")
                     self.assertFalse(page.locator("#panel-tracer").is_hidden())
@@ -628,6 +706,32 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertIn("3.0 m", page.locator("#mep-ip-panel").inner_text())
                     self.assertIn("IPX4", page.locator("#mep-out-ip-verdict").inner_text())
                     self.assertIn("COMMISSION A QUALIFIED ELECTRICIAN AND PLUMBER", page.locator("#mep-brief-out").inner_text())
+
+                    # Visual Polish Fixes A, B & C assertions
+                    fix_a = page.evaluate(
+                        """() => {
+                            const host = document.getElementById('mep-svg-host');
+                            const label = Array.from(host.querySelectorAll('text')).find(t => t.textContent.includes('Z0/Z1 IPX4'));
+                            const circles = Array.from(host.querySelectorAll('circle'));
+                            if (!label) return { found: false };
+                            const lr = label.getBoundingClientRect();
+                            const overlaps = circles.some(c => {
+                                const cr = c.getBoundingClientRect();
+                                return !(lr.right < cr.left || lr.left > cr.right || lr.bottom < cr.top || lr.top > cr.bottom);
+                            });
+                            return { found: true, anchor: label.getAttribute('text-anchor'), overlaps };
+                        }"""
+                    )
+                    self.assertTrue(fix_a["found"], "Missing Z0/Z1 IPX4 SVG text label")
+                    self.assertEqual(fix_a["anchor"], "start")
+                    self.assertFalse(fix_a["overlaps"], "Z0/Z1 IPX4 label overlaps an LED downlight circle")
+
+                    self.assertIsNotNone(page.locator("#mep-brief-code").get_attribute("data-no-copy"))
+                    self.assertEqual(page.locator("#mep-brief-code").locator("..").locator(".copy-btn").count(), 0)
+                    for anchor_id in ("mep-calculator", "budget-estimator", "floor-plan-tracer", "prompt-builder"):
+                        smt = page.evaluate(f"getComputedStyle(document.getElementById({anchor_id!r})).scrollMarginTop")
+                        self.assertEqual(smt, "84px", f"Unexpected scroll-margin-top on #{anchor_id}: {smt}")
+
                     mep_overflow_desktop = page.evaluate("document.documentElement.scrollWidth - document.documentElement.clientWidth")
                     self.assertLessEqual(mep_overflow_desktop, 1, f"Tool 5 desktop overflow: {mep_overflow_desktop}px")
 
@@ -637,11 +741,14 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertLessEqual(mep_overflow_mobile, 1, f"Tool 5 mobile overflow at 375px: {mep_overflow_mobile}px")
                     page.set_viewport_size({"width": 1280, "height": 860})
 
-                    # 3. Live Interactive 3D Gallery switcher (3D iframe + 2D SVG + Ergonomics scorecard & downloads)
+                    # 3. Live Interactive 3D Gallery switcher (3D iframe + 2D SVG + Ergonomics scorecard & IFC4 downloads)
                     page.goto(base + "/3d-gallery/", wait_until="networkidle")
                     self.assertIn("Maple Cottage", page.locator("#gal-title").inner_text())
+                    self.assertEqual(page.locator("#gal-dl-ifc").get_attribute("href"), "maple-cottage.ifc")
+                    self.assertIn("Opens in FreeCAD BIM, Revit, ArchiCAD", page.locator("#gal-ifc-meta").inner_text())
                     self.assertTrue(page.locator("#gallery-3d-frame").get_attribute("src").endswith("maple-cottage/viewer_3d.html"))
                     page.click('.gallery-pill[data-gallery-pick="maple-cottage-fixed"]')
+                    self.assertEqual(page.locator("#gal-dl-ifc").get_attribute("href"), "maple-cottage-fixed.ifc")
                     self.assertTrue(page.locator("#gallery-3d-frame").get_attribute("src").endswith("maple-cottage-fixed/viewer_3d.html"))
                     self.assertTrue(page.locator("#gal-dl-freecad").get_attribute("href").endswith("maple-cottage-fixed/build_freecad.py"))
                     self.assertIn("FITS", page.locator("#gal-kpi-route").inner_text())
@@ -678,11 +785,11 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertEqual(page.locator("[data-kpi-peak]").inner_text(), "25.0 °C")
                     self.assertEqual(page.locator('[data-season-val="Summer"]').inner_text(), "100.0%")
 
-                    # 5. Guides search filter across all 19 guides
+                    # 5. Guides search filter across all 21 guides
                     page.goto(base + "/guides/", wait_until="networkidle")
-                    self.assertIn("Showing 19 of 19", page.locator("[data-guide-count]").inner_text())
+                    self.assertIn("Showing 21 of 21", page.locator("[data-guide-count]").inner_text())
                     page.fill("[data-guide-search]", "EnergyPlus")
-                    self.assertNotIn("Showing 19", page.locator("[data-guide-count]").inner_text())
+                    self.assertNotIn("Showing 21", page.locator("[data-guide-count]").inner_text())
 
                     # 6. Legacy redirect preserving hash
                     page.goto(base + "/library.html#downloads", wait_until="networkidle")

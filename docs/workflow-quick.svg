@@ -1,9 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1060" role="document" aria-labelledby="title description" height="8133" viewBox="0 0 1060 8133">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1060" role="document" aria-labelledby="title description" height="8155" viewBox="0 0 1060 8155">
   <title id="title">Room design at a glance</title>
   <desc id="description">A quick reference for the renovation-pack, FreeCAD and Blender skills, including the occupied walkthrough and correction paths.</desc>
   <style>a { cursor: pointer } a:focus, a:hover { outline: 2px solid #165D52 } a:hover .node text, a:focus .node text { text-decoration: underline }</style>
-  <rect x="0" y="0" width="1060" height="8133" fill="#FAF8F2" rx="0" />
+  <rect x="0" y="0" width="1060" height="8155" fill="#FAF8F2" rx="0" />
   <rect x="0" y="0" width="1060" height="131" fill="#173D39" rx="0" />
   <text x="48" y="34" fill="#C7DFCE" font-size="13" font-family="Arial, Helvetica, sans-serif" font-weight="bold" letter-spacing="2.6">HOUSE RENOVATIONS</text>
   <text x="48" y="86" fill="#FFFFFF" font-size="43" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Room design at a glance</text>
@@ -527,598 +527,599 @@
       <text x="897" y="2423" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
     <text x="48" y="2452" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="2452" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack, the built-in MCP server (`room-by-room-mcp`), and `room-by-room` / `house.py`</text>
-    <text x="170" y="2474" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">start, list, add-room and doctor capture the original sources, market units, household routines</text>
-    <text x="170" y="2496" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and budget. The checklist, status, history and local House Studio bring survey evidence and</text>
-    <text x="170" y="2518" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">outstanding reviews together.</text>
+    <text x="170" y="2452" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack, the 22-tool built-in MCP server (`room-by-room-mcp`), the property listing</text>
+    <text x="170" y="2474" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">dimension parser (`parse_listing_dimensions`), and `room-by-room` / `house.py` start, list,</text>
+    <text x="170" y="2496" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">add-room and doctor capture the original sources, market units, household routines and budget.</text>
+    <text x="170" y="2518" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">The checklist, status, history and local House Studio bring survey evidence and outstanding</text>
+    <text x="170" y="2540" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">reviews together.</text>
   </g>
   <g id="scope">
-    <text x="48" y="2570" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Scope</text>
+    <text x="48" y="2592" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Scope</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="2570" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="2592" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="2599" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="2599" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack checks household permissions against the room brief. Use house.py next, ask and</text>
-    <text x="170" y="2621" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">answer to show the labelled choice and record the decision.</text>
+    <text x="48" y="2621" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="2621" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack checks household permissions against the room brief. Use house.py next, ask and</text>
+    <text x="170" y="2643" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">answer to show the labelled choice and record the decision.</text>
   </g>
   <g id="revision">
-    <text x="48" y="2673" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Revision</text>
+    <text x="48" y="2695" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Revision</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="2673" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="2695" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="2702" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="2702" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Use house.py begin-revision, save-revision and verify-revision to preserve inputs, outputs and</text>
-    <text x="170" y="2724" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">their history. The backup and restore commands support recovery.</text>
+    <text x="48" y="2724" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="2724" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Use house.py begin-revision, save-revision and verify-revision to preserve inputs, outputs and</text>
+    <text x="170" y="2746" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">their history. The backup and restore commands support recovery.</text>
   </g>
   <g id="existing-building-and-occupied-proposal">
-    <rect x="0" y="2776" width="1060" height="66" fill="#203F3D" rx="0" />
-    <text x="48" y="2819" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Existing building and occupied proposal</text>
+    <rect x="0" y="2798" width="1060" height="66" fill="#203F3D" rx="0" />
+    <text x="48" y="2841" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Existing building and occupied proposal</text>
   </g>
   <g id="existing-cad">
-    <text x="48" y="2864" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Existing CAD</text>
+    <text x="48" y="2886" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Existing CAD</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="2864" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="2886" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="2893" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="2893" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD MCP (or headless `freecadcmd` scripts emitted by the declarative parametric compiler)</text>
-    <text x="170" y="2915" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">builds and reopens the measured shell. BIM and TechDraw show levels, openings and sections.</text>
-    <text x="170" y="2937" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">IfcOpenShell checks supplied IFC units and placement. Resolve survey discrepancies against the</text>
-    <text x="170" y="2959" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">original evidence.</text>
+    <text x="48" y="2915" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="2915" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD MCP (or headless `freecadcmd` scripts emitted by the declarative parametric compiler)</text>
+    <text x="170" y="2937" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">builds and reopens the measured shell. BIM and TechDraw show levels, openings and sections.</text>
+    <text x="170" y="2959" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">IfcOpenShell checks supplied IFC units and placement. Resolve survey discrepancies against the</text>
+    <text x="170" y="2981" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">original evidence.</text>
   </g>
   <g id="furniture-study">
-    <text x="48" y="3011" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Furniture study</text>
+    <text x="48" y="3033" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Furniture study</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="3011" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="3033" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="3040" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="3040" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Run house.py check-study on the shell revision. Blender MCP (or headless Blender builds from</text>
-    <text x="170" y="3062" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the parametric compiler) places dimensioned furniture in the unrendered scene. The 54-asset</text>
-    <text x="170" y="3084" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">deterministic room library builds each candidate at its stated size and reads the size back.</text>
-    <text x="170" y="3106" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return candidate positions to FreeCAD for the occupied test.</text>
+    <text x="48" y="3062" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="3062" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Run house.py check-study on the shell revision. Blender MCP (or headless Blender builds from</text>
+    <text x="170" y="3084" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the parametric compiler) places dimensioned furniture in the unrendered scene. The 54-asset</text>
+    <text x="170" y="3106" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">deterministic room library builds each candidate at its stated size and reads the size back.</text>
+    <text x="170" y="3128" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return candidate positions to FreeCAD for the occupied test.</text>
   </g>
   <g id="proposed-cad">
-    <text x="48" y="3158" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Proposed CAD</text>
+    <text x="48" y="3180" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Proposed CAD</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="3158" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="3180" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="3187" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="3187" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD MCP, TechDraw and the parametric 2D SVG / 3D viewer compiler show the occupied plan and</text>
-    <text x="170" y="3209" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">sections. Shapely and GEOS measure clearances. NetworkX traces connected journeys. The</text>
-    <text x="170" y="3231" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">deterministic layout optimiser (`optimise_layout`) searches permitted non-fixed moves, while</text>
-    <text x="170" y="3253" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">`audit_ergonomics` and `analyse_mep` pre-check clearances, lighting, wet zones, drainage falls</text>
-    <text x="170" y="3275" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and ventilation alongside check-routes, check-openings and check-layout against the current</text>
-    <text x="170" y="3297" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">geometry.</text>
+    <text x="48" y="3209" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="3209" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD MCP, TechDraw and the parametric 2D SVG / 3D viewer compiler show the occupied plan and</text>
+    <text x="170" y="3231" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">sections. Shapely and GEOS measure clearances. NetworkX traces connected journeys. The</text>
+    <text x="170" y="3253" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">deterministic layout optimiser (`optimise_layout`) searches permitted non-fixed moves, while</text>
+    <text x="170" y="3275" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">`audit_ergonomics` and `analyse_mep` pre-check clearances, lighting, wet zones, drainage falls</text>
+    <text x="170" y="3297" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and ventilation alongside check-routes, check-openings and check-layout against the current</text>
+    <text x="170" y="3319" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">geometry.</text>
   </g>
   <g id="furnishing-colour-and-final-photography">
-    <rect x="0" y="3349" width="1060" height="66" fill="#203F3D" rx="0" />
-    <text x="48" y="3392" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Furnishing, colour and final photography</text>
+    <rect x="0" y="3371" width="1060" height="66" fill="#203F3D" rx="0" />
+    <text x="48" y="3414" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Furnishing, colour and final photography</text>
   </g>
   <g id="visual-permission">
-    <text x="48" y="3437" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Visual permission</text>
+    <text x="48" y="3459" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Visual permission</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="3437" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="3459" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="3466" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="3466" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack reads the homeowner’s scope and house.py check-render checks the input revision</text>
-    <text x="170" y="3488" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and render hold before the camera or final image.</text>
+    <text x="48" y="3488" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="3488" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack reads the homeowner’s scope and house.py check-render checks the input revision</text>
+    <text x="170" y="3510" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and render hold before the camera or final image.</text>
   </g>
   <g id="blender">
-    <text x="48" y="3540" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Blender</text>
+    <text x="48" y="3562" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Blender</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="3540" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="3562" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="3569" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="3569" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Blender MCP and headless Blender scripts place and count the selected objects using the</text>
-    <text x="170" y="3591" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">54-asset deterministic room library. A library stand-in represents a selected product only</text>
-    <text x="170" y="3613" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">where it matches that product's distinctive form. After the last accessory, reopen the scene.</text>
-    <text x="170" y="3635" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Living in the Room uses the route solver and opening measurements before the camera is</text>
-    <text x="170" y="3657" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">rendered.</text>
+    <text x="48" y="3591" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="3591" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Blender MCP and headless Blender scripts place and count the selected objects using the</text>
+    <text x="170" y="3613" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">54-asset deterministic room library. A library stand-in represents a selected product only</text>
+    <text x="170" y="3635" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">where it matches that product's distinctive form. After the last accessory, reopen the scene.</text>
+    <text x="170" y="3657" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Living in the Room uses the route solver and opening measurements before the camera is</text>
+    <text x="170" y="3679" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">rendered.</text>
   </g>
   <g id="products">
-    <text x="48" y="3709" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Products</text>
+    <text x="48" y="3731" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Products</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="3709" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="3731" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="3738" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="3738" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Blender compares the actual variants, lighting and palette with the shopping schedule. Colour</text>
-    <text x="170" y="3760" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Expert can help resolve open choices. An optional AI styling study can inform sourcing.</text>
+    <text x="48" y="3760" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="3760" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Blender compares the actual variants, lighting and palette with the shopping schedule. Colour</text>
+    <text x="170" y="3782" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Expert can help resolve open choices. An optional AI styling study can inform sourcing.</text>
   </g>
   <g id="final-ai">
-    <text x="48" y="3812" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Final AI</text>
+    <text x="48" y="3834" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Final AI</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="3812" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="3834" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="3841" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="3841" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Reference-image editing uses the checked Blender camera and product references. Compare the</text>
-    <text x="170" y="3863" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">photograph beside that camera and run check-room-photos on the required views.</text>
+    <text x="48" y="3863" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="3863" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Reference-image editing uses the checked Blender camera and product references. Compare the</text>
+    <text x="170" y="3885" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">photograph beside that camera and run check-room-photos on the required views.</text>
   </g>
   <g id="issue-shared-costs-and-later-work">
-    <rect x="0" y="3915" width="1060" height="66" fill="#203F3D" rx="0" />
-    <text x="48" y="3958" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Issue, shared costs and later work</text>
+    <rect x="0" y="3937" width="1060" height="66" fill="#203F3D" rx="0" />
+    <text x="48" y="3980" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Issue, shared costs and later work</text>
   </g>
   <g id="consent">
-    <text x="48" y="4003" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Consent</text>
+    <text x="48" y="4025" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Consent</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="4003" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="4025" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="4032" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="4032" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack uses the nation-specific consent enquiry, authority records and the proposed</text>
-    <text x="170" y="4054" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD drawing to identify which permissions and replies the alteration needs.</text>
+    <text x="48" y="4054" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="4054" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack uses the nation-specific consent enquiry, authority records and the proposed</text>
+    <text x="170" y="4076" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD drawing to identify which permissions and replies the alteration needs.</text>
   </g>
   <g id="decorator">
-    <text x="48" y="4106" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Decorator</text>
+    <text x="48" y="4128" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Decorator</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="4106" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="4128" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="4135" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="4135" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Colour Expert and the surface schedule bring together shade, sheen, sample and approval. Run</text>
-    <text x="170" y="4157" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">house.py check-decorator before issuing finishes.</text>
+    <text x="48" y="4157" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="4157" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Colour Expert and the surface schedule bring together shade, sheen, sample and approval. Run</text>
+    <text x="170" y="4179" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">house.py check-decorator before issuing finishes.</text>
   </g>
   <g id="whole-house">
-    <text x="48" y="4209" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Whole house</text>
+    <text x="48" y="4231" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Whole house</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="4209" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="4231" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="4238" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="4238" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack connects affected rooms, shared routes, quotes, orders and budget. Use</text>
-    <text x="170" y="4260" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">`room-by-room budget` for dated UK/US/EU/CA/AU planning allowances and `room-by-room audit` for</text>
-    <text x="170" y="4282" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">ergonomic clearance checks. Python tender comparisons and a shopping workbook reconcile</text>
-    <text x="170" y="4304" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">quantities, exclusions and allowances.</text>
+    <text x="48" y="4260" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="4260" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack connects affected rooms, shared routes, quotes, orders and budget. Use</text>
+    <text x="170" y="4282" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">`room-by-room budget` for dated UK/US/EU/CA/AU planning allowances and `room-by-room audit` for</text>
+    <text x="170" y="4304" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">ergonomic clearance checks. Python tender comparisons and a shopping workbook reconcile</text>
+    <text x="170" y="4326" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">quantities, exclusions and allowances.</text>
   </g>
   <g id="handover">
-    <text x="48" y="4356" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Handover</text>
+    <text x="48" y="4378" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Handover</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="4356" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="4378" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="4385" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="4385" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Use house.py checklist and save-revision to issue the reviewed work, and `room-by-room studio`</text>
-    <text x="170" y="4407" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to present the live or offline House Studio alongside it. For a photo pack, check-room-photos</text>
-    <text x="170" y="4429" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and check-house-photos verify the evidence, then pack-house-photos assembles it. PDF and</text>
-    <text x="170" y="4451" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">workbook tools prepare the recipient files.</text>
+    <text x="48" y="4407" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="4407" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Use house.py checklist and save-revision to issue the reviewed work, and `room-by-room studio`</text>
+    <text x="170" y="4429" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to present the live or offline House Studio alongside it. For a photo pack, check-room-photos</text>
+    <text x="170" y="4451" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and check-house-photos verify the evidence, then pack-house-photos assembles it. PDF and</text>
+    <text x="170" y="4473" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">workbook tools prepare the recipient files.</text>
   </g>
   <g id="occupied-works">
-    <text x="48" y="4503" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Occupied works</text>
+    <text x="48" y="4525" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Occupied works</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="4503" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="4525" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="4532" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="4532" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">The local Python programme checks facilities and access night by night. Use OpenProject for</text>
-    <text x="170" y="4554" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">trade dependencies when the project workspace is available.</text>
+    <text x="48" y="4554" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="4554" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">The local Python programme checks facilities and access night by night. Use OpenProject for</text>
+    <text x="170" y="4576" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">trade dependencies when the project workspace is available.</text>
   </g>
   <g id="completion">
-    <text x="48" y="4606" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Completion</text>
+    <text x="48" y="4628" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Completion</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="4606" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="4628" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="4635" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="4635" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack reconciles as-built returns, commissioned tests, warranties and snags. FreeCAD</text>
-    <text x="170" y="4657" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">records verified changes. The checklist and revision history retain the accepted issue.</text>
+    <text x="48" y="4657" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="4657" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation Pack reconciles as-built returns, commissioned tests, warranties and snags. FreeCAD</text>
+    <text x="170" y="4679" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">records verified changes. The checklist and revision history retain the accepted issue.</text>
   </g>
   <g id="specialist-study">
-    <rect x="0" y="4709" width="1060" height="66" fill="#203F3D" rx="0" />
-    <text x="48" y="4752" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">What calls for a specialist?</text>
+    <rect x="0" y="4731" width="1060" height="66" fill="#203F3D" rx="0" />
+    <text x="48" y="4774" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">What calls for a specialist?</text>
   </g>
-  <text x="48" y="4800" fill="#183735" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Screen new instructions, follow-ups and findings from other rooms. Use the study if its answer could</text>
-  <text x="48" y="4824" fill="#183735" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="normal">change the decision. Check permissions, run linked studies where needed, then return to the affected</text>
-  <text x="48" y="4848" fill="#183735" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="normal">review.</text>
-  <rect x="48" y="4888" width="964" height="38" fill="#DCE7DF" rx="0" />
-  <text x="60" y="4913" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Household request or clue</text>
-  <text x="338" y="4913" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Specialist response</text>
-  <text x="728" y="4913" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Return to the decision</text>
+  <text x="48" y="4822" fill="#183735" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Screen new instructions, follow-ups and findings from other rooms. Use the study if its answer could</text>
+  <text x="48" y="4846" fill="#183735" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="normal">change the decision. Check permissions, run linked studies where needed, then return to the affected</text>
+  <text x="48" y="4870" fill="#183735" font-size="17" font-family="Arial, Helvetica, sans-serif" font-weight="normal">review.</text>
+  <rect x="48" y="4910" width="964" height="38" fill="#DCE7DF" rx="0" />
+  <text x="60" y="4935" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Household request or clue</text>
+  <text x="338" y="4935" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Specialist response</text>
+  <text x="728" y="4935" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Return to the decision</text>
   <g id="study-house-walkthrough">
-    <rect x="48" y="4926" width="964" height="157" fill="#FFFFFF" rx="0" />
-    <text x="60" y="4950" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Take me through the house and</text>
-    <text x="60" y="4971" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">show me the view when I sit</text>
-    <text x="60" y="4992" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">down.”</text>
-    <text x="338" y="4950" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Use the Blender house walkthrough only when</text>
-    <text x="338" y="4971" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">someone requests a first-person visit, in</text>
-    <text x="338" y="4992" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">ordinary language or by skill name.</text>
-    <text x="728" y="4950" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Give the homeowner the requested</text>
-    <text x="728" y="4971" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">playable tour or navigable</text>
-    <text x="728" y="4992" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">scene. Routine room checks and</text>
-    <text x="728" y="5013" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">brochure tours keep their</text>
-    <text x="728" y="5034" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">existing outputs.</text>
+    <rect x="48" y="4948" width="964" height="157" fill="#FFFFFF" rx="0" />
+    <text x="60" y="4972" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Take me through the house and</text>
+    <text x="60" y="4993" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">show me the view when I sit</text>
+    <text x="60" y="5014" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">down.”</text>
+    <text x="338" y="4972" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Use the Blender house walkthrough only when</text>
+    <text x="338" y="4993" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">someone requests a first-person visit, in</text>
+    <text x="338" y="5014" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">ordinary language or by skill name.</text>
+    <text x="728" y="4972" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Give the homeowner the requested</text>
+    <text x="728" y="4993" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">playable tour or navigable</text>
+    <text x="728" y="5014" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">scene. Routine room checks and</text>
+    <text x="728" y="5035" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">brochure tours keep their</text>
+    <text x="728" y="5056" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">existing outputs.</text>
     <a aria-label="Open Blender review" xlink:href="#blender">
-      <text x="728" y="5061" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Blender review</text>
+      <text x="728" y="5083" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Blender review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="5061" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="5083" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-glazing">
-    <rect x="48" y="5083" width="964" height="157" fill="#F0F3EB" rx="0" />
-    <text x="60" y="5107" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">A conservatory, sunroom,</text>
-    <text x="60" y="5128" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">glazed extension or roof-lit</text>
-    <text x="60" y="5149" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">room enters review.</text>
-    <text x="338" y="5107" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Register north against the actual building.</text>
-    <text x="338" y="5128" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Trace sun at the intended viewpoint against</text>
-    <text x="338" y="5149" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">dated tree, roof and terrain heights.</text>
-    <text x="338" y="5170" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Compare glare, summer heat and winter cold</text>
-    <text x="338" y="5191" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">under the relevant use and controls.</text>
-    <text x="728" y="5107" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Record the four current</text>
-    <text x="728" y="5128" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">findings, seasonal use,</text>
-    <text x="728" y="5149" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">furniture and shade choice with</text>
-    <text x="728" y="5170" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">their evidence and survey owner.</text>
-    <text x="728" y="5191" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Glazed rooms</text>
+    <rect x="48" y="5105" width="964" height="157" fill="#F0F3EB" rx="0" />
+    <text x="60" y="5129" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">A conservatory, sunroom,</text>
+    <text x="60" y="5150" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">glazed extension or roof-lit</text>
+    <text x="60" y="5171" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">room enters review.</text>
+    <text x="338" y="5129" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Register north against the actual building.</text>
+    <text x="338" y="5150" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Trace sun at the intended viewpoint against</text>
+    <text x="338" y="5171" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">dated tree, roof and terrain heights.</text>
+    <text x="338" y="5192" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Compare glare, summer heat and winter cold</text>
+    <text x="338" y="5213" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">under the relevant use and controls.</text>
+    <text x="728" y="5129" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Record the four current</text>
+    <text x="728" y="5150" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">findings, seasonal use,</text>
+    <text x="728" y="5171" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">furniture and shade choice with</text>
+    <text x="728" y="5192" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">their evidence and survey owner.</text>
+    <text x="728" y="5213" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Glazed rooms</text>
     <a aria-label="Open Proposed CAD review" xlink:href="#proposed-cad">
-      <text x="728" y="5218" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
+      <text x="728" y="5240" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="5218" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="5240" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-structural-openings">
-    <rect x="48" y="5240" width="964" height="178" fill="#FFFFFF" rx="0" />
-    <text x="60" y="5264" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can we open up the kitchen?”</text>
-    <text x="60" y="5285" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">A wall moves, an opening</text>
-    <text x="60" y="5306" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">widens or a post appears on a</text>
-    <text x="60" y="5327" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">returned plan.</text>
-    <text x="338" y="5264" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD and TechDraw overlay both floors and</text>
-    <text x="338" y="5285" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">section the opening. Ask the engineer for</text>
-    <text x="338" y="5306" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the load path, finished supports and head</text>
-    <text x="338" y="5327" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">height. PyNite or FEM with CalculiX can</text>
-    <text x="338" y="5348" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">support a commissioned analysis with</text>
-    <text x="338" y="5369" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">verified inputs.</text>
-    <text x="728" y="5264" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Insert the support, rerun</text>
-    <text x="728" y="5285" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">occupied layouts, check cabinet</text>
-    <text x="728" y="5306" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">set-out, tender scope and</text>
-    <text x="728" y="5327" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">sequence.</text>
+    <rect x="48" y="5262" width="964" height="178" fill="#FFFFFF" rx="0" />
+    <text x="60" y="5286" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can we open up the kitchen?”</text>
+    <text x="60" y="5307" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">A wall moves, an opening</text>
+    <text x="60" y="5328" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">widens or a post appears on a</text>
+    <text x="60" y="5349" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">returned plan.</text>
+    <text x="338" y="5286" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD and TechDraw overlay both floors and</text>
+    <text x="338" y="5307" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">section the opening. Ask the engineer for</text>
+    <text x="338" y="5328" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the load path, finished supports and head</text>
+    <text x="338" y="5349" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">height. PyNite or FEM with CalculiX can</text>
+    <text x="338" y="5370" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">support a commissioned analysis with</text>
+    <text x="338" y="5391" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">verified inputs.</text>
+    <text x="728" y="5286" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Insert the support, rerun</text>
+    <text x="728" y="5307" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">occupied layouts, check cabinet</text>
+    <text x="728" y="5328" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">set-out, tender scope and</text>
+    <text x="728" y="5349" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">sequence.</text>
     <a aria-label="Open Opening enquiry review" xlink:href="#opening-enquiry">
-      <text x="728" y="5396" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Opening enquiry review</text>
+      <text x="728" y="5418" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Opening enquiry review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="5396" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="5418" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-services">
-    <rect x="48" y="5418" width="964" height="178" fill="#F0F3EB" rx="0" />
-    <text x="60" y="5442" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Could the sink go under that</text>
-    <text x="60" y="5463" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">window?” A duct, drain, joist,</text>
-    <text x="60" y="5484" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">floor level or fitting moves.</text>
-    <text x="338" y="5442" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD sections compare falls,</text>
-    <text x="338" y="5463" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">penetrations, outlet positions and service</text>
-    <text x="338" y="5484" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">access. An installer or surveyor verifies</text>
-    <text x="338" y="5505" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the concealed connection. Inspect supplied</text>
-    <text x="338" y="5526" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">IFC units and placement with IfcOpenShell</text>
-    <text x="338" y="5547" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">where relevant.</text>
-    <text x="728" y="5442" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Update the service drawing,</text>
-    <text x="728" y="5463" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">occupied fit and purchase or</text>
-    <text x="728" y="5484" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">trade hold.</text>
+    <rect x="48" y="5440" width="964" height="178" fill="#F0F3EB" rx="0" />
+    <text x="60" y="5464" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Could the sink go under that</text>
+    <text x="60" y="5485" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">window?” A duct, drain, joist,</text>
+    <text x="60" y="5506" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">floor level or fitting moves.</text>
+    <text x="338" y="5464" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD sections compare falls,</text>
+    <text x="338" y="5485" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">penetrations, outlet positions and service</text>
+    <text x="338" y="5506" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">access. An installer or surveyor verifies</text>
+    <text x="338" y="5527" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the concealed connection. Inspect supplied</text>
+    <text x="338" y="5548" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">IFC units and placement with IfcOpenShell</text>
+    <text x="338" y="5569" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">where relevant.</text>
+    <text x="728" y="5464" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Update the service drawing,</text>
+    <text x="728" y="5485" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">occupied fit and purchase or</text>
+    <text x="728" y="5506" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">trade hold.</text>
     <a aria-label="Open Existing CAD review" xlink:href="#existing-cad">
-      <text x="728" y="5574" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Existing CAD review</text>
+      <text x="728" y="5596" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Existing CAD review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="5574" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="5596" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-access">
-    <rect x="48" y="5596" width="964" height="136" fill="#FFFFFF" rx="0" />
-    <text x="60" y="5620" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can Dad get to the shower?” A</text>
-    <text x="60" y="5641" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">chair pulls back, a buggy</text>
-    <text x="60" y="5662" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">turns or a doorway changes.</text>
-    <text x="338" y="5620" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD tests the person or aid, operating</text>
-    <text x="338" y="5641" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">envelopes and connected thresholds. Shapely</text>
-    <text x="338" y="5662" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and NetworkX compare the whole occupied</text>
-    <text x="338" y="5683" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">journey.</text>
-    <text x="728" y="5620" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Record the pinch or deciding</text>
-    <text x="728" y="5641" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">site measurement. Retest the</text>
-    <text x="728" y="5662" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">adjoining room and each affected</text>
-    <text x="728" y="5683" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">activity.</text>
+    <rect x="48" y="5618" width="964" height="136" fill="#FFFFFF" rx="0" />
+    <text x="60" y="5642" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can Dad get to the shower?” A</text>
+    <text x="60" y="5663" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">chair pulls back, a buggy</text>
+    <text x="60" y="5684" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">turns or a doorway changes.</text>
+    <text x="338" y="5642" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD tests the person or aid, operating</text>
+    <text x="338" y="5663" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">envelopes and connected thresholds. Shapely</text>
+    <text x="338" y="5684" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and NetworkX compare the whole occupied</text>
+    <text x="338" y="5705" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">journey.</text>
+    <text x="728" y="5642" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Record the pinch or deciding</text>
+    <text x="728" y="5663" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">site measurement. Retest the</text>
+    <text x="728" y="5684" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">adjoining room and each affected</text>
+    <text x="728" y="5705" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">activity.</text>
     <a aria-label="Open Proposed CAD review" xlink:href="#proposed-cad">
-      <text x="728" y="5710" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
+      <text x="728" y="5732" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="5710" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="5732" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-sightlines">
-    <rect x="48" y="5732" width="964" height="136" fill="#F0F3EB" rx="0" />
-    <text x="60" y="5756" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can everyone see the TV?” A</text>
-    <text x="60" y="5777" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">chair turns, an opening frames</text>
-    <text x="60" y="5798" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">a neighbour or a garden seat</text>
-    <text x="60" y="5819" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">loses privacy.</text>
-    <text x="338" y="5756" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD checks all intended viewpoints,</text>
-    <text x="338" y="5777" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">target, natural fronts and moving people. An</text>
-    <text x="338" y="5798" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">authorised Blender viewport compares the</text>
-    <text x="338" y="5819" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">same eye position across options.</text>
-    <text x="728" y="5756" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return placements to CAD. Review</text>
-    <text x="728" y="5777" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">sightline, conversation, reach</text>
-    <text x="728" y="5798" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and passage together.</text>
+    <rect x="48" y="5754" width="964" height="136" fill="#F0F3EB" rx="0" />
+    <text x="60" y="5778" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can everyone see the TV?” A</text>
+    <text x="60" y="5799" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">chair turns, an opening frames</text>
+    <text x="60" y="5820" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">a neighbour or a garden seat</text>
+    <text x="60" y="5841" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">loses privacy.</text>
+    <text x="338" y="5778" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD checks all intended viewpoints,</text>
+    <text x="338" y="5799" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">target, natural fronts and moving people. An</text>
+    <text x="338" y="5820" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">authorised Blender viewport compares the</text>
+    <text x="338" y="5841" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">same eye position across options.</text>
+    <text x="728" y="5778" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return placements to CAD. Review</text>
+    <text x="728" y="5799" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">sightline, conversation, reach</text>
+    <text x="728" y="5820" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and passage together.</text>
     <a aria-label="Open Proposed CAD review" xlink:href="#proposed-cad">
-      <text x="728" y="5846" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
+      <text x="728" y="5868" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="5846" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="5868" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-sun-and-shade">
-    <rect x="48" y="5868" width="964" height="136" fill="#FFFFFF" rx="0" />
-    <text x="60" y="5892" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Where can we sit in the</text>
-    <text x="60" y="5913" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">evening sun?” A roof, hedge,</text>
-    <text x="60" y="5934" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">window or neighbouring</text>
-    <text x="60" y="5955" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">obstruction changes.</text>
-    <text x="338" y="5892" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Establish true north, time, site levels and</text>
-    <text x="338" y="5913" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">obstruction heights. Use QGIS or dated LiDAR</text>
-    <text x="338" y="5934" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">for terrain, then Blender Sun Position or</text>
-    <text x="338" y="5955" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">pvlib for seasonal comparisons.</text>
-    <text x="728" y="5892" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return the shadow or sightline</text>
-    <text x="728" y="5913" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to the seat, window or garden</text>
-    <text x="728" y="5934" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">option. Survey any height that</text>
-    <text x="728" y="5955" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">could reverse it.</text>
+    <rect x="48" y="5890" width="964" height="136" fill="#FFFFFF" rx="0" />
+    <text x="60" y="5914" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Where can we sit in the</text>
+    <text x="60" y="5935" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">evening sun?” A roof, hedge,</text>
+    <text x="60" y="5956" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">window or neighbouring</text>
+    <text x="60" y="5977" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">obstruction changes.</text>
+    <text x="338" y="5914" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Establish true north, time, site levels and</text>
+    <text x="338" y="5935" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">obstruction heights. Use QGIS or dated LiDAR</text>
+    <text x="338" y="5956" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">for terrain, then Blender Sun Position or</text>
+    <text x="338" y="5977" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">pvlib for seasonal comparisons.</text>
+    <text x="728" y="5914" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return the shadow or sightline</text>
+    <text x="728" y="5935" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to the seat, window or garden</text>
+    <text x="728" y="5956" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">option. Survey any height that</text>
+    <text x="728" y="5977" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">could reverse it.</text>
     <a aria-label="Open Proposed CAD review" xlink:href="#proposed-cad">
-      <text x="728" y="5982" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
+      <text x="728" y="6004" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="5982" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="6004" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-thermal-comfort">
-    <rect x="48" y="6004" width="964" height="157" fill="#F0F3EB" rx="0" />
-    <text x="60" y="6028" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Will these doors make the</text>
-    <text x="60" y="6049" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">room too hot?” Insulation,</text>
-    <text x="60" y="6070" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">glazing, shading, moisture or</text>
-    <text x="60" y="6091" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">ventilation changes.</text>
-    <text x="338" y="6028" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Review the section, fabric condition,</text>
-    <text x="338" y="6049" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">airflow and use. Compare indoor conditions</text>
-    <text x="338" y="6070" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">with EnergyPlus if weather, fabric and</text>
-    <text x="338" y="6091" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">operating inputs support it. Seek a survey</text>
-    <text x="338" y="6112" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">or building-services design where needed.</text>
-    <text x="728" y="6028" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Revisit glazing, shading,</text>
-    <text x="728" y="6049" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">ventilation, build-up or heating</text>
-    <text x="728" y="6070" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">decisions and the occupied</text>
-    <text x="728" y="6091" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">dimensions.</text>
+    <rect x="48" y="6026" width="964" height="157" fill="#F0F3EB" rx="0" />
+    <text x="60" y="6050" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Will these doors make the</text>
+    <text x="60" y="6071" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">room too hot?” Insulation,</text>
+    <text x="60" y="6092" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">glazing, shading, moisture or</text>
+    <text x="60" y="6113" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">ventilation changes.</text>
+    <text x="338" y="6050" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Review the section, fabric condition,</text>
+    <text x="338" y="6071" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">airflow and use. Compare indoor conditions</text>
+    <text x="338" y="6092" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">with EnergyPlus if weather, fabric and</text>
+    <text x="338" y="6113" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">operating inputs support it. Seek a survey</text>
+    <text x="338" y="6134" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">or building-services design where needed.</text>
+    <text x="728" y="6050" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Revisit glazing, shading,</text>
+    <text x="728" y="6071" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">ventilation, build-up or heating</text>
+    <text x="728" y="6092" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">decisions and the occupied</text>
+    <text x="728" y="6113" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">dimensions.</text>
     <a aria-label="Open Proposed CAD review" xlink:href="#proposed-cad">
-      <text x="728" y="6139" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
+      <text x="728" y="6161" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="6139" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="6161" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-solar-panels">
-    <rect x="48" y="6161" width="964" height="136" fill="#FFFFFF" rx="0" />
-    <text x="60" y="6185" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Is there room for solar</text>
-    <text x="60" y="6206" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">panels?” A rooflight competes</text>
-    <text x="60" y="6227" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">for a sunny roof face.</text>
-    <text x="338" y="6185" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Check roof pitch, aspect, usable area and</text>
-    <text x="338" y="6206" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">shading. Compare module fit, then pvlib</text>
-    <text x="338" y="6227" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">generation. For savings add household demand</text>
-    <text x="338" y="6248" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">timing, tariffs and an installed price.</text>
-    <text x="728" y="6185" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return the roof layout, yield</text>
-    <text x="728" y="6206" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">range and assumptions to the</text>
-    <text x="728" y="6227" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">roof decision and budget.</text>
+    <rect x="48" y="6183" width="964" height="136" fill="#FFFFFF" rx="0" />
+    <text x="60" y="6207" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Is there room for solar</text>
+    <text x="60" y="6228" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">panels?” A rooflight competes</text>
+    <text x="60" y="6249" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">for a sunny roof face.</text>
+    <text x="338" y="6207" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Check roof pitch, aspect, usable area and</text>
+    <text x="338" y="6228" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">shading. Compare module fit, then pvlib</text>
+    <text x="338" y="6249" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">generation. For savings add household demand</text>
+    <text x="338" y="6270" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">timing, tariffs and an installed price.</text>
+    <text x="728" y="6207" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return the roof layout, yield</text>
+    <text x="728" y="6228" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">range and assumptions to the</text>
+    <text x="728" y="6249" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">roof decision and budget.</text>
     <a aria-label="Open Whole house review" xlink:href="#whole-house">
-      <text x="728" y="6275" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Whole house review</text>
+      <text x="728" y="6297" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Whole house review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="6275" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="6297" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-levels-and-drainage">
-    <rect x="48" y="6297" width="964" height="136" fill="#F0F3EB" rx="0" />
-    <text x="60" y="6321" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Could this patio be level?” A</text>
-    <text x="60" y="6342" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">threshold, external level,</text>
-    <text x="60" y="6363" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">boundary or outfall changes.</text>
-    <text x="338" y="6321" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Survey levels to a common datum. Trace water</text>
-    <text x="338" y="6342" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to an evidenced outfall and check access.</text>
-    <text x="338" y="6363" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Match any map, aerial view or terrain data</text>
-    <text x="338" y="6384" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to the actual plot.</text>
-    <text x="728" y="6321" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Recheck the threshold section,</text>
-    <text x="728" y="6342" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">garden route and drainage</text>
-    <text x="728" y="6363" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">enquiry before pricing.</text>
+    <rect x="48" y="6319" width="964" height="136" fill="#F0F3EB" rx="0" />
+    <text x="60" y="6343" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Could this patio be level?” A</text>
+    <text x="60" y="6364" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">threshold, external level,</text>
+    <text x="60" y="6385" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">boundary or outfall changes.</text>
+    <text x="338" y="6343" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Survey levels to a common datum. Trace water</text>
+    <text x="338" y="6364" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to an evidenced outfall and check access.</text>
+    <text x="338" y="6385" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Match any map, aerial view or terrain data</text>
+    <text x="338" y="6406" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to the actual plot.</text>
+    <text x="728" y="6343" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Recheck the threshold section,</text>
+    <text x="728" y="6364" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">garden route and drainage</text>
+    <text x="728" y="6385" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">enquiry before pricing.</text>
     <a aria-label="Open Existing CAD review" xlink:href="#existing-cad">
-      <text x="728" y="6411" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Existing CAD review</text>
+      <text x="728" y="6433" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Existing CAD review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="6411" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="6433" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-consent">
-    <rect x="48" y="6433" width="964" height="157" fill="#FFFFFF" rx="0" />
-    <text x="60" y="6457" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can the garage become a gym?”</text>
-    <text x="60" y="6478" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">The footprint, frontage, use</text>
-    <text x="60" y="6499" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">or work near a boundary</text>
-    <text x="60" y="6520" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes.</text>
-    <text x="338" y="6457" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation-pack identifies the nation and</text>
-    <text x="338" y="6478" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">authority. Check plot, past decisions,</text>
-    <text x="338" y="6499" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">conditions, other rights and the technical</text>
-    <text x="338" y="6520" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">building-control enquiry against the</text>
-    <text x="338" y="6541" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">proposed drawing.</text>
-    <text x="728" y="6457" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Record dated evidence, who must</text>
-    <text x="728" y="6478" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">reply and what survey, design,</text>
-    <text x="728" y="6499" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">spend or order depends on it.</text>
+    <rect x="48" y="6455" width="964" height="157" fill="#FFFFFF" rx="0" />
+    <text x="60" y="6479" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can the garage become a gym?”</text>
+    <text x="60" y="6500" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">The footprint, frontage, use</text>
+    <text x="60" y="6521" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">or work near a boundary</text>
+    <text x="60" y="6542" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes.</text>
+    <text x="338" y="6479" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation-pack identifies the nation and</text>
+    <text x="338" y="6500" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">authority. Check plot, past decisions,</text>
+    <text x="338" y="6521" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">conditions, other rights and the technical</text>
+    <text x="338" y="6542" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">building-control enquiry against the</text>
+    <text x="338" y="6563" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">proposed drawing.</text>
+    <text x="728" y="6479" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Record dated evidence, who must</text>
+    <text x="728" y="6500" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">reply and what survey, design,</text>
+    <text x="728" y="6521" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">spend or order depends on it.</text>
     <a aria-label="Open Consent review" xlink:href="#consent">
-      <text x="728" y="6568" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Consent review</text>
+      <text x="728" y="6590" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Consent review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="6568" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="6590" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-acoustics">
-    <rect x="48" y="6590" width="964" height="136" fill="#F0F3EB" rx="0" />
-    <text x="60" y="6614" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Will music disturb a call</text>
-    <text x="60" y="6635" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">upstairs?” A partition, door,</text>
-    <text x="60" y="6656" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">noisy appliance or extract</text>
-    <text x="60" y="6677" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">route changes.</text>
-    <text x="338" y="6614" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Trace likely sound and flanking paths,</text>
-    <text x="338" y="6635" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">compare simultaneous uses and arrange a</text>
-    <text x="338" y="6656" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">listening trial or acoustic advice if it</text>
-    <text x="338" y="6677" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes the choice.</text>
-    <text x="728" y="6614" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return the finding to room use,</text>
-    <text x="728" y="6635" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">door or fabric detail and any</text>
-    <text x="728" y="6656" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">affected ventilation.</text>
+    <rect x="48" y="6612" width="964" height="136" fill="#F0F3EB" rx="0" />
+    <text x="60" y="6636" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Will music disturb a call</text>
+    <text x="60" y="6657" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">upstairs?” A partition, door,</text>
+    <text x="60" y="6678" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">noisy appliance or extract</text>
+    <text x="60" y="6699" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">route changes.</text>
+    <text x="338" y="6636" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Trace likely sound and flanking paths,</text>
+    <text x="338" y="6657" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">compare simultaneous uses and arrange a</text>
+    <text x="338" y="6678" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">listening trial or acoustic advice if it</text>
+    <text x="338" y="6699" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes the choice.</text>
+    <text x="728" y="6636" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return the finding to room use,</text>
+    <text x="728" y="6657" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">door or fabric detail and any</text>
+    <text x="728" y="6678" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">affected ventilation.</text>
     <a aria-label="Open Proposed CAD review" xlink:href="#proposed-cad">
-      <text x="728" y="6704" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
+      <text x="728" y="6726" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Proposed CAD review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="6704" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="6726" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-colour">
-    <rect x="48" y="6726" width="964" height="136" fill="#FFFFFF" rx="0" />
-    <text x="60" y="6750" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Make the room feel warmer.” A</text>
-    <text x="60" y="6771" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">paint, upholstery, reused</text>
-    <text x="60" y="6792" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">piece or lighting condition</text>
-    <text x="60" y="6813" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes.</text>
-    <text x="338" y="6750" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Blender compares the fixed products in the</text>
-    <text x="338" y="6771" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">same camera and in neutral light. Use</text>
-    <text x="338" y="6792" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">color-expert for open choices or casts. Use</text>
-    <text x="338" y="6813" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">an early styling image only within scope.</text>
-    <text x="728" y="6750" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Record the palette decision.</text>
-    <text x="728" y="6771" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Recheck the furnished camera,</text>
-    <text x="728" y="6792" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the final photo and any affected</text>
-    <text x="728" y="6813" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">physical finish.</text>
+    <rect x="48" y="6748" width="964" height="136" fill="#FFFFFF" rx="0" />
+    <text x="60" y="6772" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Make the room feel warmer.” A</text>
+    <text x="60" y="6793" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">paint, upholstery, reused</text>
+    <text x="60" y="6814" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">piece or lighting condition</text>
+    <text x="60" y="6835" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes.</text>
+    <text x="338" y="6772" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Blender compares the fixed products in the</text>
+    <text x="338" y="6793" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">same camera and in neutral light. Use</text>
+    <text x="338" y="6814" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">color-expert for open choices or casts. Use</text>
+    <text x="338" y="6835" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">an early styling image only within scope.</text>
+    <text x="728" y="6772" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Record the palette decision.</text>
+    <text x="728" y="6793" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Recheck the furnished camera,</text>
+    <text x="728" y="6814" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the final photo and any affected</text>
+    <text x="728" y="6835" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">physical finish.</text>
     <a aria-label="Open Products review" xlink:href="#products">
-      <text x="728" y="6840" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Products review</text>
+      <text x="728" y="6862" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Products review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="6840" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="6862" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-furnishing">
-    <rect x="48" y="6862" width="964" height="157" fill="#F0F3EB" rx="0" />
-    <text x="60" y="6886" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Show me how it will look.” A</text>
-    <text x="60" y="6907" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">camera, product substitution,</text>
-    <text x="60" y="6928" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">shopping variant or quantity</text>
-    <text x="60" y="6949" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes.</text>
-    <text x="338" y="6886" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Blender interiors dresses and counts the</text>
-    <text x="338" y="6907" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">selected items, checks clearances, assets</text>
-    <text x="338" y="6928" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and camera transfer. For final photography,</text>
-    <text x="338" y="6949" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">edit the reviewed camera with the product</text>
-    <text x="338" y="6970" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">references and inspect the result beside it.</text>
-    <text x="728" y="6886" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return fit errors to CAD, scene</text>
-    <text x="728" y="6907" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">errors to Blender and image-only</text>
-    <text x="728" y="6928" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">drift to the image editor.</text>
+    <rect x="48" y="6884" width="964" height="157" fill="#F0F3EB" rx="0" />
+    <text x="60" y="6908" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Show me how it will look.” A</text>
+    <text x="60" y="6929" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">camera, product substitution,</text>
+    <text x="60" y="6950" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">shopping variant or quantity</text>
+    <text x="60" y="6971" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes.</text>
+    <text x="338" y="6908" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Blender interiors dresses and counts the</text>
+    <text x="338" y="6929" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">selected items, checks clearances, assets</text>
+    <text x="338" y="6950" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and camera transfer. For final photography,</text>
+    <text x="338" y="6971" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">edit the reviewed camera with the product</text>
+    <text x="338" y="6992" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">references and inspect the result beside it.</text>
+    <text x="728" y="6908" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return fit errors to CAD, scene</text>
+    <text x="728" y="6929" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">errors to Blender and image-only</text>
+    <text x="728" y="6950" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">drift to the image editor.</text>
     <a aria-label="Open Blender review" xlink:href="#blender">
-      <text x="728" y="6997" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Blender review</text>
+      <text x="728" y="7019" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Blender review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="6997" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="7019" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-finishes">
-    <rect x="48" y="7019" width="964" height="136" fill="#FFFFFF" rx="0" />
-    <text x="60" y="7043" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Which paint do I tell the</text>
-    <text x="60" y="7064" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">decorator to buy?” A sample,</text>
-    <text x="60" y="7085" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">sheen or finish instruction</text>
-    <text x="60" y="7106" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes.</text>
-    <text x="338" y="7043" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Review each scheduled surface, manufacturer,</text>
-    <text x="338" y="7064" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">shade, sheen and recorded approval. Inspect</text>
-    <text x="338" y="7085" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">physical samples where required and run</text>
-    <text x="338" y="7106" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">check-decorator for the requested scope.</text>
-    <text x="728" y="7043" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Issue approved surfaces and keep</text>
-    <text x="728" y="7064" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">outstanding choices visible to</text>
-    <text x="728" y="7085" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the homeowner.</text>
+    <rect x="48" y="7041" width="964" height="136" fill="#FFFFFF" rx="0" />
+    <text x="60" y="7065" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Which paint do I tell the</text>
+    <text x="60" y="7086" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">decorator to buy?” A sample,</text>
+    <text x="60" y="7107" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">sheen or finish instruction</text>
+    <text x="60" y="7128" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes.</text>
+    <text x="338" y="7065" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Review each scheduled surface, manufacturer,</text>
+    <text x="338" y="7086" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">shade, sheen and recorded approval. Inspect</text>
+    <text x="338" y="7107" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">physical samples where required and run</text>
+    <text x="338" y="7128" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">check-decorator for the requested scope.</text>
+    <text x="728" y="7065" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Issue approved surfaces and keep</text>
+    <text x="728" y="7086" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">outstanding choices visible to</text>
+    <text x="728" y="7107" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">the homeowner.</text>
     <a aria-label="Open Decorator review" xlink:href="#decorator">
-      <text x="728" y="7133" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Decorator review</text>
+      <text x="728" y="7155" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Decorator review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="7133" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="7155" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-occupation">
-    <rect x="48" y="7155" width="964" height="136" fill="#F0F3EB" rx="0" />
-    <text x="60" y="7179" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can we stay here while it is</text>
-    <text x="60" y="7200" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">built?” A shared isolation,</text>
-    <text x="60" y="7221" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">delivery or delayed trade</text>
-    <text x="60" y="7242" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes the sequence.</text>
-    <text x="338" y="7179" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation-pack maps essential facilities,</text>
-    <text x="338" y="7200" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">occupied access and service handovers night</text>
-    <text x="338" y="7221" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">by night. Use a phase table or OpenProject</text>
-    <text x="338" y="7242" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">when a programme is commissioned.</text>
-    <text x="728" y="7179" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Update the programme and</text>
-    <text x="728" y="7200" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">temporary living costs. Hold a</text>
-    <text x="728" y="7221" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">dependent strip-out until the</text>
-    <text x="728" y="7242" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">facility works.</text>
+    <rect x="48" y="7177" width="964" height="136" fill="#F0F3EB" rx="0" />
+    <text x="60" y="7201" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Can we stay here while it is</text>
+    <text x="60" y="7222" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">built?” A shared isolation,</text>
+    <text x="60" y="7243" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">delivery or delayed trade</text>
+    <text x="60" y="7264" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">changes the sequence.</text>
+    <text x="338" y="7201" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation-pack maps essential facilities,</text>
+    <text x="338" y="7222" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">occupied access and service handovers night</text>
+    <text x="338" y="7243" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">by night. Use a phase table or OpenProject</text>
+    <text x="338" y="7264" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">when a programme is commissioned.</text>
+    <text x="728" y="7201" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Update the programme and</text>
+    <text x="728" y="7222" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">temporary living costs. Hold a</text>
+    <text x="728" y="7243" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">dependent strip-out until the</text>
+    <text x="728" y="7264" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">facility works.</text>
     <a aria-label="Open Occupied works review" xlink:href="#occupied-works">
-      <text x="728" y="7269" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Occupied works review</text>
+      <text x="728" y="7291" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Occupied works review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="7269" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="7291" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-valuation">
-    <rect x="48" y="7291" width="964" height="136" fill="#FFFFFF" rx="0" />
-    <text x="60" y="7315" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“What will it be worth after</text>
-    <text x="60" y="7336" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">alteration?”</text>
-    <text x="338" y="7315" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Valuation study records the unpriced house</text>
-    <text x="338" y="7336" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">specification, measured or provisional area,</text>
-    <text x="338" y="7357" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">recent sales, listing condition and local UK</text>
-    <text x="338" y="7378" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">HPI.</text>
-    <text x="728" y="7315" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return the reconciled range and</text>
-    <text x="728" y="7336" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">evidence gaps to the feasibility</text>
-    <text x="728" y="7357" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">pack.</text>
+    <rect x="48" y="7313" width="964" height="136" fill="#FFFFFF" rx="0" />
+    <text x="60" y="7337" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“What will it be worth after</text>
+    <text x="60" y="7358" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">alteration?”</text>
+    <text x="338" y="7337" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Valuation study records the unpriced house</text>
+    <text x="338" y="7358" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">specification, measured or provisional area,</text>
+    <text x="338" y="7379" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">recent sales, listing condition and local UK</text>
+    <text x="338" y="7400" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">HPI.</text>
+    <text x="728" y="7337" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Return the reconciled range and</text>
+    <text x="728" y="7358" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">evidence gaps to the feasibility</text>
+    <text x="728" y="7379" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">pack.</text>
     <a aria-label="Open Whole house review" xlink:href="#whole-house">
-      <text x="728" y="7405" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Whole house review</text>
+      <text x="728" y="7427" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Whole house review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="7405" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="7427" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-tenders">
-    <rect x="48" y="7427" width="964" height="136" fill="#F0F3EB" rx="0" />
-    <text x="60" y="7451" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Does this quote cover the</text>
-    <text x="60" y="7472" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">same job?” A supplier</text>
-    <text x="60" y="7493" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">substitutes a unit or a</text>
-    <text x="60" y="7514" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">builder excludes an item.</text>
-    <text x="338" y="7451" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Reconcile quantities, dimensions,</text>
-    <text x="338" y="7472" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">installation, exclusions, VAT, lead times</text>
-    <text x="338" y="7493" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and reserve on a common drawing and scope.</text>
-    <text x="728" y="7451" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Update budget and procurement. A</text>
-    <text x="728" y="7472" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">substitution reopens affected</text>
-    <text x="728" y="7493" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">fit, product and camera reviews.</text>
+    <rect x="48" y="7449" width="964" height="136" fill="#F0F3EB" rx="0" />
+    <text x="60" y="7473" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“Does this quote cover the</text>
+    <text x="60" y="7494" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">same job?” A supplier</text>
+    <text x="60" y="7515" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">substitutes a unit or a</text>
+    <text x="60" y="7536" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">builder excludes an item.</text>
+    <text x="338" y="7473" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Reconcile quantities, dimensions,</text>
+    <text x="338" y="7494" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">installation, exclusions, VAT, lead times</text>
+    <text x="338" y="7515" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and reserve on a common drawing and scope.</text>
+    <text x="728" y="7473" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Update budget and procurement. A</text>
+    <text x="728" y="7494" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">substitution reopens affected</text>
+    <text x="728" y="7515" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">fit, product and camera reviews.</text>
     <a aria-label="Open Whole house review" xlink:href="#whole-house">
-      <text x="728" y="7541" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Whole house review</text>
+      <text x="728" y="7563" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Whole house review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="7541" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="7563" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="study-survey-returns">
-    <rect x="48" y="7563" width="964" height="178" fill="#FFFFFF" rx="0" />
-    <text x="60" y="7587" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“What should we check before</text>
-    <text x="60" y="7608" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">buying?” A survey, new</text>
-    <text x="60" y="7629" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">instruction or as-built return</text>
-    <text x="60" y="7650" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">contradicts the issue.</text>
-    <text x="338" y="7587" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation-pack identifies the uncertainty</text>
-    <text x="338" y="7608" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">that could change the decision and routes it</text>
-    <text x="338" y="7629" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to the relevant surveyor, designer,</text>
-    <text x="338" y="7650" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">installer or authority. At completion,</text>
-    <text x="338" y="7671" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">reconcile commissioned tests, snags and</text>
-    <text x="338" y="7692" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">warranties.</text>
-    <text x="728" y="7587" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Issue a prioritised enquiry or</text>
-    <text x="728" y="7608" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">reopen affected rooms, orders</text>
-    <text x="728" y="7629" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and records. Report what is</text>
-    <text x="728" y="7650" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">still usable.</text>
+    <rect x="48" y="7585" width="964" height="178" fill="#FFFFFF" rx="0" />
+    <text x="60" y="7609" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">“What should we check before</text>
+    <text x="60" y="7630" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">buying?” A survey, new</text>
+    <text x="60" y="7651" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">instruction or as-built return</text>
+    <text x="60" y="7672" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">contradicts the issue.</text>
+    <text x="338" y="7609" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Renovation-pack identifies the uncertainty</text>
+    <text x="338" y="7630" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">that could change the decision and routes it</text>
+    <text x="338" y="7651" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">to the relevant surveyor, designer,</text>
+    <text x="338" y="7672" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">installer or authority. At completion,</text>
+    <text x="338" y="7693" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">reconcile commissioned tests, snags and</text>
+    <text x="338" y="7714" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">warranties.</text>
+    <text x="728" y="7609" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">Issue a prioritised enquiry or</text>
+    <text x="728" y="7630" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">reopen affected rooms, orders</text>
+    <text x="728" y="7651" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">and records. Report what is</text>
+    <text x="728" y="7672" fill="#183735" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal">still usable.</text>
     <a aria-label="Open Brief review" xlink:href="#brief">
-      <text x="728" y="7719" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Brief review</text>
+      <text x="728" y="7741" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Open Brief review</text>
     </a>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="60" y="7719" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="60" y="7741" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
   </g>
   <g id="worked-example-a-support-beam-over-the-kitchen-opening">
-    <rect x="0" y="7773" width="1060" height="66" fill="#203F3D" rx="0" />
-    <text x="48" y="7816" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Worked example · A support beam over the kitchen opening</text>
+    <rect x="0" y="7795" width="1060" height="66" fill="#203F3D" rx="0" />
+    <text x="48" y="7838" fill="#FFFFFF" font-size="29" font-family="Georgia, 'Times New Roman', serif" font-weight="normal">Worked example · A support beam over the kitchen opening</text>
   </g>
   <g id="opening-enquiry">
-    <text x="48" y="7861" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Opening enquiry</text>
+    <text x="48" y="7883" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Opening enquiry</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="7861" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="7883" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="7890" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="7890" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD BIM and TechDraw overlay the storeys and section the opening. Use `room-by-room physics</text>
-    <text x="170" y="7912" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">beam` for an immediate trial UK UB or US W-shape pre-check SVG. For a commissioned analysis</text>
-    <text x="170" y="7934" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">with verified inputs, PyNite models the beam or frame and FreeCAD FEM runs CalculiX to inspect</text>
-    <text x="170" y="7956" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">stress and deflection. Return support dimensions to the occupied plan.</text>
+    <text x="48" y="7912" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="7912" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD BIM and TechDraw overlay the storeys and section the opening. Use `room-by-room physics</text>
+    <text x="170" y="7934" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">beam` for an immediate trial UK UB or US W-shape pre-check SVG. For a commissioned analysis</text>
+    <text x="170" y="7956" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">with verified inputs, PyNite models the beam or frame and FreeCAD FEM runs CalculiX to inspect</text>
+    <text x="170" y="7978" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">stress and deflection. Return support dimensions to the occupied plan.</text>
   </g>
   <g id="orchard-house">
-    <text x="48" y="8008" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Orchard House</text>
+    <text x="48" y="8030" fill="#165D52" font-size="20" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Orchard House</text>
     <a aria-label="Back to map" xlink:href="#room-map">
-      <text x="897" y="8008" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
+      <text x="897" y="8030" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="normal" text-decoration="underline">Back to map</text>
     </a>
-    <text x="48" y="8037" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
-    <text x="170" y="8037" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD MCP inserts the returned pier. Shapely and NetworkX retest the occupied route. The</text>
-    <text x="170" y="8059" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">tender comparison and bathroom programme carry the resulting cost and timing into the house</text>
-    <text x="170" y="8081" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">decision.</text>
+    <text x="48" y="8059" fill="#165D52" font-size="15" font-family="Arial, Helvetica, sans-serif" font-weight="bold">Tools in use</text>
+    <text x="170" y="8059" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">FreeCAD MCP inserts the returned pier. Shapely and NetworkX retest the occupied route. The</text>
+    <text x="170" y="8081" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">tender comparison and bathroom programme carry the resulting cost and timing into the house</text>
+    <text x="170" y="8103" fill="#183735" font-size="16" font-family="Arial, Helvetica, sans-serif" font-weight="normal">decision.</text>
   </g>
 </svg>

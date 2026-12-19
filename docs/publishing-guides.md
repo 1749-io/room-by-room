@@ -5,7 +5,7 @@ The unified flagship website is built deterministically from `main` by [tools/bu
 ## Site sources
 
 - Layout template, styles, client-side JavaScript and interactive playgrounds live under [site/](../site/).
-- Nineteen long-form illustrated guides live under `site/guides/*.json` and are assembled alongside the homepage, live 3D gallery (`/3d-gallery/`), interactive playground with live Auto-Optimise, floor plan image tracer, lighting/wet-zone MEP calculator and budget estimator (`/playground/`), three flagship case studies (`/case-studies/ryecroft-road/`, `/case-studies/orchard-fold/`, `/case-studies/alder-cottage/`), and AI-readable documentation (`/llms.txt` and `/llms-full.txt`).
+- Twenty-one long-form illustrated guides live under `site/guides/*.json` and are assembled alongside the homepage, live 3D & IFC4 BIM gallery (`/3d-gallery/`, shipping 6 real `.ifc` downloads), interactive playground with live Auto-Optimise, paste-listing builder, shareable `#sandbox=` URLs, SVG plan export, floor plan image tracer, lighting/wet-zone MEP calculator and budget estimator (`/playground/`), three flagship case studies (`/case-studies/ryecroft-road/`, `/case-studies/orchard-fold/`, `/case-studies/alder-cottage/`), and AI-readable documentation (`/llms.txt` and `/llms-full.txt`).
 - Real visual evidence, models and downloadable handover packs are copied directly from `examples/ryecroft-film/`, `examples/conservatory/` and `examples/furnished-room/` during the build so no duplicate binaries are stored in Git.
 - Legacy root paths (`orchard-fold.html`, `library.html`) are emitted as hash-preserving redirects so older links continue to resolve cleanly.
 

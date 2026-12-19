@@ -140,6 +140,8 @@ def diagnose(*, probe_ports: bool = False) -> dict[str, Any]:
 
     capabilities = {
         "instant_parametric_svg_and_3d_viewer": py_ok,
+        "zero_dep_ifc4_bim_export": py_ok,
+        "listing_dimension_parser": py_ok,
         "instant_physics_prechecks": py_ok,
         "ergonomics_mep_and_layout_optimiser": py_ok,
         "local_house_studio": py_ok,

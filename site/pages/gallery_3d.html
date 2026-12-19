@@ -7,7 +7,7 @@
     </nav>
     <div class="eyebrow">Compiled Live from Declarative house_spec.json · Zero WebGL Drivers Needed</div>
     <h1>Interactive 3D Architectural Gallery</h1>
-    <p class="lead">Every room below is compiled automatically at build time by <code>room_by_room.parametric.compile_house</code> and audited by <code>room_by_room.ergonomics.audit_ergonomics</code> into an interactive 3D viewer, dimensioned 2D SVG plan, ergonomic livability scorecard SVG, glTF 2.0 scene, live Shapely route scores, and native FreeCAD and Blender Python builders.</p>
+    <p class="lead">Every room below is compiled automatically at build time by <code>room_by_room.parametric.compile_house</code>, exported to open-standard ISO-10303-21 IFC4 BIM by <code>export_ifc4</code> and audited by <code>room_by_room.ergonomics.audit_ergonomics</code> into an interactive 3D viewer, dimensioned 2D SVG plan, ergonomic livability scorecard SVG, validated <code>.ifc</code> BIM file, glTF 2.0 scene, live Shapely route scores, and native FreeCAD and Blender Python builders.</p>
     {{gallery_before_after_banner}}
   </div>
 </section>
@@ -108,6 +108,8 @@
             <h3 style="margin-bottom:0.4rem;">Download compiled deliverables</h3>
             <p style="font-size:0.85rem;color:var(--muted);margin-bottom:0.75rem;">Every file below was produced from one single <code>house_spec.json</code> source.</p>
             <div class="download-stack">
+              <a class="btn btn-pine btn-sm" id="gal-dl-ifc" href="{{gallery_initial_slug}}.ifc" download="{{gallery_initial_slug}}.ifc">Download IFC4 BIM (.ifc) &darr;</a>
+              <p class="gallery-ifc-note" id="gal-ifc-meta"><strong>{{gallery_initial_ifc_badge}}</strong> · Opens in FreeCAD BIM, Revit, ArchiCAD &amp; Bonsai (validated with IfcOpenShell).</p>
               <a class="btn btn-primary btn-sm" id="gal-dl-spec" href="{{gallery_initial_slug}}/house_spec.json" download>Download house_spec.json &darr;</a>
               <a class="btn btn-secondary btn-sm" id="gal-dl-svg" href="{{gallery_initial_slug}}/plan.svg" download>Download plan.svg (2D CAD) &darr;</a>
               <a class="btn btn-secondary btn-sm" id="gal-dl-ergo" href="{{gallery_initial_slug}}/ergonomics.svg" download>Download ergonomics.svg (Audit Scorecard) &darr;</a>

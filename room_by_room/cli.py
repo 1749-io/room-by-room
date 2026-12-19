@@ -15,7 +15,22 @@ from pathlib import Path
 import house as house_cli
 from room_by_room import doctor as doctor_mod
 
-NEW_COMMANDS = {"doctor", "demo", "compile", "studio", "mcp", "assets", "physics", "audit", "budget", "mep", "optimise"}
+NEW_COMMANDS = {
+    "doctor",
+    "demo",
+    "compile",
+    "studio",
+    "mcp",
+    "assets",
+    "physics",
+    "audit",
+    "budget",
+    "mep",
+    "optimise",
+    "ifc",
+    "parse-listing",
+    "render",
+}
 
 
 def _build_parser() -> argparse.ArgumentParser:
@@ -119,6 +134,28 @@ def _build_parser() -> argparse.ArgumentParser:
     p_opt.add_argument("--max-candidates", type=int, default=48)
     p_opt.add_argument("--output-spec", type=Path, default=None, help="Optional path to write the winning best_spec JSON")
     p_opt.add_argument("--svg", type=Path, default=None, help="Optional path to write the Before vs Optimised comparison SVG")
+
+    p_ifc = sub.add_parser("ifc", help="Export a zero-dependency ISO-10303-21 IFC4 BIM file (.ifc) from a house_spec JSON")
+    p_ifc.add_argument("spec", type=Path, help="Path to a parametric house_spec JSON file")
+    p_ifc.add_argument("--output", "-o", type=Path, default=None, help="Destination .ifc file path")
+
+    p_parse = sub.add_parser("parse-listing", help="Parse UK Rightmove / US Zillow / EU property listing room dimensions into a house_spec JSON")
+    p_parse.add_argument("input_file", nargs="?", type=Path, default=None, help="Optional text file containing pasted listing dimensions")
+    p_parse.add_argument("--text", default=None, help="Inline listing text with room dimensions")
+    p_parse.add_argument("--house-name", default="Parsed Property")
+    p_parse.add_argument("--market", choices=("UK", "US", "EU", "CA", "AU"), default="UK")
+    p_parse.add_argument("--units", choices=("metric", "imperial"), default=None)
+    p_parse.add_argument("--no-furniture", action="store_true", help="Do not add starter scaled furniture")
+    p_parse.add_argument("--output-spec", type=Path, default=None, help="Optional path to write the generated house_spec JSON")
+
+    p_ren = sub.add_parser("render", help="Render an architectural isometric cutaway dollhouse PNG via headless Blender")
+    p_ren.add_argument("spec", type=Path, help="Path to a parametric house_spec JSON file")
+    p_ren.add_argument("--output", "-o", type=Path, required=True, help="Output PNG path")
+    p_ren.add_argument("--camera", choices=("iso_se", "iso_sw", "iso_ne", "iso_nw", "top_down"), default="iso_se")
+    p_ren.add_argument("--width", type=int, default=1280)
+    p_ren.add_argument("--height", type=int, default=800)
+    p_ren.add_argument("--samples", type=int, default=16)
+    p_ren.add_argument("--blend", type=Path, default=None, help="Optional path to also save the generated .blend file")
 
     return parser
 
@@ -319,6 +356,61 @@ def main(argv: list[str] | None = None) -> None:
             args.svg.parent.mkdir(parents=True, exist_ok=True)
             args.svg.write_text(optimiser.render_optimisation_svg(result), encoding="utf-8")
             result["svg_written"] = str(args.svg.resolve())
+        print(json.dumps(result, indent=2))
+        return
+
+    if args.command == "ifc":
+        from room_by_room.parametric.ifc4 import export_ifc4, validate_ifc_step
+
+        spec = json.loads(args.spec.read_text(encoding="utf-8-sig"))
+        result = export_ifc4(spec, args.output)
+        validation = validate_ifc_step(result["ifc_text"])
+        summary = {
+            "schema": result["schema"],
+            "project_name": result["project_name"],
+            "output_path": result["output_path"],
+            "counts": result["counts"],
+            "valid": validation["valid"],
+            "caveat": result["caveat"],
+        }
+        print(json.dumps(summary, indent=2))
+        return
+
+    if args.command == "parse-listing":
+        from room_by_room import intake
+
+        if args.text is not None:
+            raw_text = args.text
+        elif args.input_file is not None:
+            raw_text = args.input_file.read_text(encoding="utf-8-sig")
+        else:
+            raw_text = sys.stdin.read()
+        result = intake.parse_listing_text(
+            raw_text,
+            house_name=args.house_name,
+            market=args.market,
+            unit_system=args.units,
+            add_starter_furniture=not args.no_furniture,
+        )
+        if args.output_spec:
+            args.output_spec.parent.mkdir(parents=True, exist_ok=True)
+            args.output_spec.write_text(json.dumps(result["spec"], indent=2) + "\n", encoding="utf-8")
+            result["spec_written"] = str(args.output_spec.resolve())
+        print(json.dumps(result, indent=2))
+        return
+
+    if args.command == "render":
+        from room_by_room.parametric.render_blender import render_cutaway
+
+        result = render_cutaway(
+            args.spec,
+            args.output,
+            width=args.width,
+            height=args.height,
+            samples=args.samples,
+            camera_angle=args.camera,
+            output_blend=args.blend,
+        )
         print(json.dumps(result, indent=2))
         return
 

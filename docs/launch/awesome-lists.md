@@ -80,7 +80,7 @@ Adds [Room by Room](https://github.com/1749-io/room-by-room), an MIT-licensed Py
 - **Entry snippet:**
 
 ```markdown
-- [Room by Room](https://github.com/1749-io/room-by-room) - Open-source AI agent toolkit (MIT) for grounded home renovation planning across FreeCAD, Blender, Shapely/NetworkX, QGIS, EnergyPlus, and an offline House Studio, complete with a 19-tool stdio MCP server and a 12-case deterministic governance evaluation benchmark (`evals/`).
+- [Room by Room](https://github.com/1749-io/room-by-room) - Open-source AI agent toolkit (MIT) for grounded home renovation planning across FreeCAD, IFC4 BIM, Blender, Shapely/NetworkX, QGIS, EnergyPlus, and an offline House Studio, complete with a 22-tool stdio MCP server and a 12-case deterministic governance evaluation benchmark (`evals/`).
 ```
 
 - **PR title:** `Add Room by Room (open-source CAD, Blender, and building-physics agent toolkit + eval suite)`

@@ -3,6 +3,7 @@
 Produces:
 - `plan.svg`: Publication-grade dimensioned 2D Architectural SVG Floor Plan
 - `scene.gltf`: Valid glTF 2.0 3D model with embedded base64 geometry buffer
+- `model.ifc`: Standards-compliant ISO-10303-21 IFC4 BIM file (zero external dependencies)
 - `viewer_3d.html`: Self-contained offline interactive Canvas 2D software 3D viewer
 - `routes.routes.json`: Route study strictly compatible with `room_by_room/house_routes.py`
 - `build_freecad.py`: Standalone FreeCAD editable-wall builder with IFC4 and JSON read-back
@@ -19,6 +20,7 @@ from typing import Any
 from room_by_room import units as units_mod
 from room_by_room.parametric.cad_scripts import generate_blender_script, generate_freecad_script
 from room_by_room.parametric.gltf_export import build_gltf_document
+from room_by_room.parametric.ifc4 import export_ifc4
 from room_by_room.parametric.routes import build_routes_study, evaluate_routes
 from room_by_room.parametric.schema import CompiledHouse, parse_house_spec
 from room_by_room.parametric.svg_plan import render_plan_svg
@@ -74,6 +76,7 @@ def _build_manifest(
         "plan_svg": "plan.svg",
         "viewer_3d_html": "viewer_3d.html",
         "scene_gltf": "scene.gltf",
+        "model_ifc": "model.ifc",
         "routes_json": "routes.routes.json",
         "freecad_script": "build_freecad.py",
         "blender_script": "build_blender.py",
@@ -144,6 +147,9 @@ def compile_house(
     gltf_doc = build_gltf_document(house)
     _write_text(out / "scene.gltf", json.dumps(gltf_doc, indent=2) + "\n")
 
+    # 3b. Export standards-compliant ISO-10303-21 IFC4 BIM model
+    ifc_result = export_ifc4(house, out / "model.ifc")
+
     # 4. Render self-contained offline interactive 3D Viewer
     viewer_html = render_viewer_html(house, route_results)
     _write_text(out / "viewer_3d.html", viewer_html)
@@ -154,5 +160,6 @@ def compile_house(
 
     # 6. Write manifest.json and return the rich summary dict
     manifest = _build_manifest(house, route_results)
+    manifest["ifc_counts"] = ifc_result["counts"]
     _write_text(out / "manifest.json", json.dumps(manifest, indent=2) + "\n")
     return manifest

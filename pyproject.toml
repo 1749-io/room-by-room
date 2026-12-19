@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "room-by-room"
-version = "2.1.0"
+version = "2.2.0"
 description = "Open-source AI home renovation toolkit: parametric floor plans, verified FreeCAD/Blender geometry, live 3D studio, and trade handover packs."
 readme = "README.md"
 license = "MIT"

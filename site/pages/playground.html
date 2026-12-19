@@ -21,7 +21,7 @@
 
 <section class="section section-alt" id="clearance-sandbox">
   <div class="container">
-    <span id="floor-plan-tracer"></span>
+    <div id="floor-plan-tracer" class="anchor-target"></div>
     <div class="section-head" style="margin-bottom:1.25rem;">
       <div>
         <div class="eyebrow">Tool 1 · Interactive Floor Plan &amp; Clearance Studio</div>
@@ -52,6 +52,7 @@
               <button type="button" class="btn btn-secondary btn-sm" data-nudge="up" aria-label="Move selected item up">&uarr; Up</button>
               <button type="button" class="btn btn-secondary btn-sm" data-nudge="down" aria-label="Move selected item down">&darr; Down</button>
               <button type="button" class="btn btn-secondary btn-sm" data-nudge="right" aria-label="Move selected item right">Right &rarr;</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nudge="rotate" aria-label="Rotate selected item 90 degrees">Rotate 90&deg;</button>
             </div>
             <div class="btn-row">
               <button type="button" class="btn btn-pine btn-sm" id="sb-optimise-btn">Auto-Optimise Layout</button>
@@ -60,6 +61,14 @@
           </div>
 
           <canvas id="sandbox-canvas" class="sandbox-canvas" width="760" height="522" aria-label="Interactive room layout canvas with draggable furniture, door swing, turning circle and walking route"></canvas>
+
+          <div class="sandbox-action-bar">
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="sb-share-btn">Copy Shareable Room Link</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="sb-download-svg-btn">Download Plan SVG</button>
+            </div>
+            <span class="sandbox-dims-chip" id="sb-room-dims-out">4,100 mm &times; 3,650 mm</span>
+          </div>
 
           <div class="opt-result-banner" id="sb-opt-result" role="status" aria-live="polite" hidden></div>
 
@@ -76,6 +85,26 @@
               <option value="fixed">Fixed Permitted Layout (sliding doors, passes all checks)</option>
               <option value="conservatory">Conservatory Armchairs (Ryecroft rattan pair + 1,540 mm slider)</option>
             </select>
+          </div>
+
+          <div class="listing-importer">
+            <button type="button" class="btn btn-secondary btn-sm listing-toggle-btn" id="sb-listing-toggle" aria-expanded="false" aria-controls="sb-listing-panel">
+              <span>Paste Listing Dimensions (Rightmove / Zillow / EU)</span>
+              <span class="listing-toggle-caret" aria-hidden="true">+</span>
+            </button>
+            <div class="listing-panel" id="sb-listing-panel" hidden>
+              <div class="listing-panel-head">
+                <label for="sb-listing-input">Paste estate-agent room text</label>
+                <button type="button" class="btn btn-ghost btn-sm" id="sb-listing-example">Try Rightmove Example</button>
+              </div>
+              <textarea id="sb-listing-input" rows="3" placeholder="Kitchen/Diner 15' 6&quot; x 11' 2&quot; (4.72m x 3.40m)&#10;Lounge 14' 3&quot; x 12' 0&quot;"></textarea>
+              <div class="btn-row">
+                <button type="button" class="btn btn-pine btn-sm" id="sb-listing-apply">Parse &amp; Apply</button>
+                <button type="button" class="btn btn-secondary btn-sm" id="sb-listing-copy-spec" hidden>Copy house_spec.json</button>
+              </div>
+              <div class="listing-status" id="sb-listing-status" aria-live="polite"></div>
+              <div class="listing-room-pills" id="sb-listing-rooms" aria-label="Parsed listing rooms"></div>
+            </div>
           </div>
 
           <div class="grid-2" style="gap:0.75rem;">
@@ -285,6 +314,7 @@
 
 <section class="section" id="prompt-studio">
   <div class="container">
+    <div id="prompt-builder" class="anchor-target"></div>
     <div class="section-head">
       <div>
         <div class="eyebrow">Tool 2 · Agent Intake Prompt Builder</div>
@@ -823,8 +853,7 @@
               <button type="button" class="btn btn-primary btn-sm" data-copy-target="bg-brief-out" id="bg-copy-brief">Copy Budget Brief for Agent</button>
             </div>
             <div class="code-block-wrap" style="margin-top:0.65rem;">
-              <button type="button" class="copy-btn" data-copy-target="bg-brief-out">Copy</button>
-              <pre style="white-space:pre-wrap;max-height:11rem;"><code id="bg-brief-out"></code></pre>
+              <pre id="bg-brief-code" data-no-copy style="white-space:pre-wrap;max-height:11rem;"><code id="bg-brief-out"></code></pre>
             </div>
           </div>
         </div>
@@ -972,11 +1001,10 @@
                 <strong>MEP lighting, IP &amp; extract brief for your agent</strong>
                 <p style="font-size:0.83rem;color:var(--muted);margin:0.15rem 0 0;">Copy into Claude Code, Codex, Cursor or Antigravity to attach to your room schedule and electrician brief.</p>
               </div>
-              <button type="button" class="btn btn-primary btn-sm" data-copy-target="mep-brief-out" id="mep-copy-brief">Copy MEP Brief for Agent</button>
+              <button type="button" class="btn btn-pine btn-sm" data-copy-target="mep-brief-out" id="mep-copy-brief">Copy MEP Brief for Agent</button>
             </div>
             <div class="code-block-wrap" style="margin-top:0.65rem;">
-              <button type="button" class="copy-btn" data-copy-target="mep-brief-out">Copy</button>
-              <pre style="white-space:pre-wrap;max-height:11.5rem;"><code id="mep-brief-out"></code></pre>
+              <pre id="mep-brief-code" data-no-copy style="white-space:pre-wrap;max-height:11.5rem;"><code id="mep-brief-out"></code></pre>
             </div>
           </div>
         </div>
