@@ -30,7 +30,7 @@ jobs:
           python-version: '3.12'
 
       - name: Install site build dependencies
-        run: python -m pip install -r requirements/packs.txt
+        run: python -m pip install -r requirements/routes.txt -r requirements/packs.txt
 
       - name: Build static site into _site
         run: python tools/build_site.py _site --base-url https://roombyroom.1749.io/

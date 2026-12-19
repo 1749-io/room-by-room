@@ -1,0 +1,85 @@
+{
+  "slug": "accessible-bathroom-wetroom-planning",
+  "title": "Accessible Bathroom and Wetroom Planning: 1,500 mm Turning Circles, Door Swings and Grab Rails",
+  "meta_title": "Accessible Bathroom & Wetroom Planning (1,500 mm Turning Circle) | Room by Room",
+  "description": "Plan an accessible UK Part M or US ADA bathroom and level-access wetroom in FreeCAD and Room by Room: 1,500 mm (60 in) turning circles, outward doors, transfer zones and wall backing.",
+  "category": "Engineering",
+  "reading_time": "9 min read",
+  "hero_image": "alder/plan.png",
+  "hero_alt": "Dimensioned architectural floor plan showing clear door swing arcs, occupied clearance envelopes and fixture layout",
+  "hero_caption": "Accessibility failures almost always happen in the corners: an inward door leaf clipping a basin pedestal or a vanity shrinking the clear 1,500 mm turning circle down to 1,320 mm.",
+  "summary": "Design a future-proof, wheelchair-accessible bathroom or level-access wetroom that feels calm and residential rather than clinical. Verify 1,500 mm (60 in) turning circles, outward or sliding doors, WC transfer clearances, wetroom floor falls and hidden plywood grab-rail backing in CAD before first fix.",
+  "howto_total_time": "PT35M",
+  "howto_steps": [
+    {
+      "name": "Verify the clear 1,500 mm (60 in) wheelchair turning circle",
+      "text": "Test an unobstructed 1,500 mm diameter circle on the finished floor plan (allowing toe/knee clearance only where permitted under wall-hung basins) using the Playground Turning Circle toggle and FreeCAD."
+    },
+    {
+      "name": "Switch inward hinged doors to outward-opening or pocket sliding doors",
+      "text": "Ensure the bathroom door opens outward (or slides cleanly into a pocket) with at least 800 to 850 mm (32 to 34 in) clear effective opening width so a person who falls inside never blocks rescue access."
+    },
+    {
+      "name": "Set WC transfer zones, seat heights and basin knee clearances",
+      "text": "Provide a 750 to 900 mm lateral transfer space beside the WC pan, set finished seat height around 450 to 480 mm (17.7 to 19 in) and specify a wall-hung semi-recessed or shallow-trap basin."
+    },
+    {
+      "name": "Detail the level-access wetroom former, drainage fall and slip resistance",
+      "text": "Check structural joist direction for recessing the wetroom tray flush with the subfloor, maintain a 1:40 to 1:60 fall to the linear gully and specify wet barefoot slip-rated tiles (R11 / PTV 36+)."
+    },
+    {
+      "name": "Record concealed timber patressing for grab rails and fold-down seats",
+      "text": "Mark full 18 mm structural WBP plywood backing zones behind plasterboard on your builder and decorator drawings so future grab rails and shower seats fix solidly without retiling."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-future-proofing-matters",
+      "heading": "Why accessible geometry belongs in the CAD model before first fix",
+      "body_html": "<p>An accessible bathroom or level-access wetroom does not have to look institutional. Warm porcelain tiles, concealed linear drains, brushed brass thermostatic mixers and floating timber vanities work beautifully alongside wheelchair and walking-aid ergonomics, provided the underlying room geometry is right before plumbing first fix begins. Trying to retrofit an accessible shower or widen a doorway after tiling and underfloor heating are laid is heartbreakingly expensive.</p><p>Room by Room treats accessibility as exact verifiable geometry rather than guesswork. Whether you are designing to <strong>UK Building Regulations Approved Document M (M4(2) accessible and adaptable / M4(3) wheelchair user dwellings)</strong>, <strong>BS 8300</strong> or <strong>US ADA / ANSI A117.1</strong> standards, every turning circle, transfer zone, door leaf swing and knee recess can be tested directly in your <code>house_spec.json</code>, FreeCAD model and our interactive <a href=\"{{root}}playground/index.html\">Playground Turning-Circle Toggle</a>.</p>"
+    },
+    {
+      "id": "key-dimensions-table",
+      "heading": "1. Key UK Part M and US ADA bathroom dimensions (mm and inches)",
+      "body_html": "<p>Compare UK and US residential accessibility benchmarks side by side before fixing partition walls and soil stack routes:</p><div class=\"table-wrap\"><table><thead><tr><th>Accessibility feature</th><th>UK Part M / BS 8300 target</th><th>US ADA / ANSI A117.1 target</th><th>Practical CAD check</th></tr></thead><tbody><tr><td>Clear wheelchair turning circle</td><td>1,500 mm diameter</td><td>60 in (1,525 mm) diameter</td><td>Must remain clear of radiator, towel rail and shower glass</td></tr><tr><td>Clear effective doorway width</td><td>800 to 850 mm (M4(2)/M4(3))</td><td>32 in (813 mm) min clear</td><td>Measured between open door face and opposite doorstop</td></tr><tr><td>Door swing direction</td><td>Outward-opening or sliding</td><td>Outward or clear of fixture arcs</td><td>Prevents a fallen occupant from jamming an inward door shut</td></tr><tr><td>Level-access shower zone</td><td>1,000 x 1,000 mm min (1,200 x 1,200 preferred)</td><td>36 x 36 in transfer or 30 x 60 in roll-in</td><td>Half-height folding carer screen keeps floor dry and open</td></tr><tr><td>WC lateral transfer space</td><td>750 to 900 mm on transfer side</td><td>48 in (1,220 mm) clear adjacent / 60 in wide zone</td><td>Keep basin pedestal and heated towel rail outside transfer zone</td></tr><tr><td>WC finished seat height</td><td>450 to 480 mm</td><td>17 to 19 in (432 to 483 mm)</td><td>Confirm rim height + seat thickness before fixing wall frame</td></tr><tr><td>Basin rim &amp; knee clearance</td><td>750 to 800 mm rim (space beneath)</td><td>34 in (864 mm) max rim, 27 in knee height</td><td>Use an offset shallow bottle trap to protect wheelchair knees</td></tr></tbody></table></div><div class=\"callout\"><strong>Try the 1,500 mm turning circle right now:</strong> Open the <a href=\"{{root}}playground/index.html\">Interactive Room Clearance Sandbox</a>, tick <strong>Accessibility turning circle (1,500 mm / 60 in)</strong> and drag the translucent circle around the floor plan to see instantly where door swings or fixtures cause a clash.</div>"
+    },
+    {
+      "id": "step-2-wetroom-floors-and-backing",
+      "heading": "2. Engineering the floor build-up, drainage fall and hidden wall backing",
+      "body_html": "<p>Two hidden construction details separate trouble-free wetrooms from leaking headaches, and both must appear explicitly on your builder handover drawings:</p><ol><li><strong>Joist direction and recessed former depth:</strong> A true zero-threshold wetroom floor needs a 22 to 24 mm structural wetroom deck (such as a waterproof insulated former) set flush with the surrounding subfloor, plus a 1:40 to 1:60 built-in fall toward a linear or central trap. Check floor joist spans and depth early so the trap and 40 mm waste pipe (with a 1:40 fall) clear the joists without illegal notching.</li><li><strong>Full-height 18 mm structural plywood patressing:</strong> Plasterboard alone will pull out under a 150 kg grab rail or fold-down shower seat load. Specify continuous 18 mm exterior-grade WBP plywood fixed solidly between wall studs at heights from <strong>400 mm to 1,500 mm</strong> across the shower zone and beside the WC. Photograph the open stud walls with a tape measure in frame before boarding and save the photos inside your Room by Room house handover archive so rails can be added years later with millimetre precision.</li></ol><figure><img src=\"{{root}}assets/ryecroft/pack-review.jpg\" width=\"1152\" height=\"814\" loading=\"lazy\" alt=\"Structured room review sheet listing fixture dimensions, clearances and explicit site verification holds\"><figcaption>Recording concealed plywood backing zones, floor fall tolerances and installer checks inside the room review sheet prevents costly first-fix omissions.</figcaption></figure>"
+    },
+    {
+      "id": "step-3-prompt-and-spec",
+      "heading": "3. Prompt your AI agent to lay out and verify an accessible wetroom",
+      "body_html": "<div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Accessible Wetroom Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"acc-prompt-1\">Copy</button><blockquote id=\"acc-prompt-1\">Design an accessible level-access wetroom inside a 2,600 x 2,400 mm bathroom shell (ceiling 2,400 mm). Use an outward-opening 850 mm clear doorway (or pocket sliding door), verify an unobstructed 1,500 mm wheelchair turning circle, place a 1,200 x 1,000 mm level-access shower zone with thermostatic controls reachable from outside the spray, provide 800 mm side transfer clearance beside the WC pan and specify a wall-hung basin with shallow offset trap. Compile the 2D SVG, 3D viewer and Shapely route checks, and add an explicit first-fix builder note for 18 mm plywood grab-rail patressing and R11 / PTV 36+ wet-slip tiles.</blockquote></div><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"acc-cli-1\">Copy</button><pre><code id=\"acc-cli-1\"># Compile your accessible bathroom spec and verify route clearances in 2D and 3D\npython -m room_by_room.cli compile accessible-bathroom.json --output ./wetroom-out\npython -m room_by_room.cli studio ./wetroom-out --open</code></pre></div>"
+    },
+    {
+      "id": "step-4-controls-lighting-and-safety",
+      "heading": "4. Controls, contrast and anti-scald safety details",
+      "body_html": "<p>Good accessible design supports low vision and reduced grip strength as well as wheeled mobility. Choose lever taps and a TMV3-rated thermostatic shower valve (limiting outlet temperatures to prevent scalding), position the shower diverter so you can turn the water on without stepping under a cold spray, add subtle light reflectance value (LRV) contrast between the WC seat, grab rails and wall tiles, and specify warm 3000 K IP65 overhead lighting plus a low-glare PIR nightlight circuit so midnight visits never require dazzling switches.</p>"
+    }
+  ],
+  "checklist": [
+    "Unobstructed 1,500 mm (60 in) turning circle verified clear of fixed glass screens, towel rails and vanities",
+    "Doorway opens outward or slides cleanly with at least 800 to 850 mm (32 to 34 in) clear effective passage",
+    "WC lateral transfer clearance (750 to 900 mm) and wall-hung basin knee recess checked in CAD",
+    "Joist direction, recessed wetroom former depth, tanking membrane and 1:40 drainage fall verified with plumber",
+    "18 mm WBP plywood patressing zones marked on builder drawings and photographed before boarding",
+    "Wet barefoot slip resistance (R11 / PTV 36+) and TMV3 thermostatic anti-scald valves listed on shopping schedule"
+  ],
+  "faqs": [
+    {
+      "q": "Can I fit a 1,500 mm wheelchair turning circle into a small UK terraced bathroom?",
+      "a": "Often yes, if you replace a bathtub with a level-access wetroom floor, switch the inward hinged door to an outward or pocket sliding door, and use a compact wall-hung basin and WC. Because the shower zone shares the level tiled floor, the 1,500 mm circle can overlap the open shower floor once a folding screen is tucked back against the wall."
+    },
+    {
+      "q": "Should a wetroom door open outward or be a pocket sliding door?",
+      "a": "Both avoid trapping someone who falls inside. Outward-opening hinged doors are simpler to seal acoustically and cheaper to frame when hallway landing space permits; pocket sliding doors save hallway swing space when a narrow landing would otherwise collide with the open leaf, provided you fit a sturdy D-pull handle and easy-turn privacy lock."
+    },
+    {
+      "q": "Does Room by Room certify UK Part M or US ADA legal compliance?",
+      "a": "No. Room by Room gives you accurate CAD geometry, turning-circle checks and detailed builder drawings to communicate your needs clearly. Always confirm local Building Control (UK), occupational therapist (OT) recommendations or ADA/local code compliance with qualified professionals."
+    }
+  ],
+  "related": ["layout", "handover", "kitchen-island-and-diner-clearances"]
+}

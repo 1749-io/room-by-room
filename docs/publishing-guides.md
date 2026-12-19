@@ -5,13 +5,13 @@ The unified flagship website is built deterministically from `main` by [tools/bu
 ## Site sources
 
 - Layout template, styles, client-side JavaScript and interactive playgrounds live under [site/](../site/).
-- The ten long-form guides live under `site/guides/*.html` and are assembled alongside the homepage, playground (`/playground/`) and three flagship case studies (`/case-studies/ryecroft-road/`, `/case-studies/orchard-fold/`, `/case-studies/alder-cottage/`).
+- The fifteen long-form guides live under `site/guides/*.json` and are assembled alongside the homepage, live 3D gallery (`/3d-gallery/`), interactive playground and floor plan image tracer (`/playground/`) and three flagship case studies (`/case-studies/ryecroft-road/`, `/case-studies/orchard-fold/`, `/case-studies/alder-cottage/`).
 - Real visual evidence, models and downloadable handover packs are copied directly from `examples/ryecroft-film/`, `examples/conservatory/` and `examples/furnished-room/` during the build so no duplicate binaries are stored in Git.
 - Legacy root paths (`orchard-fold.html`, `library.html`) are emitted as hash-preserving redirects so older links continue to resolve cleanly.
 
 ## Build and preview locally
 
-From the repository root (with `requirements/packs.txt` installed):
+From the repository root (with `requirements/routes.txt` and `requirements/packs.txt` installed):
 
 ```sh
 python tools/build_site.py _site --base-url https://roombyroom.1749.io/

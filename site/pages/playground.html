@@ -5,104 +5,270 @@
       <span aria-hidden="true">/</span>
       <span aria-current="page">Interactive Playground</span>
     </nav>
-    <div class="eyebrow">100% Client-Side Browser Tools · Zero Backend</div>
-    <h1>Room Clearance Sandbox &amp; Prompt Studio</h1>
-    <p class="lead">Test how furniture, pulled-back dining chairs and door swings interact in real time before opening FreeCAD, then generate a structured brief prompt tailored to your home, unit system and AI coding agent.</p>
+    <div class="eyebrow">100% Client-Side Browser Tools · Zero Server Upload</div>
+    <h1>Room Clearance Sandbox, Floor Plan Tracer &amp; Beam Estimator</h1>
+    <p class="lead">Test furniture, door swings and 1,500 mm wheelchair turning circles in real time, trace and calibrate any Rightmove or Zillow floor plan image privately in your browser, generate tailored AI agent prompts, and run trial steel beam deflection checks.</p>
+    <div class="btn-row" style="margin-top:1.1rem;">
+      <a class="btn btn-primary btn-sm" href="#clearance-sandbox">1A. Clearance Sandbox</a>
+      <a class="btn btn-accent btn-sm" href="#floor-plan-tracer" data-open-tracer>1B. Floor Plan Tracer</a>
+      <a class="btn btn-secondary btn-sm" href="#prompt-studio">2. Prompt Studio</a>
+      <a class="btn btn-secondary btn-sm" href="#beam-estimator">3. Trial Beam Calculator</a>
+    </div>
   </div>
 </section>
 
 <section class="section section-alt" id="clearance-sandbox">
   <div class="container">
-    <div class="section-head">
+    <span id="floor-plan-tracer"></span>
+    <div class="section-head" style="margin-bottom:1.25rem;">
       <div>
-        <div class="eyebrow">Tool 1 · Live Geometric Clearance Check</div>
-        <h2>Interactive Room &amp; Door Clearance Sandbox</h2>
-        <p class="lead">Drag the table, sideboard or armchairs directly on the floor plan. Switch between inward hinged and sliding doors, toggle Metric (mm) and Imperial (ft-in), and watch clash, pull-back and carrying-shopping clearance recalculate at 60 fps.</p>
+        <div class="eyebrow">Tool 1 · Interactive Floor Plan &amp; Clearance Studio</div>
+        <h2>Test clearances or trace your own floor plan image</h2>
+        <p class="lead">Switch between the live Room &amp; Door Clearance Sandbox (with 1,500 mm turning circle) and the zero-upload Floor Plan Image Tracer &amp; Calibrator.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{{root}}3d-gallery/index.html">View Compiled 3D Gallery &rarr;</a>
+    </div>
+
+    <div class="tool-tab-bar" role="tablist" aria-label="Choose floor plan studio tool">
+      <button type="button" class="tool-tab-btn" role="tab" id="tab-sandbox" aria-controls="panel-sandbox" aria-selected="true">
+        <strong>Tool 1A · Room &amp; Door Clearance Sandbox</strong>
+        <small>Drag furniture, switch hinged/sliding doors &amp; test 1,500 mm (60 in) turning circles</small>
+      </button>
+      <button type="button" class="tool-tab-btn" role="tab" id="tab-tracer" aria-controls="panel-tracer" aria-selected="false">
+        <strong>Tool 1B · Floor Plan Image Tracer &amp; Calibrator</strong>
+        <small>Drop any Rightmove/Zillow PNG/JPG, calibrate mm/px &amp; export house_spec.json privately</small>
+      </button>
+    </div>
+
+    <!-- TOOL 1A: CLEARANCE SANDBOX -->
+    <div id="panel-sandbox" role="tabpanel" aria-labelledby="tab-sandbox">
+      <div class="sandbox-shell">
+        <div class="canvas-frame">
+          <div class="canvas-toolbar">
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" data-nudge="left" aria-label="Move selected item left">&larr; Left</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nudge="up" aria-label="Move selected item up">&uarr; Up</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nudge="down" aria-label="Move selected item down">&darr; Down</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-nudge="right" aria-label="Move selected item right">Right &rarr;</button>
+            </div>
+            <button type="button" class="btn btn-ghost btn-sm" data-nudge="reset">Reset Preset</button>
+          </div>
+
+          <canvas id="sandbox-canvas" class="sandbox-canvas" width="760" height="522" aria-label="Interactive room layout canvas with draggable furniture, door swing, turning circle and walking route"></canvas>
+
+          <div class="callout" style="margin-top:1rem;margin-bottom:0;">
+            <strong>Live engineering verdict:</strong> <span id="sb-out-summary">Checking layout geometry...</span>
+          </div>
+        </div>
+
+        <div class="control-panel">
+          <div class="control-group">
+            <label for="sb-preset">Room preset</label>
+            <select id="sb-preset">
+              <option value="pinched">Pinched Dining Room (demonstrates clash &amp; pinch)</option>
+              <option value="fixed">Fixed Permitted Layout (sliding doors, passes all checks)</option>
+              <option value="conservatory">Conservatory Armchairs (Ryecroft rattan pair + 1,540 mm slider)</option>
+            </select>
+          </div>
+
+          <div class="grid-2" style="gap:0.75rem;">
+            <div class="control-group">
+              <label for="sb-door-type">Garden doorway</label>
+              <select id="sb-door-type">
+                <option value="hinged">Inward Hinged (838 mm)</option>
+                <option value="sliding">Sliding Doors (1,540 mm)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="sb-units">Display units</label>
+              <select id="sb-units">
+                <option value="metric">Metric (mm / m)</option>
+                <option value="imperial">Imperial (ft-in)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <label class="check-pill" for="sb-turning-circle">
+              <input type="checkbox" id="sb-turning-circle">
+              <span>Accessibility turning circle (1,500 mm / 60 in) · drag circle to test wheelchair fit</span>
+            </label>
+          </div>
+
+          <div class="control-group">
+            <label for="sb-table-len">
+              <span>Primary table length</span>
+              <strong id="sb-table-len-out">1,900 mm</strong>
+            </label>
+            <input id="sb-table-len" type="range" min="900" max="2400" step="50" value="1900">
+          </div>
+
+          <div class="control-group">
+            <label for="sb-table-wid">
+              <span>Primary table width</span>
+              <strong id="sb-table-wid-out">950 mm</strong>
+            </label>
+            <input id="sb-table-wid" type="range" min="500" max="1100" step="25" value="950">
+          </div>
+
+          <div class="verdict-list" aria-live="polite">
+            <div class="verdict-row">
+              <span>Door movement</span>
+              <span id="sb-out-door">Checking</span>
+            </div>
+            <div class="verdict-row">
+              <span>Chair pull-back</span>
+              <span id="sb-out-chairs">Checking</span>
+            </div>
+            <div class="verdict-row">
+              <span>Carrying shopping route</span>
+              <span id="sb-out-route">Checking</span>
+            </div>
+            <div class="verdict-row">
+              <span>Turning circle (1,500 mm)</span>
+              <span id="sb-out-turning"><span class="pill">OFF</span></span>
+            </div>
+          </div>
+
+          <div>
+            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0.4rem;">Export this layout directly to <code>room-by-room compile</code>:</p>
+            <div class="code-block-wrap">
+              <button type="button" class="copy-btn" data-copy-target="sb-spec-preview">Copy JSON</button>
+              <pre style="max-height:11.5rem;"><code id="sb-spec-preview"></code></pre>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
 
-    <div class="sandbox-shell">
-      <div class="canvas-frame">
-        <div class="canvas-toolbar">
-          <div class="btn-row">
-            <button type="button" class="btn btn-secondary btn-sm" data-nudge="left" aria-label="Move selected item left">&larr; Left</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-nudge="up" aria-label="Move selected item up">&uarr; Up</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-nudge="down" aria-label="Move selected item down">&darr; Down</button>
-            <button type="button" class="btn btn-secondary btn-sm" data-nudge="right" aria-label="Move selected item right">Right &rarr;</button>
-          </div>
-          <button type="button" class="btn btn-ghost btn-sm" data-nudge="reset">Reset Preset</button>
-        </div>
-
-        <canvas id="sandbox-canvas" class="sandbox-canvas" width="760" height="522" aria-label="Interactive room layout canvas with draggable furniture, door swing and walking route"></canvas>
-
-        <div class="callout" style="margin-top:1rem;margin-bottom:0;">
-          <strong>Live engineering verdict:</strong> <span id="sb-out-summary">Checking layout geometry...</span>
-        </div>
+    <!-- TOOL 1B: BROWSER FLOOR PLAN IMAGE TRACER & CALIBRATOR -->
+    <div id="panel-tracer" role="tabpanel" aria-labelledby="tab-tracer" hidden>
+      <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;margin-bottom:1rem;">
+        <span class="privacy-badge">Private by design · Your floor plan stays in your browser (zero upload)</span>
+        <span style="font-size:0.86rem;color:var(--muted);">Works with Rightmove, Zillow, Redfin, estate-agent PDF screenshots or hand sketches.</span>
       </div>
 
-      <div class="control-panel">
-        <div class="control-group">
-          <label for="sb-preset">Room preset</label>
-          <select id="sb-preset">
-            <option value="pinched">Pinched Dining Room (demonstrates clash &amp; pinch)</option>
-            <option value="fixed">Fixed Permitted Layout (sliding doors, passes all checks)</option>
-            <option value="conservatory">Conservatory Armchairs (Ryecroft rattan pair + 1,540 mm slider)</option>
-          </select>
-        </div>
-
-        <div class="grid-2" style="gap:0.75rem;">
-          <div class="control-group">
-            <label for="sb-door-type">Garden doorway</label>
-            <select id="sb-door-type">
-              <option value="hinged">Inward Hinged (838 mm)</option>
-              <option value="sliding">Sliding Doors (1,540 mm)</option>
-            </select>
+      <div class="tracer-shell" id="floor-plan-tracer-app">
+        <div class="canvas-frame">
+          <div class="tracer-dropzone" id="tr-dropzone">
+            <div style="font-size:0.88rem;color:var(--ink);">
+              <strong>Drop a PNG/JPG floor plan here</strong> or try a realistic 2-room sample in 1 click.
+            </div>
+            <div class="btn-row">
+              <input type="file" id="tr-file-input" accept="image/png,image/jpeg,image/webp" hidden>
+              <label for="tr-file-input" class="btn btn-secondary btn-sm" style="margin:0;">Upload Image</label>
+              <button type="button" class="btn btn-accent btn-sm" id="tr-load-sample">Load Sample Floor Plan</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="tr-clear-all">Clear</button>
+            </div>
           </div>
-          <div class="control-group">
-            <label for="sb-units">Display units</label>
-            <select id="sb-units">
-              <option value="metric">Metric (mm / m)</option>
-              <option value="imperial">Imperial (ft-in)</option>
-            </select>
-          </div>
-        </div>
 
-        <div class="control-group">
-          <label for="sb-table-len">
-            <span>Primary table length</span>
-            <strong id="sb-table-len-out">1,900 mm</strong>
-          </label>
-          <input id="sb-table-len" type="range" min="900" max="2400" step="50" value="1900">
-        </div>
-
-        <div class="control-group">
-          <label for="sb-table-wid">
-            <span>Primary table width</span>
-            <strong id="sb-table-wid-out">950 mm</strong>
-          </label>
-          <input id="sb-table-wid" type="range" min="500" max="1100" step="25" value="950">
-        </div>
-
-        <div class="verdict-list" aria-live="polite">
-          <div class="verdict-row">
-            <span>Door movement</span>
-            <span id="sb-out-door">Checking</span>
+          <div class="canvas-toolbar">
+            <div class="step-bar" role="group" aria-label="Floor plan tracing tools">
+              <button type="button" class="step-btn is-active" data-tr-tool="calibrate" aria-pressed="true">1. Calibrate Scale</button>
+              <button type="button" class="step-btn" data-tr-tool="room" aria-pressed="false">2. Trace Room</button>
+              <button type="button" class="step-btn" data-tr-tool="door_hinged" aria-pressed="false">+ Hinged Door</button>
+              <button type="button" class="step-btn" data-tr-tool="door_sliding" aria-pressed="false">+ Sliding Door</button>
+              <button type="button" class="step-btn" data-tr-tool="window" aria-pressed="false">+ Window</button>
+              <button type="button" class="step-btn" data-tr-tool="select" aria-pressed="false">Move Furniture</button>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary btn-sm" id="tr-rotate-item">Rotate 90&deg;</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="tr-delete-item">Delete</button>
+            </div>
           </div>
-          <div class="verdict-row">
-            <span>Chair pull-back</span>
-            <span id="sb-out-chairs">Checking</span>
-          </div>
-          <div class="verdict-row">
-            <span>Carrying shopping route</span>
-            <span id="sb-out-route">Checking</span>
+
+          <canvas id="tracer-canvas" class="tracer-canvas" width="760" height="522" aria-label="Floor plan image tracer and scale calibration canvas"></canvas>
+
+          <div class="callout" style="margin-top:0.9rem;margin-bottom:0;">
+            <strong>Active step:</strong> <span id="tr-status">Click "Load Sample Floor Plan" or drop your own PNG/JPG above, then follow Steps 1 to 3.</span>
           </div>
         </div>
 
-        <div>
-          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0.4rem;">Export this layout directly to <code>room-by-room compile</code>:</p>
-          <div class="code-block-wrap">
-            <button type="button" class="copy-btn" data-copy-target="sb-spec-preview">Copy JSON</button>
-            <pre style="max-height:11.5rem;"><code id="sb-spec-preview"></code></pre>
+        <div class="control-panel">
+          <div>
+            <h3 style="margin-bottom:0.45rem;">Step 1 · Calibrate scale (mm / px)</h3>
+            <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0.65rem;">Click two ends of any known wall on your floor plan, then type its real length.</p>
+            <div class="grid-2" style="gap:0.65rem;">
+              <div class="control-group">
+                <label for="tr-cal-length">Known wall length</label>
+                <input id="tr-cal-length" type="number" min="0.5" max="100000" step="0.05" value="4.80">
+              </div>
+              <div class="control-group">
+                <label for="tr-cal-unit">Length unit</label>
+                <select id="tr-cal-unit">
+                  <option value="m">Metres (m)</option>
+                  <option value="ft">Feet (ft)</option>
+                  <option value="mm">Millimetres (mm)</option>
+                  <option value="in">Inches (in)</option>
+                </select>
+              </div>
+            </div>
+            <div class="verdict-row" style="margin-top:0.65rem;">
+              <span>Computed scale</span>
+              <strong id="tr-mm-per-px">Not calibrated yet</strong>
+            </div>
+            <div class="control-group" style="margin-top:0.65rem;">
+              <label for="tr-opacity">
+                <span>Background plan opacity</span>
+                <strong id="tr-opacity-out">78%</strong>
+              </label>
+              <input id="tr-opacity" type="range" min="20" max="100" step="2" value="78">
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);padding-top:0.95rem;">
+            <h3 style="margin-bottom:0.45rem;">Step 2 · Rooms &amp; real-size furniture</h3>
+            <div class="grid-2" style="gap:0.65rem;margin-bottom:0.65rem;">
+              <div class="control-group">
+                <label for="tr-house-name">House name</label>
+                <input id="tr-house-name" type="text" value="Traced Home" autocomplete="off">
+              </div>
+              <div class="control-group">
+                <label for="tr-room-name">Next room name</label>
+                <input id="tr-room-name" type="text" value="Kitchen Diner" autocomplete="off">
+              </div>
+            </div>
+            <div class="grid-2" style="gap:0.65rem;margin-bottom:0.7rem;">
+              <div class="control-group">
+                <label for="tr-export-units">Spec display units</label>
+                <select id="tr-export-units">
+                  <option value="metric">Metric (mm / m, UK)</option>
+                  <option value="imperial">Imperial (ft-in, US)</option>
+                </select>
+              </div>
+              <div class="control-group">
+                <label for="tr-ceiling-mm">Ceiling height (mm)</label>
+                <input id="tr-ceiling-mm" type="number" min="2000" max="4500" step="50" value="2450">
+              </div>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);margin-bottom:0.45rem;">Click to drop real-dimension furniture into the traced room, then drag to align:</p>
+            <div class="furn-palette">
+              <button type="button" class="furn-btn" data-tr-add-furn="dining_table">+ Table</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="sofa">+ Sofa</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="bed">+ Bed</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="kitchen_island">+ Island</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="sideboard">+ Sideboard</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="rattan_armchair">+ Armchair</button>
+              <button type="button" class="furn-btn" data-tr-add-furn="shower_enclosure">+ Shower</button>
+            </div>
+          </div>
+
+          <div style="border-top:1px solid var(--line);padding-top:0.95rem;">
+            <h3 style="margin-bottom:0.4rem;">Step 3 · Export to Room by Room</h3>
+            <div class="btn-row" style="margin-bottom:0.55rem;">
+              <button type="button" class="btn btn-primary btn-sm" id="tr-download-json">Download house_spec.json &darr;</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy-target="tr-json-out">Copy JSON</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-copy-target="tr-prompt-out">Copy Agent Prompt</button>
+            </div>
+            <div class="code-block-wrap">
+              <button type="button" class="copy-btn" data-copy-target="tr-json-out">Copy</button>
+              <pre style="max-height:10.5rem;"><code id="tr-json-out"></code></pre>
+            </div>
+            <p style="font-size:0.82rem;color:var(--muted);margin:0.65rem 0 0.3rem;">Ready-to-paste Claude Code / Codex / Cursor prompt:</p>
+            <div class="code-block-wrap" style="margin-top:0;">
+              <button type="button" class="copy-btn" data-copy-target="tr-prompt-out">Copy</button>
+              <pre style="max-height:7.5rem;white-space:pre-wrap;"><code id="tr-prompt-out"></code></pre>
+            </div>
           </div>
         </div>
       </div>
@@ -134,7 +300,8 @@
               <option value="Conservatory / Garden Room">Conservatory / Garden Room</option>
               <option value="Living Room / Lounge">Living Room / Lounge</option>
               <option value="Home Library / Study">Home Library / Study</option>
-              <option value="Bathroom / Ensuite">Bathroom / Ensuite</option>
+              <option value="Bathroom / Accessible Wetroom">Bathroom / Accessible Wetroom</option>
+              <option value="Small Studio Apartment">Small Studio Apartment</option>
               <option value="Whole-House Renovation">Whole-House Renovation</option>
             </select>
           </div>
@@ -164,6 +331,7 @@
           <label for="pg-input">Starting material</label>
           <select id="pg-input">
             <option value="Property listing floor plan and photographs (Rightmove / Zillow)">Property listing floor plan &amp; photos (Rightmove / Zillow)</option>
+            <option value="Calibrated house_spec.json exported from the Browser Floor Plan Tracer">Calibrated house_spec.json from Browser Floor Plan Tracer</option>
             <option value="Measured hand sketch with room dimensions and door swings">Hand-drawn sketch with tape-measured walls</option>
             <option value="Architect PDF plan or existing FreeCAD / IFC model">Existing PDF drawing, FreeCAD or IFC4 file</option>
             <option value="Photos only (need a viewing measurement checklist first)">Photos only (generate viewing measurement checklist)</option>
@@ -176,6 +344,7 @@
             <option value="Check whether removing the internal wall works structurally and improves daily routes">Check wall removal feasibility &amp; open-plan dining layout</option>
             <option value="Diagnose summer overheating and winter cold to make the room usable all year">Fix an overheating / cold conservatory or sunroom</option>
             <option value="Compare furniture layouts, door swings and sightlines before furnishing in Blender">Test furniture layout, door swings &amp; seated sightlines</option>
+            <option value="Verify a 1,500 mm (60 in) wheelchair turning circle and outward/sliding doors for an accessible room">Plan an accessible bathroom or level-access wetroom</option>
             <option value="Furnish the accepted layout in Blender and create pixel-checked AI concept photos">Furnish in Blender &amp; produce verified AI concept photos</option>
             <option value="Sequence works across rooms while keeping a working kitchen and bathroom every night">Plan whole-house phasing while living in the property</option>
             <option value="Produce standalone handover ZIP packs for homeowner, architect, decorator and builder">Generate architect, decorator &amp; trade handover packs</option>
@@ -243,6 +412,132 @@
           <div class="btn-row" style="margin-top:0.5rem;">
             <a class="btn btn-secondary btn-sm" href="{{root}}guides/start.html">Read Intake Guide</a>
             <a class="btn btn-secondary btn-sm" href="{{root}}guides/freecad-blender-mcp.html">MCP Setup Guide</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="beam-estimator">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:1.25rem;">
+      <div>
+        <div class="eyebrow">Tool 3 · Early Wall-Removal Stiffness &amp; Downstand Check</div>
+        <h2>Trial Steel Beam Deflection Estimator</h2>
+        <p class="lead">Estimate simply-supported mid-span bending deflection (<code>&delta; = 5wL&sup4; / 384EI</code>), outer-fibre stress, padstone reactions and plastered ceiling downstand depth across standard UK Universal Beams (UB) and US AISC W-shapes.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{{root}}guides/structural-wall-removal.html">Full Wall Removal Guide &rarr;</a>
+    </div>
+
+    <div class="callout callout-warn" style="margin-top:0;margin-bottom:1.5rem;">
+      <strong>Trial feasibility check only:</strong> Always commission a qualified chartered structural engineer (MIStructE / PE) before removing or altering any wall. This browser calculator evaluates classical bending stiffness only; it does not check shear deflection, lateral-torsional buckling, web bearing, padstones, foundations, fire protection or statutory load factors.
+    </div>
+
+    <div class="beam-shell" id="beam-calculator">
+      <div class="canvas-frame">
+        <div id="bm-svg-host"></div>
+
+        <div class="kpi-strip" style="margin-top:1rem;margin-bottom:1rem;" aria-live="polite">
+          <div class="kpi-box">
+            <strong id="bm-out-defl">2.29 mm</strong>
+            <span>Mid-span deflection</span>
+          </div>
+          <div class="kpi-box">
+            <strong id="bm-out-ratio">L / 1,232</strong>
+            <span>Span / deflection ratio</span>
+          </div>
+          <div class="kpi-box">
+            <strong id="bm-out-stress">58.8 MPa</strong>
+            <span>Mid-span bending stress</span>
+          </div>
+          <div class="kpi-box">
+            <strong id="bm-out-reaction">19.1 kN</strong>
+            <span>End reaction (each pier)</span>
+          </div>
+        </div>
+
+        <div class="verdict-list" aria-live="polite">
+          <div class="verdict-row">
+            <span>Serviceability stiffness check</span>
+            <span id="bm-verdict-defl"><span class="pill pill-pass">PASS</span></span>
+          </div>
+          <div class="verdict-row">
+            <span>Elastic bending stress check</span>
+            <span id="bm-verdict-stress"><span class="pill pill-pass">LOW</span></span>
+          </div>
+          <div class="verdict-row">
+            <span>Estimated fire-boarded ceiling downstand</span>
+            <strong id="bm-out-downstand">233 mm</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="control-panel">
+        <div class="grid-2" style="gap:0.75rem;">
+          <div class="control-group">
+            <label for="bm-units">Display units</label>
+            <select id="bm-units">
+              <option value="metric">Metric (m, kN/m, mm, MPa)</option>
+              <option value="imperial">Imperial (ft, plf, in, ksi)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="bm-limit">Deflection target</label>
+            <select id="bm-limit">
+              <option value="360">L / 360 (plaster ceiling)</option>
+              <option value="250">L / 250 (general total load)</option>
+              <option value="500">L / 500 (strict bi-fold head)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="bm-section">Trial steel section (UK UB &amp; US AISC W-shapes)</label>
+          <select id="bm-section">
+            <optgroup label="UK Universal Beams (BS EN 10365)">
+              <option value="ub_152_89_16">152 x 89 x 16 UB (Ix = 834 cm4)</option>
+              <option value="ub_178_102_19">178 x 102 x 19 UB (Ix = 1,356 cm4)</option>
+              <option value="ub_203_102_23">203 x 102 x 23 UB (Ix = 2,105 cm4)</option>
+              <option value="ub_203_133_25" selected>203 x 133 x 25 UB (Ix = 2,340 cm4 · Ryecroft trial)</option>
+              <option value="ub_203_133_30">203 x 133 x 30 UB (Ix = 2,896 cm4)</option>
+              <option value="ub_254_102_28">254 x 102 x 28 UB (Ix = 4,005 cm4)</option>
+              <option value="ub_254_146_31">254 x 146 x 31 UB (Ix = 4,413 cm4)</option>
+              <option value="ub_254_146_37">254 x 146 x 37 UB (Ix = 5,537 cm4)</option>
+              <option value="ub_305_165_40">305 x 165 x 40 UB (Ix = 8,503 cm4)</option>
+            </optgroup>
+            <optgroup label="US Wide-Flange Shapes (AISC W)">
+              <option value="w6x15">W6x15 (Ix = 29.1 in4 / 1,211 cm4)</option>
+              <option value="w8x18">W8x18 (Ix = 61.9 in4 / 2,576 cm4)</option>
+              <option value="w8x24">W8x24 (Ix = 82.7 in4 / 3,442 cm4)</option>
+              <option value="w10x22">W10x22 (Ix = 118 in4 / 4,912 cm4)</option>
+              <option value="w10x30">W10x30 (Ix = 170 in4 / 7,076 cm4)</option>
+              <option value="w12x26">W12x26 (Ix = 204 in4 / 8,491 cm4)</option>
+            </optgroup>
+          </select>
+        </div>
+
+        <div class="control-group">
+          <label for="bm-span">
+            <span>Effective span (L)</span>
+            <strong id="bm-span-out">2.83 m</strong>
+          </label>
+          <input id="bm-span" type="range" min="1500" max="6000" step="10" value="2830">
+        </div>
+
+        <div class="control-group">
+          <label for="bm-load">
+            <span>Assumed uniform line load (w)</span>
+            <strong id="bm-load-out">13.5 kN/m</strong>
+          </label>
+          <input id="bm-load" type="range" min="4.0" max="45.0" step="0.5" value="13.5">
+        </div>
+
+        <div style="border-top:1px solid var(--line);padding-top:0.9rem;">
+          <p style="font-size:0.84rem;color:var(--muted);margin-bottom:0.4rem;">Copyable structural engineer / PyNite + CalculiX brief note:</p>
+          <div class="code-block-wrap">
+            <button type="button" class="copy-btn" data-copy-target="bm-brief-out">Copy Brief</button>
+            <pre style="white-space:pre-wrap;max-height:9.5rem;"><code id="bm-brief-out"></code></pre>
           </div>
         </div>
       </div>

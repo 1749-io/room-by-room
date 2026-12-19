@@ -952,7 +952,10 @@ pre code {
 .explorer-grid,
 .sandbox-shell,
 .prompt-gen-grid,
-.guide-layout {
+.guide-layout,
+.gallery-stage,
+.tracer-shell,
+.beam-shell {
   min-width: 0;
 }
 
@@ -964,7 +967,10 @@ pre code {
 .explorer-grid > *,
 .sandbox-shell > *,
 .prompt-gen-grid > *,
-.guide-layout > * {
+.guide-layout > *,
+.gallery-stage > *,
+.tracer-shell > *,
+.beam-shell > * {
   min-width: 0;
 }
 
@@ -1622,6 +1628,7 @@ details.faq-item p {
 
 .control-group select,
 .control-group input[type="text"],
+.control-group input[type="number"],
 .control-group textarea {
   width: 100%;
   max-width: 100%;
@@ -1772,6 +1779,338 @@ details.faq-item p {
   border-color: var(--forest);
 }
 
+/* Interactive 3D Gallery */
+.gallery-before-after {
+  margin-top: 1.35rem;
+  padding: 0.9rem 1.15rem;
+  border-radius: var(--radius-md);
+  background: var(--ivory);
+  border: 1px solid var(--line-strong);
+  border-left: 4px solid var(--pine);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  box-shadow: var(--shadow-sm);
+}
+
+.gallery-ba-metrics {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.86rem;
+}
+
+.gallery-switcher {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.55rem;
+  margin-bottom: 1.35rem;
+}
+
+.gallery-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.55rem 0.95rem;
+  border-radius: 999px;
+  border: 1.5px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--ink);
+  font: 600 0.86rem/1.25 var(--font-sans);
+  cursor: pointer;
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.gallery-pill:hover {
+  border-color: var(--pine);
+  background: var(--sage);
+  color: var(--forest);
+}
+
+.gallery-pill.is-active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--ivory);
+  box-shadow: var(--shadow-sm);
+}
+
+.gallery-pill .pill-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--pass);
+  flex-shrink: 0;
+}
+
+.gallery-pill .pill-dot.is-fail {
+  background: var(--fail);
+}
+
+.gallery-pill .pill-dot.is-warn {
+  background: var(--brass);
+}
+
+.gallery-kpis {
+  margin-bottom: 1.35rem;
+}
+
+.gallery-stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1.48fr) minmax(0, 0.74fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.gallery-viewer-card {
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: 0.95rem;
+  box-shadow: var(--shadow-md);
+}
+
+.gallery-view-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.8rem;
+}
+
+.gallery-iframe-wrap {
+  width: 100%;
+  height: 600px;
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  border: 1px solid var(--line);
+  background: var(--paper);
+}
+
+.gallery-iframe-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+.gallery-svg-wrap {
+  width: 100%;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: var(--ivory);
+  padding: 0.75rem;
+  overflow: hidden;
+}
+
+.gallery-svg-wrap img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.gallery-routes {
+  display: grid;
+  gap: 0.6rem;
+}
+
+.gallery-route-card {
+  padding: 0.7rem 0.85rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+}
+
+.gallery-route-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  font-size: 0.86rem;
+  color: var(--forest);
+}
+
+.gallery-route-meta {
+  font-size: 0.8rem;
+  color: var(--muted);
+  margin-top: 0.25rem;
+}
+
+.download-stack {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.download-stack .btn {
+  width: 100%;
+  justify-content: space-between;
+}
+
+/* Playground Tool 1A / 1B switcher + Floor Plan Image Tracer + Beam Estimator */
+.tool-tab-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  padding: 0.45rem;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-md);
+}
+
+.tool-tab-btn {
+  flex: 1 1 16rem;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+  padding: 0.75rem 1rem;
+  border-radius: var(--radius-sm);
+  border: 1.5px solid transparent;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  font-family: var(--font-sans);
+}
+
+.tool-tab-btn strong {
+  font-size: 0.96rem;
+  color: var(--forest);
+}
+
+.tool-tab-btn small {
+  font-size: 0.81rem;
+  color: var(--muted);
+}
+
+.tool-tab-btn:hover {
+  background: var(--sage);
+}
+
+.tool-tab-btn[aria-selected="true"] {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--ivory);
+  box-shadow: var(--shadow-sm);
+}
+
+.tool-tab-btn[aria-selected="true"] strong,
+.tool-tab-btn[aria-selected="true"] small {
+  color: var(--ivory);
+}
+
+.privacy-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.75rem;
+  border-radius: 999px;
+  background: var(--pass-bg);
+  color: var(--pass);
+  border: 1px solid #b7dec9;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.tracer-shell,
+.beam-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.tracer-dropzone {
+  border: 2px dashed var(--line-strong);
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  padding: 0.85rem 1rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-bottom: 0.85rem;
+  transition: border-color 0.16s ease, background-color 0.16s ease;
+}
+
+.tracer-dropzone.is-dragover {
+  border-color: var(--pine);
+  background: var(--sage);
+}
+
+.tracer-canvas {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 11;
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+  background: #fbfaf5;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+.step-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.step-btn {
+  padding: 0.44rem 0.75rem;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line-strong);
+  background: var(--paper);
+  color: var(--forest);
+  font: 600 0.81rem/1.2 var(--font-sans);
+  cursor: pointer;
+}
+
+.step-btn:hover {
+  background: var(--sage);
+}
+
+.step-btn.is-active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--ivory);
+}
+
+.furn-palette {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.furn-btn {
+  padding: 0.36rem 0.65rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--ivory);
+  color: var(--forest);
+  font: 600 0.78rem/1.2 var(--font-sans);
+  cursor: pointer;
+}
+
+.furn-btn:hover {
+  background: var(--brass-soft);
+  border-color: var(--brass);
+}
+
+.beam-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  background: var(--paper);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line);
+}
+
 /* Site plan SVG chart */
 .survey-svg {
   width: 100%;
@@ -1853,7 +2192,10 @@ details.faq-item p {
   .explorer-grid,
   .sandbox-shell,
   .prompt-gen-grid,
-  .guide-layout {
+  .guide-layout,
+  .gallery-stage,
+  .tracer-shell,
+  .beam-shell {
     grid-template-columns: 1fr;
   }
 
@@ -1914,6 +2256,10 @@ details.faq-item p {
 
   .check-grid {
     grid-template-columns: 1fr;
+  }
+
+  .gallery-iframe-wrap {
+    height: 460px;
   }
 }
 

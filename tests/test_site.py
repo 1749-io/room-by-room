@@ -17,6 +17,7 @@ import zipfile
 
 from PIL import Image
 
+from room_by_room.parametric.schema import parse_house_spec
 from tools import build_site
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -24,6 +25,7 @@ BASE_URL = "https://roombyroom.1749.io/"
 
 CANONICAL_REL_PATHS = (
     "index.html",
+    "3d-gallery/index.html",
     "playground/index.html",
     "case-studies/ryecroft-road/index.html",
     "case-studies/orchard-fold/index.html",
@@ -81,7 +83,7 @@ class PageInspector(HTMLParser):
             self.in_article = True
 
         for attr_name in ("href", "src", "poster", "data-cad-src", "data-blender-src", "data-photo-src"):
-            if tag in {"a", "img", "video", "source", "track", "div"} and attr_map.get(attr_name):
+            if tag in {"a", "img", "video", "source", "track", "div", "iframe"} and attr_map.get(attr_name):
                 self.refs.append((tag, attr_map[attr_name]))
 
     def handle_endtag(self, tag: str) -> None:
@@ -230,6 +232,22 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertIn("Start here.html", names)
                 self.assertIn("Link-register.csv", names)
 
+        # Compiled 3D Gallery models: every examples/parametric-demo/*.json spec compiled with all deliverables
+        spec_slugs = [p.stem for p in build_site._discover_parametric_specs()]
+        self.assertGreaterEqual(len(spec_slugs), 3)
+        for slug in spec_slugs:
+            for fname in (
+                "house_spec.json",
+                "plan.svg",
+                "viewer_3d.html",
+                "scene.gltf",
+                "build_freecad.py",
+                "build_blender.py",
+                "manifest.json",
+            ):
+                fpath = self.site_dir / "3d-gallery" / slug / fname
+                self.assertTrue(fpath.is_file(), f"Missing 3D Gallery deliverable: 3d-gallery/{slug}/{fname}")
+
     def test_seo_metadata_uniqueness_and_json_ld(self) -> None:
         titles: dict[str, str] = {}
         descriptions: dict[str, str] = {}
@@ -238,7 +256,13 @@ class SiteBuildTests(unittest.TestCase):
         for html_file, page in self.parsed_pages.items():
             rel = html_file.relative_to(self.site_dir).as_posix()
 
-            # Unique title & description on every HTML file
+            # Embedded 3D iframe viewers are standalone canvas apps marked noindex (not SEO landing pages)
+            if rel.startswith("3d-gallery/") and rel.endswith("/viewer_3d.html"):
+                self.assertTrue(page.title, f"{rel}: missing <title>")
+                self.assertIn("noindex", page.meta_by_name("robots") or "", f"{rel}: embedded viewer must be noindex")
+                continue
+
+            # Unique title & description on every SEO/site HTML file
             self.assertTrue(page.title, f"{rel}: missing <title>")
             self.assertNotIn(page.title, titles, f"Duplicate <title> on {rel} and {titles.get(page.title)}")
             titles[page.title] = rel
@@ -270,12 +294,16 @@ class SiteBuildTests(unittest.TestCase):
             types = _extract_ld_types(page.json_ld_blocks)
             if rel == "index.html":
                 self.assertTrue({"Organization", "SoftwareApplication", "VideoObject"}.issubset(types), types)
+            elif rel == "3d-gallery/index.html":
+                self.assertTrue({"WebApplication", "ItemList", "BreadcrumbList"}.issubset(types), types)
             elif rel.startswith("guides/") and rel != "guides/index.html":
                 self.assertTrue({"HowTo", "FAQPage", "BreadcrumbList"}.issubset(types), f"{rel}: {types}")
             elif rel.startswith("case-studies/"):
                 self.assertTrue({"Article", "BreadcrumbList"}.issubset(types), f"{rel}: {types}")
 
     def test_sitemap_contains_exact_canonical_pages(self) -> None:
+        self.assertEqual(len(build_site.GUIDE_ORDER), 15)
+        self.assertEqual(len(CANONICAL_REL_PATHS), 22)
         tree = ET.parse(self.site_dir / "sitemap.xml")
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = [el.text for el in tree.findall("sm:url/sm:loc", ns)]
@@ -367,12 +395,14 @@ class SiteBuildTests(unittest.TestCase):
                     base = f"http://127.0.0.1:{port}"
                     check_paths = (
                         "/",
+                        "/3d-gallery/",
                         "/playground/",
                         "/case-studies/ryecroft-road/",
                         "/case-studies/orchard-fold/",
                         "/case-studies/alder-cottage/",
                         "/guides/",
                         "/guides/start.html",
+                        "/guides/us-imperial-renovation-workflow.html",
                     )
 
                     # Block external font/video network calls during offline unit test verification
@@ -418,16 +448,67 @@ class SiteBuildTests(unittest.TestCase):
                     page.click("#tab-claude")
                     self.assertFalse(page.locator("#panel-claude").is_hidden())
 
-                    # 2. Playground sandbox & prompt generator
+                    # 2. Playground sandbox, Turning Circle, Floor Plan Tracer, Prompt Studio & Beam Calculator
                     page.goto(base + "/playground/", wait_until="networkidle")
                     page.select_option("#sb-preset", "fixed")
                     self.assertIn("PASS", page.locator("#sb-out-door").inner_text())
                     page.select_option("#sb-units", "imperial")
                     self.assertIn("'", page.locator("#sb-table-len-out").inner_text())
+
+                    # 2A. Accessibility Turning Circle toggle
+                    self.assertEqual(page.locator("#sb-out-turning").inner_text().strip(), "OFF")
+                    page.check("#sb-turning-circle")
+                    turn_verdict = page.locator("#sb-out-turning").inner_text()
+                    self.assertTrue("PASS" in turn_verdict or "CLASH" in turn_verdict, turn_verdict)
+                    self.assertIn("accessibility_turning_circle", page.locator("#sb-spec-preview").inner_text())
+
+                    # 2B. Browser Floor Plan Image Tracer & Calibrator ("Load Sample Floor Plan" -> valid house_spec.json)
+                    page.click("#tab-tracer")
+                    self.assertFalse(page.locator("#panel-tracer").is_hidden())
+                    self.assertIn("stays in your browser", page.locator("#panel-tracer").inner_text())
+                    page.click("#tr-load-sample")
+                    self.assertIn("10.00 mm / px", page.locator("#tr-mm-per-px").inner_text())
+                    traced_json_text = page.locator("#tr-json-out").inner_text()
+                    traced_spec = json.loads(traced_json_text)
+                    self.assertEqual(traced_spec["house_name"], "Sample Terrace")
+                    self.assertEqual(len(traced_spec["rooms"]), 2)
+                    compiled_check = parse_house_spec(traced_spec)
+                    self.assertEqual(len(compiled_check.rooms), 2)
+                    page.click('[data-tr-add-furn="kitchen_island"]')
+                    updated_spec = json.loads(page.locator("#tr-json-out").inner_text())
+                    self.assertTrue(any(f["asset"] == "kitchen_island" for f in updated_spec["furniture"]))
+                    self.assertIn("Sample Terrace", page.locator("#tr-prompt-out").inner_text())
+
+                    # 2C. Prompt Studio
                     page.fill("#pg-house", "Cedar Villa")
                     self.assertIn("Cedar Villa", page.locator("#pg-prompt-out").inner_text())
 
-                    # 3. Orchard Fold 8,760-hour explorer
+                    # 2D. Trial Steel Beam Deflection Estimator (Metric UK UB -> Imperial US W-shape)
+                    self.assertEqual(page.locator("#bm-out-defl").inner_text().strip(), "2.29 mm")
+                    self.assertEqual(page.locator("#bm-out-stress").inner_text().strip(), "58.8 MPa")
+                    self.assertIn("PASS", page.locator("#bm-verdict-defl").inner_text())
+                    page.select_option("#bm-units", "imperial")
+                    self.assertEqual(page.locator("#bm-section").input_value(), "w8x18")
+                    self.assertIn("in", page.locator("#bm-out-defl").inner_text())
+                    self.assertIn("ksi", page.locator("#bm-out-stress").inner_text())
+                    self.assertIn("kips", page.locator("#bm-out-reaction").inner_text())
+
+                    # 3. Live Interactive 3D Gallery switcher (3D iframe + 2D SVG + downloads)
+                    page.goto(base + "/3d-gallery/", wait_until="networkidle")
+                    self.assertIn("Maple Cottage", page.locator("#gal-title").inner_text())
+                    self.assertTrue(page.locator("#gallery-3d-frame").get_attribute("src").endswith("maple-cottage/viewer_3d.html"))
+                    page.click('.gallery-pill[data-gallery-pick="maple-cottage-fixed"]')
+                    self.assertTrue(page.locator("#gallery-3d-frame").get_attribute("src").endswith("maple-cottage-fixed/viewer_3d.html"))
+                    self.assertTrue(page.locator("#gal-dl-freecad").get_attribute("href").endswith("maple-cottage-fixed/build_freecad.py"))
+                    self.assertIn("FITS", page.locator("#gal-kpi-route").inner_text())
+                    page.click('.gallery-pill[data-gallery-pick="brooklyn-brownstone"]')
+                    self.assertIn("Brooklyn Brownstone", page.locator("#gal-title").inner_text())
+                    self.assertIn("sq ft", page.locator("#gal-kpi-area").inner_text())
+                    page.click("#gal-tab-2d")
+                    self.assertFalse(page.locator("#gal-panel-2d").is_hidden())
+                    self.assertTrue(page.locator("#gallery-2d-img").get_attribute("src").endswith("brooklyn-brownstone/plan.svg"))
+
+                    # 4. Orchard Fold 8,760-hour explorer
                     page.goto(base + "/case-studies/orchard-fold/", wait_until="networkidle")
                     page.click('[data-case-key="Original"]')
                     self.assertEqual(page.locator("[data-kpi-peak]").inner_text(), "67.2 °C")
@@ -436,12 +517,13 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertEqual(page.locator("[data-kpi-peak]").inner_text(), "25.0 °C")
                     self.assertEqual(page.locator('[data-season-val="Summer"]').inner_text(), "100.0%")
 
-                    # 4. Guides search filter
+                    # 5. Guides search filter across all 15 guides
                     page.goto(base + "/guides/", wait_until="networkidle")
+                    self.assertIn("Showing 15 of 15", page.locator("[data-guide-count]").inner_text())
                     page.fill("[data-guide-search]", "EnergyPlus")
-                    self.assertNotIn("Showing 10", page.locator("[data-guide-count]").inner_text())
+                    self.assertNotIn("Showing 15", page.locator("[data-guide-count]").inner_text())
 
-                    # 5. Legacy redirect preserving hash
+                    # 6. Legacy redirect preserving hash
                     page.goto(base + "/library.html#downloads", wait_until="networkidle")
                     self.assertTrue(page.url.endswith("/case-studies/alder-cottage/#downloads"), page.url)
 

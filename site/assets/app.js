@@ -372,4 +372,151 @@
       });
     });
   });
+
+  /* Live Interactive 3D Architectural Gallery switcher */
+  document.querySelectorAll("[data-gallery-root]").forEach(function (root) {
+    var manifestEl = document.getElementById("gallery-manifest-data");
+    if (!manifestEl) return;
+    var items;
+    try {
+      items = JSON.parse(manifestEl.textContent);
+    } catch (_err) {
+      return;
+    }
+    if (!Array.isArray(items) || !items.length) return;
+
+    var bySlug = {};
+    items.forEach(function (item) {
+      bySlug[item.slug] = item;
+    });
+
+    var titleEl = document.getElementById("gal-title");
+    var basisEl = document.getElementById("gal-basis");
+    var kpiArea = document.getElementById("gal-kpi-area");
+    var kpiCost = document.getElementById("gal-kpi-cost");
+    var kpiRooms = document.getElementById("gal-kpi-rooms");
+    var kpiRoute = document.getElementById("gal-kpi-route");
+    var marketPill = document.getElementById("gal-market-pill");
+    var routesList = document.getElementById("gal-routes-list");
+    var iframeEl = document.getElementById("gallery-3d-frame");
+    var svgImg = document.getElementById("gallery-2d-img");
+    var open3d = document.getElementById("gal-open-3d");
+    var open2d = document.getElementById("gal-open-2d");
+    var dlSpec = document.getElementById("gal-dl-spec");
+    var dlSvg = document.getElementById("gal-dl-svg");
+    var dlGltf = document.getElementById("gal-dl-gltf");
+    var dlFreecad = document.getElementById("gal-dl-freecad");
+    var dlBlender = document.getElementById("gal-dl-blender");
+
+    var tab3d = document.getElementById("gal-tab-3d");
+    var tab2d = document.getElementById("gal-tab-2d");
+    var panel3d = document.getElementById("gal-panel-3d");
+    var panel2d = document.getElementById("gal-panel-2d");
+
+    var pills = Array.prototype.slice.call(document.querySelectorAll("[data-gallery-pick]"));
+
+    function escHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function setView(mode) {
+      var is3d = mode !== "2d";
+      if (tab3d) {
+        tab3d.classList.toggle("is-active", is3d);
+        tab3d.setAttribute("aria-selected", String(is3d));
+      }
+      if (tab2d) {
+        tab2d.classList.toggle("is-active", !is3d);
+        tab2d.setAttribute("aria-selected", String(!is3d));
+      }
+      if (panel3d) panel3d.hidden = !is3d;
+      if (panel2d) panel2d.hidden = is3d;
+    }
+
+    if (tab3d) {
+      tab3d.addEventListener("click", function () { setView("3d"); });
+    }
+    if (tab2d) {
+      tab2d.addEventListener("click", function () { setView("2d"); });
+    }
+
+    function selectModel(slug, scrollTop) {
+      var item = bySlug[slug];
+      if (!item) return;
+
+      pills.forEach(function (btn) {
+        var active = btn.getAttribute("data-gallery-pick") === slug;
+        if (btn.classList.contains("gallery-pill")) {
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        }
+      });
+
+      if (titleEl) titleEl.textContent = item.display_title;
+      if (basisEl) basisEl.textContent = item.basis;
+      if (kpiArea) kpiArea.textContent = item.total_area_formatted;
+      if (kpiCost) kpiCost.textContent = item.total_cost_formatted;
+      if (kpiRooms) kpiRooms.textContent = item.rooms_summary;
+      if (kpiRoute) kpiRoute.textContent = item.route_kpi;
+      if (marketPill) marketPill.textContent = item.market_badge;
+
+      if (iframeEl) {
+        iframeEl.src = slug + "/viewer_3d.html";
+        iframeEl.title = "Interactive 3D architectural viewer for " + item.display_title;
+      }
+      if (svgImg) {
+        svgImg.src = slug + "/plan.svg";
+        svgImg.alt = "Dimensioned 2D architectural SVG floor plan for " + item.display_title;
+      }
+      if (open3d) open3d.href = slug + "/viewer_3d.html";
+      if (open2d) open2d.href = slug + "/plan.svg";
+      if (dlSpec) dlSpec.href = slug + "/house_spec.json";
+      if (dlSvg) dlSvg.href = slug + "/plan.svg";
+      if (dlGltf) dlGltf.href = slug + "/scene.gltf";
+      if (dlFreecad) dlFreecad.href = slug + "/build_freecad.py";
+      if (dlBlender) dlBlender.href = slug + "/build_blender.py";
+
+      if (routesList) {
+        if (!item.routes || !item.routes.length) {
+          routesList.innerHTML = '<div class="verdict-row"><span>No walking journeys defined</span><span class="pill">INFO</span></div>';
+        } else {
+          routesList.innerHTML = item.routes.map(function (r) {
+            var cls = r.status === "fits" ? "pill-pass" : (r.status === "restricted" ? "pill-fail" : "pill-warn");
+            var tag = r.status === "fits" ? "FITS" : (r.status === "restricted" ? "RESTRICTED" : "CHECK");
+            var meta = r.tested_formatted && r.tested_formatted !== "not evaluated"
+              ? "Tested <strong>" + escHtml(r.tested_formatted) + "</strong> vs " + escHtml(r.required_formatted) + " target" + (r.beside ? " · pinch beside " + escHtml(r.beside) : "")
+              : "Target " + escHtml(r.required_formatted) + " clear (install Shapely for live evaluation)";
+            return (
+              '<div class="gallery-route-card">' +
+              '<div class="gallery-route-head"><strong>' + escHtml(r.name) + '</strong><span class="pill ' + cls + '">' + tag + '</span></div>' +
+              '<div class="gallery-route-meta">' + meta + '</div>' +
+              '</div>'
+            );
+          }).join("");
+        }
+      }
+
+      if (scrollTop) {
+        root.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
+    pills.forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var slug = btn.getAttribute("data-gallery-pick");
+        var shouldScroll = btn.hasAttribute("data-gallery-scroll");
+        selectModel(slug, shouldScroll);
+      });
+    });
+
+    /* Support URL hash preselection e.g. /3d-gallery/#willow-terrace */
+    var initialHash = (window.location.hash || "").replace(/^#/, "");
+    if (initialHash && bySlug[initialHash]) {
+      selectModel(initialHash, false);
+    }
+  });
 })();

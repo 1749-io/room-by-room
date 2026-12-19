@@ -7,8 +7,8 @@
         <p class="lead">Start with a Rightmove or Zillow floor plan, a listing photo or a hand sketch. Your coding agent models the real house in FreeCAD, checks door swings, structural beams and whole-year comfort, furnishes in Blender, and renders pixel-checked AI concepts plus trade handover packs.</p>
         <div class="btn-row" style="margin-top:1.4rem;">
           <a class="btn btn-primary" href="#flagship-film">Watch 2m42s Film</a>
-          <a class="btn btn-accent" href="{{root}}playground/index.html">Try Live Playground</a>
-          <a class="btn btn-secondary" href="#quickstart">Quickstart on GitHub</a>
+          <a class="btn btn-accent" href="{{root}}3d-gallery/index.html">Explore 3D Gallery</a>
+          <a class="btn btn-secondary" href="{{root}}playground/index.html">Try Live Playground</a>
         </div>
         <div class="hero-metrics" aria-label="Verified Ryecroft run headline metrics">
           <div class="metric-item">
@@ -366,26 +366,43 @@ python -m room_by_room.cli doctor --probe-ports</code></pre>
   </div>
 </section>
 
-<section class="section section-sage">
+<section class="section section-sage" id="gallery-showcase">
   <div class="container">
-    <div class="hero-grid" style="align-items:center;">
+    <div class="section-head">
       <div>
-        <div class="eyebrow">Try It Right Now in Your Browser</div>
-        <h2>Test door swings, chair pull-backs and prompts with zero install</h2>
-        <p class="lead">Drag a dining table and sideboard across an interactive floor plan, switch inward hinged doors to sliding doors, flip between Metric (mm) and Imperial (ft-in), and generate a tailored brief prompt for Claude Code, Codex, Cursor or Antigravity.</p>
+        <div class="eyebrow">Live Interactive 3D Gallery · Compiled From Real Specs</div>
+        <h2>Orbit real 3D floor plans and inspect Shapely route scores live</h2>
+        <p class="lead">Every space below is compiled straight from declarative <code>house_spec.json</code> files into an offline 3D orbit viewer, dimensioned 2D SVG plan, glTF 2.0 mesh, and runnable FreeCAD and Blender scripts.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-primary" href="{{root}}3d-gallery/index.html">Launch Interactive 3D Gallery &rarr;</a>
+        <a class="btn btn-secondary" href="{{root}}playground/index.html#floor-plan-tracer">Trace Your Floor Plan</a>
+      </div>
+    </div>
+
+    <div class="grid-3" style="margin-bottom:2.25rem;">
+      {{home_gallery_grid}}
+    </div>
+
+    <div class="hero-grid" style="align-items:center;padding-top:1.75rem;border-top:1px solid var(--line-strong);">
+      <div>
+        <div class="eyebrow">Zero-Upload Browser Toolkit</div>
+        <h2>Trace a listing image, test turning circles and estimate beam deflection</h2>
+        <p class="lead">Upload any Rightmove or Zillow floor plan right in your browser (zero data ever leaves your device), toggle a draggable 1,500 mm (60 in) wheelchair turning circle, test dining chair pull-backs, and run trial UK UB / US W-shape beam deflection checks.</p>
         <div class="btn-row" style="margin-top:1.2rem;">
-          <a class="btn btn-primary" href="{{root}}playground/index.html">Open Live Clearance Playground</a>
-          <a class="btn btn-secondary" href="{{root}}playground/index.html#prompt-studio">Launch Prompt Generator</a>
+          <a class="btn btn-primary" href="{{root}}playground/index.html">Open Live Playground</a>
+          <a class="btn btn-accent" href="{{root}}playground/index.html#floor-plan-tracer">Floor Plan Image Tracer</a>
+          <a class="btn btn-secondary" href="{{root}}playground/index.html#beam-estimator">Beam Deflection Tool</a>
         </div>
       </div>
       <div class="card">
         <div class="card-media contain">
           <img src="{{root}}assets/ryecroft/door-choice.jpg" width="1500" height="945" loading="lazy" alt="Kitchen doorway width comparison showing 756 mm pinched passage versus 895 mm widened route">
-          <span class="card-tag">Interactive HTML5 Sandbox</span>
+          <span class="card-tag">4 Client-Side Browser Tools</span>
         </div>
         <div class="card-body">
-          <h3>Real-time geometry math at 60 fps</h3>
-          <p>Includes three built-in presets (Pinched Dining Room, Fixed Permitted Layout, and Ryecroft Conservatory Armchairs) plus live <code>house_spec.json</code> export ready for <code>room-by-room compile</code>.</p>
+          <h3>Real-time geometry and structural sanity maths at 60 fps</h3>
+          <p>Includes the interactive Clearance Sandbox + 1,500 mm Turning Circle, private Floor Plan Tracer &amp; Calibrator, Trial Beam Deflection Calculator (<code>5wL&sup4;/384EI</code>) and AI Prompt Studio.</p>
         </div>
       </div>
     </div>
@@ -456,10 +473,10 @@ python -m room_by_room.cli doctor --probe-ports</code></pre>
     <div class="section-head">
       <div>
         <div class="eyebrow">Illustrated Learning Hub</div>
-        <h2>Ten deep renovation guides from first sketch to trade pack</h2>
-        <p class="lead">Step-by-step instructions, copyable agent prompts, measurement checklists and FAQs for homeowners, architects and developers.</p>
+        <h2>Fifteen deep renovation guides from first sketch to trade pack</h2>
+        <p class="lead">Step-by-step instructions, copyable agent prompts, measurement checklists and FAQs for UK, US and global homeowners, architects and developers.</p>
       </div>
-      <a class="btn btn-primary" href="{{root}}guides/index.html">Browse All 10 Guides &rarr;</a>
+      <a class="btn btn-primary" href="{{root}}guides/index.html">Browse All 15 Guides &rarr;</a>
     </div>
 
     <div class="grid-3">

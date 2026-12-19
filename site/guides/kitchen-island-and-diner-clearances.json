@@ -1,0 +1,85 @@
+{
+  "slug": "kitchen-island-and-diner-clearances",
+  "title": "Kitchen Island, Dining Chair and Appliance Clearance Guide (Exact Millimetres and Inches)",
+  "meta_title": "Kitchen Island, Dining Chair & Appliance Clearances (mm & in) | Room by Room",
+  "description": "Exact millimetre and inch clearance standards for kitchen islands, work aisles, dishwasher and oven doors, barstools and occupied dining chairs, verified in FreeCAD and Shapely.",
+  "category": "Workflow",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/CAM-KITCHEN-01.jpg",
+  "hero_alt": "Furnished Blender 3D camera view of an open kitchen-dining room showing clear routes past cabinets and table",
+  "hero_caption": "An island or dining table that looks generous on an empty 2D plan can pinch badly the moment a dishwasher door drops down or six chairs are pulled back.",
+  "summary": "Stop squeezing an oversized kitchen island into a room that cannot hold it. Use this dual-unit millimetre and inch clearance reference to verify work aisles, open appliance doors, barstool overhangs and occupied dining chair pull-backs in CAD and Shapely before ordering cabinetry.",
+  "howto_total_time": "PT25M",
+  "howto_steps": [
+    {
+      "name": "Measure the true finished room width between plaster faces",
+      "text": "Record finished wall-to-wall dimensions including any radiator projections, boxing-in, chimney breasts or nib piers left behind after wall removal."
+    },
+    {
+      "name": "Subtract base run depth and required work aisle widths",
+      "text": "Deduct 600 to 650 mm (24 to 25.5 in) for perimeter base units plus 1,050 to 1,200 mm (42 to 48 in) clear aisle width before calculating the remaining island footprint."
+    },
+    {
+      "name": "Add open-door envelopes for dishwashers, ovens and tall fridges",
+      "text": "Model the full 650 mm (26 in) drop-down dishwasher door, 550 mm (22 in) oven door and 900 mm (36 in) wide-swing fridge clearance directly in house_spec.json."
+    },
+    {
+      "name": "Check occupied barstool and dining chair pull-backs simultaneously",
+      "text": "Test 520 to 900 mm (21 to 36 in) behind every dining seat and 900 to 1,100 mm behind island stools when someone walks past carrying hot pans or shopping bags."
+    },
+    {
+      "name": "Verify continuous walking routes in Shapely and the live Sandbox",
+      "text": "Run the automated Shapely + NetworkX route checker (or drag furniture in the browser Playground) to prove at least 850 mm (33.5 in) remains clear on daily routes."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-islands-fail",
+      "heading": "Why most kitchen-diner regrets come down to 150 mm of missing aisle",
+      "body_html": "<p>Kitchen showrooms display islands in cavernous 8 metre halls where every aisle feels effortless. Back home in a typical 3.6 to 4.8 metre wide terrace, semi-detached house or suburban colonial kitchen, shoehorning a 900 mm deep island beside a 600 mm perimeter run and a family dining table creates a daily obstacle course. The failure almost never shows up on an unoccupied floor plan; it appears on the first evening when someone loads the dishwasher while another person tries to open the fridge or squeeze behind an occupied dining chair.</p><p>In <a href=\"{{root}}3d-gallery/index.html\">Maple Cottage (Baseline vs Rearranged)</a>, simply leaving an oak sideboard opposite occupied dining chairs pinched the carrying-shopping route down to <strong>617 mm (24.3 in)</strong> against a 750 mm minimum target. Moving that single sideboard to the west wall and shifting the table 220 mm opened the verified Shapely corridor to <strong>1,064 mm (41.9 in)</strong> with zero building work. Modelling occupied clearance zones upfront turns gut feelings into measured millimetres.</p>"
+    },
+    {
+      "id": "master-clearance-table",
+      "heading": "1. Master kitchen island, appliance and dining clearance table (mm and inches)",
+      "body_html": "<p>Use the reference figures below (synthesised from NKBA kitchen planning guidelines, UK Approved Document M ergonomics and Room by Room verified studies) when building your <code>house_spec.json</code> or FreeCAD layout:</p><div class=\"table-wrap\"><table><thead><tr><th>Zone or fixture interaction</th><th>Minimum workable</th><th>Comfortable target</th><th>Notes for CAD clearance polygons</th></tr></thead><tbody><tr><td>Single-cook work aisle (counter to island)</td><td>1,000 mm (39.5 in)</td><td>1,050 to 1,150 mm (42 to 45 in)</td><td>Below 1,000 mm, open oven and dishwasher doors trap the cook</td></tr><tr><td>Two-cook busy work aisle (hob / sink / fridge)</td><td>1,150 mm (45 in)</td><td>1,200 to 1,250 mm (48 in)</td><td>Lets two people pass cleanly without bumping elbows</td></tr><tr><td>Walkway behind seated island barstools</td><td>900 mm (36 in)</td><td>1,100 mm (44 in)</td><td>900 mm allows edging past; 1,100 mm allows carrying trays freely</td></tr><tr><td>Island seating overhang (knee space)</td><td>300 mm (12 in)</td><td>350 to 380 mm (14 to 15 in)</td><td>Allow 600 mm (24 in) lateral width per barstool</td></tr><tr><td>Dishwasher door fully dropped open</td><td>650 mm projection</td><td>700 mm + 450 mm standing</td><td>Never place a dishwasher right inside a corner trapping adjacent drawers</td></tr><tr><td>Fridge-freezer door swing (90 deg to pull crisper)</td><td>750 mm clear front</td><td>900 to 1,050 mm (36 to 42 in)</td><td>Check hinge-side wall clearance (+50 to 80 mm) so drawers pull out</td></tr><tr><td>Dining chair pull-back (occupied, no walk-behind)</td><td>520 to 600 mm (21 to 24 in)</td><td>750 mm (30 in)</td><td>600 mm lets diners slide in; add walk-behind zone on traffic sides</td></tr><tr><td>Dining chair pull-back + active walk-behind route</td><td>900 mm (36 in)</td><td>1,050 to 1,200 mm (42 to 48 in)</td><td>Measured from table edge to nearest wall, sideboard or island edge</td></tr><tr><td>Carrying shopping bags through doorway / pinch</td><td>825 to 850 mm (33.5 in)</td><td>900 mm+ (36 in)</td><td>Tested in Ryecroft Road (756 mm pinched vs 895 mm widened)</td></tr></tbody></table></div><figure><img src=\"{{root}}assets/ryecroft/door-choice.jpg\" width=\"1500\" height=\"945\" loading=\"lazy\" alt=\"Side-by-side plan comparison showing a 756 mm pinched kitchen doorway versus an 895 mm widened clear route\"><figcaption>Ryecroft Road verified route study: widening the kitchen passage lifted clear width from 756 mm (pinched) to 895 mm (passes carrying shopping).</figcaption></figure>"
+    },
+    {
+      "id": "rule-of-thumb-room-width",
+      "heading": "2. Can your room actually fit a kitchen island?",
+      "body_html": "<p>Run the arithmetic before falling in love with an island on Pinterest. Assume a single perimeter cabinet run of 620 mm (including door overhang), a 1,050 mm work aisle, a 900 mm deep island with shallow seating overhang, and a 1,000 mm rear walkway:</p><p><code>620 + 1,050 + 900 + 1,000 = 3,570 mm (11 ft 8.5 in)</code> minimum clear room width for a single-sided kitchen plus island. If you want cabinets on both opposing walls (galley + island), add another 620 mm to reach <code>4,200 mm (13 ft 9 in)</code> minimum! Whenever your room falls below 3,450 mm (11 ft 4 in), a <strong>peninsula</strong> attached to one side wall or a narrower <strong>prep trolley / butcher block</strong> (600 mm wide on lockable castors) preserves generous aisles and feels vastly larger in 3D.</p><p>Test your own table, sideboard and doorway geometry right now in the interactive <a href=\"{{root}}playground/index.html\">Room &amp; Door Clearance Sandbox</a>, where chair pull-back envelopes and carrying-shopping pinch points recalculate at 60 fps.</p>"
+    },
+    {
+      "id": "step-3-encode-and-prompt",
+      "heading": "3. Encode appliance doors and chair pull-backs in house_spec.json",
+      "body_html": "<p>Room by Room's parametric compiler supports explicit <code>clearance_front_mm</code> (for dishwashers, ovens, fridges and sideboards) and <code>clearance_back_mm</code> (for pulled-back dining chairs and barstools) directly on each furniture entry. Every clearance zone is plotted in orange dashes on the 2D SVG plan, projected onto the floor in the 3D viewer, and passed into Shapely's continuous-route solver:</p><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Kitchen Island &amp; Diner Clearance Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"kid-prompt-1\">Copy</button><blockquote id=\"kid-prompt-1\">Model our kitchen-diner (4,800 x 3,800 mm, ceiling 2,450 mm) in house_spec.json and test two competing options: Option A with a 1,800 x 900 mm central island plus three barstools, and Option B with a 1,900 mm peninsula plus a six-seat oak dining table. Attach clearance_front_mm zones to the dishwasher (680 mm), oven (550 mm), fridge (850 mm) and sideboard (350 mm), and clearance_back_mm to every seated chair. Compile both options, run Shapely route checks for carrying shopping (850 mm target) and serving tea, and show which option passes with zero clashes.</blockquote></div><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"kid-cli-1\">Copy</button><pre><code id=\"kid-cli-1\"># Compare baseline vs fixed layouts with live Shapely clearance scores\npython -m room_by_room.cli compile examples/parametric-demo/willow-terrace.json --output ./willow-check\npython -m room_by_room.cli studio ./willow-check --open</code></pre></div>"
+    },
+    {
+      "id": "step-4-lighting-and-sightlines",
+      "heading": "4. Check pendant heights and seated sightlines in Blender",
+      "body_html": "<p>Clearance is not just horizontal. In Blender, verify that island pendants hang <strong>750 to 850 mm (30 to 34 in)</strong> above the 900 mm worktop (underside at 1,650 to 1,750 mm from the floor) so tall cooks never hit their heads, while pendants over a 750 mm dining table sit at 1,500 to 1,600 mm underside without blocking eye contact across the table or views out to the garden.</p>"
+    }
+  ],
+  "checklist": [
+    "Finished room width measured between plaster faces including radiators, boxing and structural piers",
+    "Work aisles verified at 1,050 mm+ (single cook) or 1,200 mm (two cooks) between counter front and island edge",
+    "Dishwasher (650 mm), oven (550 mm) and fridge (850 to 900 mm) open-door clearance zones plotted in CAD",
+    "Barstool overhang (300 to 380 mm) and walk-behind lane (900 to 1,100 mm) checked with seats occupied",
+    "Shapely route study confirms 850 mm+ (33.5 in) continuous carrying-shopping passage with zero chair clashes",
+    "Pendant drop heights checked in 3D against standing cook eye level and seated dining sightlines"
+  ],
+  "faqs": [
+    {
+      "q": "What is the minimum space needed around a kitchen island?",
+      "a": "Aim for at least 1,050 mm (42 inches) on working sides where ovens, dishwashers or drawers open, and at least 900 mm (36 inches) on non-working walkway sides. If barstools sit on the far side of the island and people walk behind them, allow 1,100 mm (44 inches) from the countertop overhang to the nearest wall or dining chair."
+    },
+    {
+      "q": "How much space should I leave behind dining chairs next to a sideboard?",
+      "a": "Allow at least 900 mm (36 inches) from the table edge to the front of a sideboard if people walk past while chairs are occupied, or 1,050 to 1,200 mm if you also want to open sideboard cupboard doors while diners are seated. If space is tighter, moving the sideboard to an end wall often unlocks 400 mm+ of clear walking width immediately."
+    },
+    {
+      "q": "Can I test my kitchen table and doorway clearances without installing FreeCAD?",
+      "a": "Yes. Use the browser-based Room & Door Clearance Sandbox or Floor Plan Image Tracer on the Playground page to drag furniture, toggle hinged vs sliding doors and switch between Metric (mm) and Imperial (ft-in) instantaneously."
+    }
+  ],
+  "related": ["layout", "us-imperial-renovation-workflow", "structural-wall-removal"]
+}

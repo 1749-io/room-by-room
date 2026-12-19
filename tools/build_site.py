@@ -27,14 +27,29 @@ except ImportError:  # pragma: no cover
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
+
+from room_by_room.parametric import compile_house
+
 SITE_SRC = ROOT / "site"
 BRAND_SVG = ROOT / "docs" / "brand" / "room-by-room.svg"
+PARAMETRIC_DEMO_DIR = ROOT / "examples" / "parametric-demo"
 RYECROFT_ASSETS = ROOT / "examples" / "ryecroft-film" / "film" / "assets"
 RYECROFT_THUMB = ROOT / "examples" / "ryecroft-film" / "publish" / "thumbnail.jpg"
 ORCHARD_DIR = ROOT / "examples" / "conservatory"
 ORCHARD_REF = ORCHARD_DIR / "reference"
 ALDER_DIR = ROOT / "examples" / "furnished-room"
 ALDER_REF = ALDER_DIR / "reference"
+
+GALLERY_PREFERRED_ORDER = (
+    "maple-cottage",
+    "maple-cottage-fixed",
+    "willow-terrace",
+    "brooklyn-brownstone",
+    "studio-flat-loft",
+    "accessible-bathroom",
+)
 
 DEFAULT_BASE_URL = "https://roombyroom.1749.io/"
 CUSTOM_DOMAIN = "roombyroom.1749.io"
@@ -90,6 +105,11 @@ GUIDE_ORDER = (
     "ai-interior-design-open-source",
     "floor-plan-to-3d",
     "structural-wall-removal",
+    "us-imperial-renovation-workflow",
+    "kitchen-island-and-diner-clearances",
+    "accessible-bathroom-wetroom-planning",
+    "small-studio-apartment-layout",
+    "rooftop-solar-and-garden-shade",
 )
 
 
@@ -312,6 +332,7 @@ def _render_base(
 ) -> str:
     nav_flags = {
         "nav_cases": ' aria-current="page"' if active_nav == "cases" else "",
+        "nav_gallery": ' aria-current="page"' if active_nav == "gallery" else "",
         "nav_playground": ' aria-current="page"' if active_nav == "playground" else "",
         "nav_guides": ' aria-current="page"' if active_nav == "guides" else "",
         "nav_downloads": ' aria-current="page"' if active_nav == "downloads" else "",
@@ -446,7 +467,7 @@ def _render_guide_page(guide: dict, guides_by_slug: dict[str, dict]) -> str:
         <div class="eyebrow">Keep Reading</div>
         <h2>Related renovation guides</h2>
       </div>
-      <a class="btn btn-secondary btn-sm" href="index.html">All 10 Guides &rarr;</a>
+      <a class="btn btn-secondary btn-sm" href="index.html">All 15 Guides &rarr;</a>
     </div>
     <div class="grid-3">{related_cards}</div>
   </div>
@@ -500,6 +521,161 @@ def _build_legacy_redirect(
         json_ld_obj=ld,
         robots_meta='<meta name="robots" content="noindex,follow">',
         extra_head=extra_head,
+    )
+
+
+def _discover_parametric_specs() -> list[Path]:
+    """Discover all *.json specs in examples/parametric-demo in deterministic showcase order."""
+    all_specs = {p.stem: p for p in sorted(PARAMETRIC_DEMO_DIR.glob("*.json"))}
+    ordered: list[Path] = []
+    for slug in GALLERY_PREFERRED_ORDER:
+        if slug in all_specs:
+            ordered.append(all_specs.pop(slug))
+    for slug in sorted(all_specs):
+        ordered.append(all_specs[slug])
+    return ordered
+
+
+def _compile_gallery_models(gallery_dir: Path) -> list[dict]:
+    """Compile every parametric demo JSON into _site/3d-gallery/<slug>/ and return metadata."""
+    items: list[dict] = []
+    for spec_path in _discover_parametric_specs():
+        slug = spec_path.stem
+        spec = json.loads(spec_path.read_text(encoding="utf-8-sig"))
+        model_out = gallery_dir / slug
+        manifest = compile_house(spec, model_out)
+        shutil.copyfile(spec_path, model_out / "house_spec.json")
+
+        # Mark embedded iframe viewer_3d.html as noindex so search engines index /3d-gallery/ itself
+        viewer_file = model_out / "viewer_3d.html"
+        viewer_html = viewer_file.read_text(encoding="utf-8")
+        if 'name="robots"' not in viewer_html:
+            viewer_html = viewer_html.replace(
+                "<title>",
+                '<meta name="robots" content="noindex,follow"/>\n<title>',
+                1,
+            )
+            viewer_file.write_text(viewer_html, encoding="utf-8", newline="\n")
+
+        route_entries = list(manifest.get("route_results", {}).values())
+        strictest = None
+        if route_entries:
+            # Prioritise restricted routes, then smallest tested_mm, then first entry
+            def _route_sort_key(r: dict) -> tuple[int, float]:
+                status_rank = 0 if r.get("status") == "restricted" else (1 if r.get("status") == "fits" else 2)
+                tested = r.get("tested_mm")
+                return (status_rank, float(tested) if tested is not None else 1e9)
+
+            strictest = sorted(route_entries, key=_route_sort_key)[0]
+
+        if strictest is None:
+            strictest_status = "measure"
+            route_kpi = "No routes"
+        else:
+            strictest_status = str(strictest.get("status") or "measure")
+            tag = "FITS" if strictest_status == "fits" else ("RESTRICTED" if strictest_status == "restricted" else "CHECK")
+            tested_fmt = strictest.get("tested_formatted")
+            if tested_fmt and tested_fmt not in {"not evaluated", "n/a"}:
+                route_kpi = f"{tested_fmt} {tag}"
+            else:
+                route_kpi = f"{strictest.get('required_formatted', '')} target".strip()
+
+        room_count = len(manifest.get("rooms", []))
+        item_count = int(manifest.get("item_count", 0))
+        house_name = str(manifest["house_name"])
+        option_name = str(manifest["option_name"])
+        if slug == "maple-cottage":
+            pill_label = "Maple Cottage (Before)"
+        elif slug == "maple-cottage-fixed":
+            pill_label = "Maple Cottage (Fixed)"
+        else:
+            pill_label = house_name
+
+        items.append(
+            {
+                "slug": slug,
+                "house_name": house_name,
+                "option_name": option_name,
+                "display_title": f"{house_name}: {option_name}",
+                "pill_label": pill_label,
+                "basis": str(manifest.get("basis", "")),
+                "market": str(manifest.get("market", "UK")),
+                "units": str(manifest.get("units", "metric")),
+                "currency": str(manifest.get("currency", "GBP")),
+                "market_badge": f"{manifest.get('market', 'UK')} · {str(manifest.get('units', 'metric')).capitalize()} ({manifest.get('currency', 'GBP')})",
+                "total_area_formatted": str(manifest.get("total_area_formatted", "")),
+                "total_cost_formatted": str(manifest.get("total_cost_formatted", "")),
+                "rooms_summary": f"{room_count} {'room' if room_count == 1 else 'rooms'} · {item_count} items",
+                "strictest_status": strictest_status,
+                "route_kpi": route_kpi,
+                "routes": [
+                    {
+                        "id": r.get("id", ""),
+                        "name": r.get("name", ""),
+                        "status": r.get("status", "measure"),
+                        "required_formatted": r.get("required_formatted", ""),
+                        "tested_formatted": r.get("tested_formatted", ""),
+                        "beside": r.get("beside") or "",
+                    }
+                    for r in route_entries
+                ],
+            }
+        )
+    return items
+
+
+def _render_gallery_route_cards(routes: list[dict]) -> str:
+    if not routes:
+        return '<div class="verdict-row"><span>No walking journeys defined</span><span class="pill">INFO</span></div>'
+    blocks: list[str] = []
+    for r in routes:
+        status = r.get("status", "measure")
+        cls = "pill-pass" if status == "fits" else ("pill-fail" if status == "restricted" else "pill-warn")
+        tag = "FITS" if status == "fits" else ("RESTRICTED" if status == "restricted" else "CHECK")
+        tested = r.get("tested_formatted") or ""
+        req = r.get("required_formatted") or ""
+        beside = r.get("beside") or ""
+        if tested and tested not in {"not evaluated", "n/a"}:
+            meta = f"Tested <strong>{escape(tested)}</strong> vs {escape(req)} target"
+            if beside:
+                meta += f" · pinch beside {escape(beside)}"
+        else:
+            meta = f"Target {escape(req)} clear (install Shapely for live evaluation)"
+        blocks.append(
+            '<div class="gallery-route-card">'
+            f'<div class="gallery-route-head"><strong>{escape(r.get("name", ""))}</strong><span class="pill {cls}">{tag}</span></div>'
+            f'<div class="gallery-route-meta">{meta}</div>'
+            "</div>"
+        )
+    return "".join(blocks)
+
+
+def _build_gallery_card(item: dict, *, on_home: bool = False) -> str:
+    slug = item["slug"]
+    status = item["strictest_status"]
+    pill_cls = "pill-pass" if status == "fits" else ("pill-fail" if status == "restricted" else "pill-warn")
+    img_src = f"{{{{root}}}}3d-gallery/{slug}/plan.svg" if on_home else f"{slug}/plan.svg"
+    if on_home:
+        action = f'<a href="{{{{root}}}}3d-gallery/index.html#{escape(slug)}">Orbit in 3D Viewer</a><span>&rarr;</span>'
+    else:
+        action = (
+            f'<button type="button" class="btn btn-secondary btn-sm" data-gallery-pick="{escape(slug)}" data-gallery-scroll>'
+            "Load in 3D Viewer &uarr;</button>"
+            f'<a href="{escape(slug)}/viewer_3d.html" target="_blank" rel="noopener">Fullscreen &nearr;</a>'
+        )
+    card_id = "" if on_home else f' id="{escape(slug)}"'
+    return (
+        f'<article class="card"{card_id}>'
+        '<div class="card-media contain">'
+        f'<img src="{img_src}" loading="lazy" alt="Dimensioned 2D architectural plan for {escape(item["display_title"])}">'
+        f'<span class="card-tag">{escape(item["market_badge"])}</span>'
+        "</div>"
+        '<div class="card-body">'
+        f'<div class="card-stat">{escape(item["total_area_formatted"])} · {escape(item["total_cost_formatted"])}</div>'
+        f'<h3>{escape(item["pill_label"])}</h3>'
+        f'<p>{escape(item["option_name"])}. <span class="pill {pill_cls}" style="margin-top:0.35rem;">{escape(item["route_kpi"])}</span></p>'
+        f'<div class="card-footer">{action}</div>'
+        "</div></article>"
     )
 
 
@@ -591,12 +767,33 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         downloads_dir.mkdir(parents=True)
         _recover_alder_zips(downloads_dir)
 
-        # 5. Generate 1200x630 Open Graph card
+        # 5. Compile all parametric demo specs into /3d-gallery/<slug>/
+        gallery_dir = stage / "3d-gallery"
+        gallery_dir.mkdir(parents=True)
+        gallery_items = _compile_gallery_models(gallery_dir)
+        if not gallery_items:
+            raise ValueError(f"No parametric demo specs found in {PARAMETRIC_DEMO_DIR}")
+
+        # 6. Generate 1200x630 Open Graph card
         generate_og_card(stage / "og-card.png")
 
-        # 6. Prepare dynamic HTML fragments
+        # 7. Prepare dynamic HTML fragments
         home_guides_html = "\n".join(_build_guide_card(g, href_prefix="guides/") for g in guides)
         guides_index_html = "\n".join(_build_guide_card(g, href_prefix="") for g in guides)
+
+        gallery_by_slug = {item["slug"]: item for item in gallery_items}
+        home_gallery_picks = [
+            gallery_by_slug[s]
+            for s in ("maple-cottage-fixed", "brooklyn-brownstone", "accessible-bathroom")
+            if s in gallery_by_slug
+        ]
+        if len(home_gallery_picks) < 3:
+            for item in gallery_items:
+                if item not in home_gallery_picks:
+                    home_gallery_picks.append(item)
+                if len(home_gallery_picks) == 3:
+                    break
+        home_gallery_html = "\n".join(_build_gallery_card(item, on_home=True) for item in home_gallery_picks)
 
         orchard_results_raw = (ORCHARD_REF / "results.json").read_text(encoding="utf-8-sig")
         orchard_survey = json.loads((ORCHARD_DIR / "survey.json").read_text(encoding="utf-8-sig"))
@@ -622,7 +819,11 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
 
         # --- Page 1: Homepage ---
         home_raw = (SITE_SRC / "pages" / "home.html").read_text(encoding="utf-8-sig")
-        home_content = home_raw.replace("{{home_guides_grid}}", home_guides_html)
+        home_content = (
+            home_raw
+            .replace("{{home_guides_grid}}", home_guides_html)
+            .replace("{{home_gallery_grid}}", home_gallery_html)
+        )
         home_ld = {
             "@context": "https://schema.org",
             "@graph": [
@@ -679,7 +880,94 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         )
         sitemap_urls.append((base, "1.0"))
 
-        # --- Page 2: Interactive Playground ---
+        # --- Page 2: Interactive 3D Gallery ---
+        gallery_initial = gallery_items[0]
+        gallery_pills_html = "\n".join(
+            f'<button type="button" class="gallery-pill{" is-active" if idx == 0 else ""}" '
+            f'data-gallery-pick="{escape(item["slug"])}" aria-pressed="{"true" if idx == 0 else "false"}">'
+            f'<span class="pill-dot{" is-fail" if item["strictest_status"] == "restricted" else (" is-warn" if item["strictest_status"] == "measure" else "")}" aria-hidden="true"></span>'
+            f'<span>{escape(item["pill_label"])}</span>'
+            "</button>"
+            for idx, item in enumerate(gallery_items)
+        )
+        gallery_cards_html = "\n".join(_build_gallery_card(item, on_home=False) for item in gallery_items)
+        before_after_html = ""
+        if "maple-cottage" in gallery_by_slug and "maple-cottage-fixed" in gallery_by_slug:
+            mc_before = gallery_by_slug["maple-cottage"]
+            mc_after = gallery_by_slug["maple-cottage-fixed"]
+            before_after_html = (
+                '<div class="gallery-before-after" aria-label="Maple Cottage before and after route clearance improvement">'
+                "<div><strong>Maple Cottage Before &rarr; After:</strong> Moving one sideboard clears the carrying-shopping pinch with zero building work.</div>"
+                '<div class="gallery-ba-metrics">'
+                f'<span class="pill pill-fail">{escape(mc_before["route_kpi"])}</span>'
+                "<span>&rarr;</span>"
+                f'<span class="pill pill-pass">{escape(mc_after["route_kpi"])}</span>'
+                "</div></div>"
+            )
+
+        gallery_raw = (SITE_SRC / "pages" / "gallery_3d.html").read_text(encoding="utf-8-sig")
+        gallery_content = (
+            gallery_raw
+            .replace("{{gallery_count}}", str(len(gallery_items)))
+            .replace("{{gallery_before_after_banner}}", before_after_html)
+            .replace("{{gallery_pills}}", gallery_pills_html)
+            .replace("{{gallery_initial_slug}}", escape(gallery_initial["slug"]))
+            .replace("{{gallery_initial_title}}", escape(gallery_initial["display_title"]))
+            .replace("{{gallery_initial_basis}}", escape(gallery_initial["basis"]))
+            .replace("{{gallery_initial_area}}", escape(gallery_initial["total_area_formatted"]))
+            .replace("{{gallery_initial_cost}}", escape(gallery_initial["total_cost_formatted"]))
+            .replace("{{gallery_initial_rooms}}", escape(gallery_initial["rooms_summary"]))
+            .replace("{{gallery_initial_route_kpi}}", escape(gallery_initial["route_kpi"]))
+            .replace("{{gallery_initial_market}}", escape(gallery_initial["market_badge"]))
+            .replace("{{gallery_initial_routes_html}}", _render_gallery_route_cards(gallery_initial["routes"]))
+            .replace("{{gallery_cards_html}}", gallery_cards_html)
+            .replace("{{gallery_manifest_json}}", json.dumps(gallery_items, ensure_ascii=False).replace("</", "<\\/"))
+        )
+        gallery_url = base + "3d-gallery/"
+        gallery_ld = {
+            "@context": "https://schema.org",
+            "@graph": [
+                {
+                    "@type": "WebApplication",
+                    "name": "Room by Room Interactive 3D Architectural Gallery",
+                    "url": gallery_url,
+                    "applicationCategory": "DesignApplication",
+                    "operatingSystem": "Any web browser",
+                    "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
+                    "description": "Orbit compiled parametric 3D house and room models, inspect live Shapely route clearance KPIs, view dimensioned 2D SVG plans and download glTF 2.0, FreeCAD and Blender builders.",
+                },
+                {
+                    "@type": "ItemList",
+                    "itemListElement": [
+                        {
+                            "@type": "ListItem",
+                            "position": idx,
+                            "name": item["display_title"],
+                            "url": f"{gallery_url}#{item['slug']}",
+                        }
+                        for idx, item in enumerate(gallery_items, start=1)
+                    ],
+                },
+                _breadcrumbs_ld(base, [("Home", ""), ("3D Gallery", "3d-gallery/")]),
+            ],
+        }
+        (gallery_dir / "index.html").write_text(
+            _render_base(
+                template,
+                title="Interactive 3D Architectural Gallery & Parametric Floor Plans | Room by Room",
+                description="Orbit live compiled 3D house and room models in Metric or Imperial, compare Shapely route clearance scores (617 mm to 1,064 mm), and download glTF, SVG, FreeCAD and Blender scripts.",
+                canonical_url=gallery_url,
+                og_image=og_image,
+                root_prefix="../",
+                content=gallery_content,
+                json_ld_obj=gallery_ld,
+                active_nav="gallery",
+            ),
+            encoding="utf-8",
+        )
+        sitemap_urls.append((gallery_url, "0.95"))
+
+        # --- Page 3: Interactive Playground ---
         pg_dir = stage / "playground"
         pg_dir.mkdir(parents=True)
         pg_content = (SITE_SRC / "pages" / "playground.html").read_text(encoding="utf-8-sig")
@@ -689,12 +977,12 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             "@graph": [
                 {
                     "@type": "WebApplication",
-                    "name": "Room by Room Clearance Sandbox & Prompt Generator",
+                    "name": "Room by Room Clearance Sandbox, Floor Plan Tracer & Beam Estimator",
                     "url": pg_url,
                     "applicationCategory": "DesignApplication",
                     "operatingSystem": "Any web browser",
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
-                    "description": "Interactive browser tool to test dining tables, chair pull-backs, door swings and carrying-shopping clearances in Metric or Imperial, plus a renovation brief prompt generator.",
+                    "description": "Interactive zero-upload browser toolkit: drag furniture and a 1,500 mm turning circle, calibrate and trace Rightmove or Zillow floor plans into house_spec.json, generate AI prompts and estimate trial steel beam deflection.",
                 },
                 _breadcrumbs_ld(base, [("Home", ""), ("Playground", "playground/")]),
             ],
@@ -702,8 +990,8 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         (pg_dir / "index.html").write_text(
             _render_base(
                 template,
-                title="Interactive Room Clearance Sandbox & Prompt Studio | Room by Room",
-                description="Drag furniture, switch hinged vs sliding doors, toggle Metric (mm) and Imperial (ft-in), and generate tailored AI renovation prompts right in your browser.",
+                title="Interactive Floor Plan Tracer, Clearance Sandbox & Beam Calculator | Room by Room",
+                description="Trace any PNG/JPG floor plan privately in your browser, drag furniture and a 1,500 mm turning circle, estimate UK UB and US W-shape trial beam deflection and generate AI renovation prompts.",
                 canonical_url=pg_url,
                 og_image=og_image,
                 root_prefix="../",
@@ -846,7 +1134,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
                     "@type": "CollectionPage",
                     "name": "Room by Room Renovation Planning Guides",
                     "url": guides_index_url,
-                    "description": "Ten deep illustrated guides covering floor-plan intake, FreeCAD door-swing checks, Blender furnishing, conservatory overheating, wall removal and MCP setup.",
+                    "description": "Fifteen deep illustrated guides covering floor-plan intake, US feet-and-inches workflows, kitchen island clearances, accessible wetrooms, studio layouts, solar LiDAR shading, wall removal and MCP setup.",
                 },
                 {
                     "@type": "ItemList",
@@ -866,8 +1154,8 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         (guides_dir / "index.html").write_text(
             _render_base(
                 template,
-                title="10 Home Renovation & AI CAD Planning Guides | Room by Room",
-                description="Browse ten illustrated, step-by-step guides to planning a home renovation with AI coding agents, FreeCAD, Blender, EnergyPlus, PyNite and trade handover packs.",
+                title="15 Home Renovation & AI CAD Planning Guides | Room by Room",
+                description="Browse fifteen illustrated, step-by-step guides to planning a home renovation with AI coding agents, FreeCAD, Blender, EnergyPlus, QGIS LiDAR, PyNite and trade handover packs.",
                 canonical_url=guides_index_url,
                 og_image=og_image,
                 root_prefix="../",
@@ -946,7 +1234,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             _render_base(
                 template,
                 title="Page Not Found | Room by Room",
-                description="The requested Room by Room page could not be found. Return to the homepage, live clearance playground, worked case studies or ten renovation guides.",
+                description="The requested Room by Room page could not be found. Return to the homepage, interactive 3D gallery, live clearance playground, worked case studies or fifteen renovation guides.",
                 canonical_url=base + "404.html",
                 og_image=og_image,
                 root_prefix="",
@@ -1006,6 +1294,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
 
     return {
         "canonical_pages": len(sitemap_urls),
+        "gallery_models": len(gallery_items),
         "guides": len(guides),
         "alder_zips": len(ALDER_PACKS) + 1,
     }
