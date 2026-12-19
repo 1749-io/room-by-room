@@ -2,13 +2,13 @@
   "slug": "start",
   "title": "Start a Home Renovation Project from a Floor Plan or Listing",
   "meta_title": "Start a Home Renovation Project from a Floor Plan or Listing | Room by Room",
-  "description": "Turn a Rightmove, Zillow or estate agent floor plan, photo set or hand sketch into a structured renovation brief, local house register and viewing measurement checklist.",
+  "description": "Turn an estate agent or property listing floor plan, photo set or hand sketch into a structured renovation brief, local house register and viewing measurement checklist.",
   "category": "Workflow",
   "reading_time": "7 min read",
   "hero_image": "assets/ryecroft/existing-plan.jpg",
   "hero_alt": "Existing ground floor CAD plan of Ryecroft Road reconstructed from an intake floor plan",
   "hero_caption": "An intake floor plan converted into a dimensioned FreeCAD shell with recorded assumptions and clear room labels.",
-  "summary": "Turn a property listing (Rightmove, Zillow, Domain or estate agent brochure), a hand sketch or an architect PDF into a private local project, a written brief and the exact measurements you need on your next viewing.",
+  "summary": "Turn a property listing brochure, a hand sketch or an architect PDF into a private local project, a written brief and the exact measurements you need on your next viewing.",
   "howto_total_time": "PT25M",
   "howto_steps": [
     {
@@ -36,7 +36,7 @@
     {
       "id": "why-intake-matters",
       "heading": "Why disciplined intake prevents expensive redesigns later",
-      "body_html": "<p>Most home renovation headaches begin before anyone swings a hammer or opens CAD. Estate agent floor plans on Rightmove, Zoopla, Zillow or Redfin routinely round room lengths to the nearest half-foot or ten centimetres, omit wall thicknesses, draw door swings backwards and hide structural piers, chimney breasts and radiators. If you feed a loose listing screenshot straight into an AI image generator, the model fills those missing centimetres with attractive fiction: a dining room suddenly feels four feet wider than it is in brick and plaster.</p><p>Room by Room solves this at intake by separating <strong>observed evidence</strong> from <strong>working assumptions</strong>. Every house lives in its own private folder under <code>houses/&lt;house-name&gt;/</code> (git-ignored by default so your address, photos and budget never leak into version control). The toolkit stores the original untouched brief, a dated decision log, a source reliability register (<code>sources.csv</code>) and an editable assumptions table (<code>cad-assumptions.csv</code>). When you later step into the property with a laser measure or steel tape, every updated reading flows straight back into the affected room checks.</p>"
+      "body_html": "<p>Most home renovation headaches begin before anyone swings a hammer or opens CAD. Estate agent and property listing floor plans routinely round room lengths to the nearest half-foot or ten centimetres, omit wall thicknesses, draw door swings backwards and hide structural piers, chimney breasts and radiators. If you feed a loose listing screenshot straight into an AI image generator, the model fills those missing centimetres with attractive fiction: a dining room suddenly feels four feet wider than it is in brick and plaster.</p><p>Room by Room solves this at intake by separating <strong>observed evidence</strong> from <strong>working assumptions</strong>. Every house lives in its own private folder under <code>houses/&lt;house-name&gt;/</code> (git-ignored by default so your address, photos and budget never leak into version control). The toolkit stores the original untouched brief, a dated decision log, a source reliability register (<code>sources.csv</code>) and an editable assumptions table (<code>cad-assumptions.csv</code>). When you later step into the property with a laser measure or steel tape, every updated reading flows straight back into the affected room checks.</p>"
     },
     {
       "id": "step-1-setup",
@@ -46,7 +46,7 @@
     {
       "id": "step-2-prompt",
       "heading": "2. Give your agent a sharp decision-led brief",
-      "body_html": "<p>Open the <code>room-by-room</code> repository folder in Claude Code, Codex, Cursor or Antigravity. The agent reads <code>AGENTS.md</code> and routes your request through the intake workflow automatically. Rather than asking for vague inspiration, tell the agent the concrete household decision you are trying to make, what must remain fixed and what it is allowed to move.</p><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Intake Prompt (Floor Plan or Listing)</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"start-prompt-1\">Copy</button><blockquote id=\"start-prompt-1\">Start Maple Cottage (UK market, metric mm). Here is the saved listing floor plan and four room photos. We want six people to eat comfortably in the dining area and carry shopping straight from the hall into the kitchen without clipping a door. Keep the boiler, drainage stack and fireplace where they are. You can move furniture, alter non-structural internal doors or propose opening the kitchen wall. Show me the house dashboard, tell me which dimensions are assumed, and give me the first three measurements to take at Saturday's viewing.</blockquote></div><p>Working from a US Zillow listing or a rough hand sketch? Swap the opening line to <code>US market, imperial ft-in</code> and attach photos of every wall showing windows, HVAC vents, closets and ceiling height. Need a ready-made prompt tailored to your room? Build one visually in the <a href=\"{{root}}playground/index.html#prompt-studio\">Renovation Prompt Studio</a>.</p>"
+      "body_html": "<p>Open the <code>room-by-room</code> repository folder in Claude Code, Codex, Cursor or Antigravity. The agent reads <code>AGENTS.md</code> and routes your request through the intake workflow automatically. Rather than asking for vague inspiration, tell the agent the concrete household decision you are trying to make, what must remain fixed and what it is allowed to move.</p><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Intake Prompt (Floor Plan or Listing)</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"start-prompt-1\">Copy</button><blockquote id=\"start-prompt-1\">Start Maple Cottage (UK market, metric mm). Here is the saved listing floor plan and four room photos. We want six people to eat comfortably in the dining area and carry shopping straight from the hall into the kitchen without clipping a door. Keep the boiler, drainage stack and fireplace where they are. You can move furniture, alter non-structural internal doors or propose opening the kitchen wall. Show me the house dashboard, tell me which dimensions are assumed, and give me the first three measurements to take at Saturday's viewing.</blockquote></div><p>Working from a US property listing or a rough hand sketch? Swap the opening line to <code>US market, imperial ft-in</code> and attach photos of every wall showing windows, HVAC vents, closets and ceiling height. Need a ready-made prompt tailored to your room? Build one visually in the <a href=\"{{root}}playground/index.html#prompt-studio\">Renovation Prompt Studio</a>.</p>"
     },
     {
       "id": "step-3-check-dashboard",
@@ -68,7 +68,7 @@
   ],
   "faqs": [
     {
-      "q": "Can I start with a Rightmove or Zillow listing if I have not measured the house yet?",
+      "q": "Can I start with a property listing floor plan if I have not measured the house yet?",
       "a": "Yes. Save the listing floor plan and photos locally with the capture date, register them in sources.csv, and let the agent mark listing dimensions as provisional working assumptions. The toolkit generates a targeted viewing checklist showing which exact measurements could flip a recommendation before you make an offer."
     },
     {

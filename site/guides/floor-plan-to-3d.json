@@ -68,7 +68,7 @@
   ],
   "faqs": [
     {
-      "q": "Can I convert a blurry Rightmove or Zillow floor plan image into a 3D model automatically?",
+      "q": "Can I convert a blurry property listing floor plan image into a 3D model automatically?",
       "a": "Your coding agent can trace room names, approximate lengths and opening positions from a listing image into a provisional house_spec JSON immediately, letting you inspect a 3D WebGL layout within minutes. Always mark listing-derived numbers as provisional until you verify critical spans with a tape measure or laser."
     },
     {
