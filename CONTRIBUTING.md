@@ -17,13 +17,14 @@ Use a new output directory for each replay. Open the printed `Start here.html`. 
 
 | Location | Responsibility |
 | --- | --- |
-| [house.py](house.py) and the [implementation package](room_by_room/) | Create a project, resolve its records, check a handover, save a revision and recover private backups. Start with `python house.py --help`. |
-| [AGENTS.md](AGENTS.md) and [skills](skills/) | Project instructions and the five task-specific skills. The agent interprets the brief, inspects evidence and records decisions. |
-| [templates](templates/) | The house dashboard, brief, room files and registers created by the CLI. Keep existing houses readable when adding a field. |
-| [tools](tools/) | Render, assemble and verify recipient files. Native scene and drawing helpers sit beside the skill that runs them. |
-| [examples](examples/README.md) | Fictional inputs, expected outcomes, executable replays and worked decisions. Each replay names its tool requirements. |
-| [docs](docs/agent-workflow.md) | Workflow maps, evidence requirements and tool setup. Diagram source and renderer sit beside the generated SVGs. |
-| [tests](tests/) | Regression and release checks. Browser exercises open the actual files offline and follow the recipient's links. |
+| [house.py](house.py) and [room_by_room/](room_by_room/) | Core project CLI (`room-by-room`), zero-dependency MCP server (`mcp_server.py`), environment checker (`doctor.py`), metric/imperial units (`units.py`), declarative parametric 2D/3D compiler (`parametric/`), visual local House Studio (`studio/`), revision safety and route/opening checks. |
+| [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [.claude-plugin/](.claude-plugin/) and [skills/](skills/) | Cross-harness agent instructions, plugin manifests and task-specific skills (including the 54-asset deterministic Blender library). |
+| [templates/](templates/) | The house dashboard, brief, room files and registers created by the CLI. Keep existing houses readable when adding a field. |
+| [tools/](tools/) and [site/](site/) | Static website generator (`build_site.py`), recipient pack renderers, and CI verification scripts (`check_docs.py`, `check_public_tree.py`, `check_workflow_changes.py`). |
+| [examples/](examples/README.md) | Fictional inputs, expected outcomes, parametric demo specs (`examples/parametric-demo/`), executable replays and worked decisions. |
+| [evals/](evals/README.md) | Executable 9-case agent evaluation benchmark suite with multi-axis deterministic graders. |
+| [docs/](docs/agent-workflow.md) | Workflow maps, evidence requirements, tool setup, publishing docs and launch kit (`docs/launch/`). |
+| [tests/](tests/) | Regression, Blender asset geometry, parametric compiler, House Studio, website/SEO, MCP/CLI, eval and offline Playwright browser checks. |
 
 ## Route a request
 
