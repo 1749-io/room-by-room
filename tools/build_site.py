@@ -114,7 +114,11 @@ GUIDE_ORDER = (
     "rooftop-solar-and-garden-shade",
     "home-renovation-budget-and-contingency",
     "room-ergonomics-and-code-clearances",
+    "lighting-and-electrical-layout-guide",
+    "plumbing-drainage-falls-and-ventilation",
 )
+
+CATALOGUE_JSON = ROOT / "skills" / "blender-interiors" / "scripts" / "room_assets" / "catalogue.json"
 
 
 def _normalise_base(base_url: str) -> str:
@@ -787,6 +791,238 @@ def _recover_alder_zips(downloads_dir: Path) -> None:
     shutil.copyfile(archive, downloads_dir / archive.name)
 
 
+def _clean_llms_text(text: str) -> str:
+    """Guarantee plain Markdown prose with zero em dashes."""
+    return str(text).replace("\u2014", ", ")
+
+
+def _build_llms_files(
+    *,
+    base: str,
+    guides: list[dict],
+    gallery_items: list[dict],
+    orchard_results: dict,
+) -> tuple[str, str]:
+    """Generate llmstxt.org compliant /llms.txt and comprehensive /llms-full.txt."""
+    from room_by_room import mcp_server
+
+    mcp_tools = list(mcp_server.TOOLS)
+    mcp_prompts = list(getattr(mcp_server, "PROMPTS", []))
+    catalogue = json.loads(CATALOGUE_JSON.read_text(encoding="utf-8-sig"))
+    assets: dict[str, dict] = dict(catalogue.get("assets", {}))
+
+    tool_names_csv = ", ".join(f"`{t['name']}`" for t in mcp_tools)
+
+    # --- 1. Concise /llms.txt (llmstxt.org specification) ---
+    llms_lines: list[str] = [
+        "# Room by Room",
+        "",
+        "> Open-source AI home renovation toolkit (MIT licence) connecting coding agents (Claude Code, Codex, Cursor, Antigravity) to FreeCAD, Blender, Shapely, NetworkX, QGIS, pvlib, EnergyPlus, PyNite, CalculiX and IfcOpenShell so every floor plan, door swing, steel beam, lighting grid, drainage run and thermal comfort metric is verified before rendering.",
+        "",
+        "Room by Room keeps private house models local, supports Metric (mm / m) and Imperial (ft-in) across UK, US, EU, Canadian and Australian markets, ships 54 deterministic Blender parametric assets tested to 1.0 mm, and offers six zero-upload client-side browser calculators.",
+        "",
+        "## Core Links",
+        f"- [Homepage]({base}): Overview, 3-stage FreeCAD / Blender / Verified AI comparison slider, 2m42s Ryecroft Road film and 60-second quickstart.",
+        f"- [Interactive 3D Architectural Gallery]({base}3d-gallery/): Orbit 6 compiled parametric spaces with automated ergonomic livability scorecards (0 to 100), Shapely walking routes, 2D SVG plans, glTF 2.0, FreeCAD and Blender builders.",
+        f"- [Interactive Browser Playground]({base}playground/): Zero-upload browser toolkit covering Room & Door Clearance Sandbox (with Auto-Optimise Layout and 1,500 mm turning circle), Floor Plan Image Tracer, Prompt Studio, Trial Steel Beam Calculator, Multi-Market Budget Calculator and Lighting/IP/Extract MEP Calculator.",
+        f"- [Renovation Planning Guides ({len(guides)})]({base}guides/): Searchable hub of {len(guides)} illustrated renovation playbooks with checklists, FAQs and copyable CLI/MCP commands.",
+        f"- [Full AI Ingestion Reference (llms-full.txt)]({base}llms-full.txt): Single-file technical reference containing architecture, all MCP tools, all {len(assets)} Blender parametric assets with dimensions, all {len(gallery_items)} compiled example houses, verified case-study figures and summaries of all {len(guides)} guides.",
+        f"- [GitHub Repository]({GITHUB_REPO}): Source code, Python package, CLI, zero-dependency MCP server, Blender asset catalogue and agent eval suite (MIT licence).",
+        "",
+        "## Interactive Browser Tools",
+        f"- [Tool 1A: Room & Door Clearance Sandbox + Auto-Optimise Layout]({base}playground/#clearance-sandbox): Drag furniture, toggle inward hinged vs sliding doors, test a draggable 1,500 mm (60 in) wheelchair turning circle and run one-click deterministic layout auto-optimisation.",
+        f"- [Tool 1B: Floor Plan Image Tracer & Calibrator]({base}playground/#floor-plan-tracer): Drop any Rightmove, Zillow or hand-sketched PNG/JPG privately in your browser (zero upload), calibrate mm/px and export valid house_spec.json.",
+        f"- [Tool 2: Renovation Prompt Studio]({base}playground/#prompt-studio): Generate tailored intake briefs and MCP setup commands for Claude Code, Codex, Cursor and Antigravity.",
+        f"- [Tool 3: Trial Steel Beam Deflection Estimator]({base}playground/#beam-estimator): Evaluate Euler-Bernoulli bending deflection (5wL^4 / 384EI), stress, pier reactions and downstand across UK Universal Beams (UB) and US AISC W-shapes.",
+        f"- [Tool 4: Multi-Market Renovation Budget Calculator]({base}playground/#budget-estimator): Dated 2026-12 Low, Mid and High planning allowances across UK GBP, US USD, EU EUR, CA CAD and AU AUD including professional fees, contingency and VAT/sales tax.",
+        f"- [Tool 5: Lighting (Lux/Lumens), Bathroom IP Wet-Zone & Extract Fan Calculator]({base}playground/#mep-calculator): CIBSE/IES lux and lumen sizing, 600 lm LED downlight grids, Kelvin targets, UK Part F / ASHRAE 62.2 extract fan rates (l/s and CFM) and BS 7671 Section 701 bathroom Zone 0/1/2 rules.",
+        "",
+        "## Flagship Case Studies",
+        f"- [Ryecroft Road (Full-House Run, R7)]({base}case-studies/ryecroft-road/): 2m42s walkthrough film, dual-solver trial 203 x 133 UB beam (2.30 mm PyNite / 2.51 mm CalculiX), kitchen doorway widened 756 mm -> 895 mm, EnergyPlus conservatory waking comfort 39% -> 90%, 0.005 mm CAD-to-Blender error and 42-day programme.",
+        f"- [Orchard Fold Conservatory (8,760-Hour Study, OF-02)]({base}case-studies/orchard-fold/): Interactive 8,760-hour Gatwick weather explorer across 6 designs and 2 sensitivities; summer peak reduced from 67.2 °C to 25.0 °C with 99.3% Winter and 100.0% Spring/Summer/Autumn comfort; downloadable .FCStd, .blend and hourly CSV.",
+        f"- [Alder Cottage Library (9 Trade Handover Packs, LIB-FURN-01)]({base}case-studies/alder-cottage/): Occupied CAD drawing (PDF/PNG), Blender camera vs verified AI concept slider, explicit installer holds and 9 SHA-256 verified standalone trade ZIPs.",
+        "",
+        f"## Renovation Guides ({len(guides)})",
+    ]
+    for g in guides:
+        llms_lines.append(
+            f"- [{_clean_llms_text(g['title'])}]({base}guides/{g['slug']}.html): {_clean_llms_text(g['description'])}"
+        )
+
+    llms_lines.extend([
+        "",
+        "## Capabilities & MCP Server",
+        f"- Built-in zero-dependency stdio MCP server (`python -m room_by_room.mcp_server`) exposing {len(mcp_tools)} structured tools: {tool_names_csv}.",
+        f"- {len(assets)} deterministic parametric Blender room assets (`skills/blender-interiors/scripts/room_assets/catalogue.json`), CI-verified in Blender 5.3.0 at min, default and max sizes to <= 1.0 mm.",
+        f"- {len(gallery_items)} compiled parametric example houses across UK Metric and US Imperial markets (`maple-cottage`, `maple-cottage-fixed`, `willow-terrace`, `brooklyn-brownstone`, `studio-flat-loft`, `accessible-bathroom`).",
+        "- Optional live desktop MCP bridges for FreeCAD (`127.0.0.1:9875`, `neka-nat/freecad-mcp`) and Blender (`127.0.0.1:9876`, `ahujasid/mcp-for-blender`), plus QGIS LiDAR, pvlib, EnergyPlus, PyNite, CalculiX and IfcOpenShell.",
+        "",
+        "## Verified Benchmark Figures",
+        "- CAD-to-Blender transfer error (Ryecroft Road, 45 FreeCAD objects): 0.005 mm worst difference.",
+        "- Trial steel beam check (Ryecroft Road, 203 x 133 UB, 2.83 m span): 2.30 mm (PyNite) / 2.51 mm (CalculiX) deflection, 58.8 / 59.2 MPa mid-span bending stress.",
+        "- Kitchen carrying-shopping route (Ryecroft Road): 756 mm existing -> 895 mm widened (against 825 mm target).",
+        "- Maple Cottage single sideboard move: 617 mm restricted -> 1,064 mm clear (+447 mm) with zero building work.",
+        "- Ryecroft conservatory comfort (EnergyPlus, 5,110 waking hours/yr): 35.3 °C -> 29.3 °C peak, hours > 28 °C cut from 85 to 8, comfort band up from 39% to 90%.",
+        "- Orchard Fold conservatory (8,760 h Gatwick IWEC): 67.2 °C -> 25.0 °C peak, 0 hot hours > 26 °C, 99.3% Winter and 100.0% Spring/Summer/Autumn comfort.",
+        "- Accessible Bathroom ergonomic audit: 100 / 100 livability score, 920 mm outward door, 1,961 mm unobstructed turning circle.",
+        "- Alder Cottage library occupied clearances: 546.1 mm walking margin past seated reader, 1,769.6 mm hall door swing clearance to reading chair.",
+        "",
+    ])
+
+    # --- 2. Comprehensive /llms-full.txt ---
+    full_lines: list[str] = [
+        "# Room by Room: Full AI Ingestion & Technical Reference",
+        "",
+        "> Open-source AI home renovation toolkit (MIT licence) built by 1749. Canonical site: "
+        f"{base} | Repository: {GITHUB_REPO}",
+        "",
+        "## 1. Project Architecture & Seven-Stage Verification Workflow",
+        "",
+        "Room by Room grounds AI coding agents (Claude Code, OpenAI Codex, Cursor, Google Antigravity) in deterministic millimetre geometry, engineering physics and transparent handover registers before rendering any photorealistic concept image.",
+        "",
+        "### Ordered Seven-Stage Room Register (`review.csv`)",
+        "1. `brief`: Household routines, retained pieces, change permissions, market/units (UK, US, EU, CA, AU; Metric or Imperial) and open questions.",
+        "2. `existing-cad`: Editable existing model, dimensioned plan and baseline routes reconciled against listing photos; unmeasured items logged in `cad-assumptions.csv`.",
+        "3. `proposed-cad`: Separate proposed layout verified for intent, daily use, occupied Shapely/NetworkX routes, 3D door swings and seasonal thermal comfort.",
+        "4. `blender`: Reviewed CAD transferred at exact scale (target <= 1.0 mm), furnished from the 54-asset parametric library and inspected from main and reverse cameras.",
+        "5. `products`: Scene objects reconciled to shopping SKUs, variants, finishes, quantities and budget allowances.",
+        "6. `final-ai`: Photorealistic concepts generated strictly from the reopened Blender camera as sole image input and checked side by side for drift.",
+        "7. `handover`: Reopened native `.FCStd` / `.blend` / IFC4 files, PDF drawings, editable Excel schedules, PPTX decks and standalone SHA-256 verified recipient ZIP packs.",
+        "",
+        "### Core Python Package Modules (`room_by_room/`)",
+        "- `room_by_room.cli`: Unified CLI (`doctor`, `demo`, `compile`, `studio`, `assets`, `audit`, `budget`, `physics beam/solar/pv/thermal/phasing`).",
+        "- `room_by_room.mcp_server`: Zero-dependency JSON-RPC 2.0 stdio MCP server exposing typed tools, resources and starter prompts.",
+        "- `room_by_room.parametric`: Compiles declarative `house_spec.json` into 2D SVG plans, glTF 2.0 3D meshes, zero-CDN offline 3D HTML viewers, Shapely route checks and runnable FreeCAD/Blender Python scripts.",
+        "- `room_by_room.ergonomics`: Deterministic 10-check architectural ergonomic and building-code pre-checker scoring floor plans 0 to 100 with SVG scorecard export.",
+        "- `room_by_room.pricing`: Dated 2026-12 multi-market (UK GBP, US USD, EU EUR, CA CAD, AU AUD) Low/Mid/High renovation budget engine with fees, contingency, VAT/sales tax and explicit exclusions.",
+        "- `room_by_room.physics`: Pure-Python engineering pre-check engines (`beam.py`, `solar.py`, `thermal.py`, `phasing.py`) running in < 100 ms with SVG diagrams.",
+        "- `room_by_room.studio`: Local editorial House Studio web app and self-contained offline HTML exporter.",
+        "- `room_by_room.units`: Exact millimetre core with UK/US/EU/CA/AU market profiles and live Metric/Imperial conversions.",
+        "- Safety principle: All structural, electrical, plumbing, ventilation, thermal and budget outputs are planning and design pre-checks only; always commission chartered structural engineers, qualified electricians, plumbers, architects and Building Control inspectors before construction.",
+        "",
+        f"## 2. Built-in MCP Server Tools ({len(mcp_tools)} Registered)",
+        "",
+        "Run via `python -m room_by_room.mcp_server` or print client configuration using `python -m room_by_room.cli doctor --mcp-config claude|codex|cursor|antigravity`.",
+        "",
+    ]
+
+    for idx, tool in enumerate(mcp_tools, start=1):
+        schema = tool.get("inputSchema", {})
+        props = schema.get("properties", {})
+        req = set(schema.get("required", []))
+        param_bits = []
+        for pname, pinfo in props.items():
+            ptype = pinfo.get("type", "any")
+            star = " (required)" if pname in req else ""
+            param_bits.append(f"`{pname}`: {ptype}{star}")
+        params_str = ", ".join(param_bits) if param_bits else "none"
+        full_lines.append(
+            f"{idx}. **`{tool['name']}`**: {_clean_llms_text(tool['description'])} Parameters: {params_str}."
+        )
+
+    if mcp_prompts:
+        full_lines.append("")
+        full_lines.append("### Built-in MCP Starter Prompts")
+        for pr in mcp_prompts:
+            full_lines.append(f"- `{pr['name']}`: {_clean_llms_text(pr['description'])}")
+
+    full_lines.extend([
+        "",
+        f"## 3. Complete Blender Parametric Room Asset Catalogue ({len(assets)} Assets)",
+        "",
+        f"Source: `skills/blender-interiors/scripts/room_assets/catalogue.json` (units: {catalogue.get('units', 'mm')}, CI dimensional tolerance: <= {catalogue.get('tolerance_mm', 1.0)} mm in Blender 5.3.0).",
+        "",
+    ])
+
+    by_module: dict[str, list[tuple[str, dict]]] = {}
+    for asset_key, entry in assets.items():
+        mod = str(entry.get("module", "other"))
+        by_module.setdefault(mod, []).append((asset_key, entry))
+
+    for mod_name, entries in by_module.items():
+        full_lines.append(f"### Module: `{mod_name}` ({len(entries)} assets)")
+        for asset_key, entry in entries:
+            sz = entry.get("size", {})
+            d = sz.get("default", [])
+            mn = sz.get("min", [])
+            mx = sz.get("max", [])
+            def_str = f"{d[0]} x {d[1]} x {d[2]} mm" if len(d) == 3 else str(d)
+            min_str = f"{mn[0]} x {mn[1]} x {mn[2]}" if len(mn) == 3 else str(mn)
+            max_str = f"{mx[0]} x {mx[1]} x {mx[2]}" if len(mx) == 3 else str(mx)
+            full_lines.append(
+                f"- **`{asset_key}`**: default {def_str} (min {min_str} mm, max {max_str} mm). {_clean_llms_text(entry.get('summary', ''))}"
+            )
+        full_lines.append("")
+
+    full_lines.extend([
+        f"## 4. All {len(gallery_items)} Compiled Parametric Example Houses",
+        "",
+        f"Interactive viewer & downloads: {base}3d-gallery/",
+        "",
+    ])
+
+    for item in gallery_items:
+        counts = item.get("ergonomics_summary_counts", {})
+        full_lines.append(
+            f"- **{item['display_title']}** (`{item['slug']}`) | {item['market_badge']} | Area: {item['total_area_formatted']} | Furnishing cost: {item['total_cost_formatted']} | {item['rooms_summary']} | Livability: {item['livability_kpi']} ({item['livability_grade']}: {counts.get('pass', 0)} pass, {counts.get('advisory', 0)} advisory, {counts.get('fail', 0)} fail) | Strictest route: {item['route_kpi']} | URL: {base}3d-gallery/#{item['slug']}"
+        )
+
+    full_lines.extend([
+        "",
+        "## 5. Flagship Case Studies & Verified Benchmark Numbers",
+        "",
+        f"### Ryecroft Road (Full-House Run R7) | {base}case-studies/ryecroft-road/",
+        "- Fictional 3-room UK ground floor (Dining 3.65 x 4.10 m, Kitchen 2.55 x 3.00 m, Conservatory 3.65 x 2.50 m) evaluated with real open-source runs on 27 November 2026.",
+        "- Structural wall removal trial beam: 203 x 133 UB over 2.68 m clear opening (2.83 m effective span) checks at 2.30 mm mid-span deflection and 58.8 MPa stress in PyNite, and 2.51 mm / 59.2 MPa in FreeCAD FEM + Gmsh + CalculiX.",
+        "- Occupied kitchen doorway carrying-shopping route (Shapely + NetworkX): 756 mm existing (below 825 mm target) widened to 895 mm clear in R7.",
+        "- Surroundings & glare (QGIS 1 m Environment Agency LiDAR + pvlib): 18 m tree group T2 mapped; identifies low autumn sun glare on kitchen-side seat 15:40 to 16:30 on 21 September.",
+        "- Whole-year conservatory comfort (EnergyPlus, London Biggin Hill TMYx, 5,110 waking hours 09:00 to 22:00): summer peak reduced from 35.3 °C to 29.3 °C, hours > 28 °C cut from 85 to 8, winter mean raised from 7.1 °C to 16.2 °C heated (1,631 kWh/yr), comfortable waking hours (16 to 28 °C) up from 1,971 (39%) to 4,592 (90%) with 150 mm PIR roof insulation and U=1.2 glazing.",
+        "- CAD-to-Blender & IFC4 transfer: 0.005 mm worst error across 45 FreeCAD objects; 20 furnished Blender items including two 740 x 790 x 820 mm rattan armchairs clearing the 1,540 mm sliding doors by 129.7 mm.",
+        "- Site programme: 42 working days (8.4 weeks) including 33 working days (6.6 weeks) without a working kitchen.",
+        "",
+        f"### Orchard Fold Conservatory (8,760-Hour Study OF-02) | {base}case-studies/orchard-fold/",
+        "- Fictional 5.4 x 3.6 m south-facing Sussex garden room beside an 8.5 m west field maple and 5.3 m garden apple tree; target >= 95% of occupied hours (08:00 to 18:00) within 18 to 26 °C in every season using Gatwick IWEC weather.",
+    ])
+
+    for case_name, metrics in orchard_results.items():
+        in_band = metrics.get("in_band_pct", {})
+        full_lines.append(
+            f"- Case `{case_name}`: peak {metrics.get('peak_C', 0):.1f} °C, {metrics.get('hot_hours', 0)} hot h (>26 °C), {metrics.get('cold_hours', 0)} cold h (<18 °C), heating {metrics.get('heating_kWh', 0)} kWh/yr, seasonal comfort Winter {in_band.get('Winter', 0):.1f}% / Spring {in_band.get('Spring', 0):.1f}% / Summer {in_band.get('Summer', 0):.1f}% / Autumn {in_band.get('Autumn', 0):.1f}%."
+        )
+
+    full_lines.extend([
+        "",
+        f"### Alder Cottage Library (9 Trade Handover Packs LIB-FURN-01) | {base}case-studies/alder-cottage/",
+        "- Fictional 3.8 x 3.0 m library: reference 550 mm walking route passes occupied sage linen reading chair with 546.1 mm margin; full hall door swing clears reading chair by 1,769.6 mm, bookcase by 1,594.9 mm and floor lamp by 2,564.9 mm; explicit site holds logged for wall fixings and socket check on two 875 mm oiled oak shelves.",
+        "- Standalone SHA-256 verified ZIP packs: " + ", ".join(f"{title} (`Alder-Cottage-{key}.zip`)" for key, title, _ in ALDER_PACKS) + ".",
+        "",
+        "## 6. Interactive Browser Playground Tools (Zero Server Upload)",
+        f"- URL: {base}playground/",
+        "- Tool 1A (Room & Door Clearance Sandbox + Auto-Optimise Layout): Drag dining table, sideboard and accent chair, switch inward hinged (838 mm) vs sliding (1,540 mm) doors, toggle 1,500 mm (60 in) wheelchair turning circle, and click Auto-Optimise Layout for deterministic geometric search into a verified ALL PASS position.",
+        "- Tool 1B (Floor Plan Image Tracer & Calibrator): Drop any PNG/JPG listing plan privately in the browser, calibrate mm/px from one known wall, trace rooms, doors, windows and furniture, and export valid `house_spec.json` + agent prompt.",
+        "- Tool 2 (Renovation Prompt Studio): Configures project name, room, market (UK/US/EU/CA/AU), units, constraints and agent harness (Claude Code, Codex, Cursor, Antigravity).",
+        "- Tool 3 (Trial Steel Beam Deflection Estimator): Euler-Bernoulli mid-span deflection (`5wL^4 / 384EI`), bending stress, pier reactions and downstand across UK UB and US AISC W-shapes (trial feasibility only; commission chartered structural engineer).",
+        "- Tool 4 (Multi-Market Renovation Budget Calculator): Mirrors `room_by_room.pricing` (dated 2026-12) across 7 packages, 5 markets, Economy/Mid-Range/Bespoke tiers, fees, contingency and VAT/sales tax.",
+        "- Tool 5 (Lighting, Bathroom IP Wet-Zone & Extract Fan MEP Calculator): CIBSE/IES ambient and task lux, required installed lumens, 600 lm LED downlight grids, Kelvin targets, UK Part F / ASHRAE 62.2 extract fan rates (l/s and CFM), BS 7671 Section 701 Zone 0/1/2 rules and 3.0 m socket exclusion, plus copyable agent brief (design pre-check only; commission a qualified electrician and plumber).",
+        "",
+        f"## 7. Summaries of All {len(guides)} Renovation Planning Guides",
+        "",
+    ])
+
+    for idx, g in enumerate(guides, start=1):
+        steps_summary = "; ".join(_clean_llms_text(s["name"]) for s in g.get("howto_steps", []))
+        full_lines.extend([
+            f"### {idx}. {_clean_llms_text(g['title'])}",
+            f"- Canonical URL: {base}guides/{g['slug']}.html",
+            f"- Category: {g['category']} | Reading time: {g['reading_time']}",
+            f"- Summary: {_clean_llms_text(g['summary'])}",
+            f"- Workflow steps: {steps_summary}",
+            "",
+        ])
+
+    return _clean_llms_text("\n".join(llms_lines)), _clean_llms_text("\n".join(full_lines))
+
+
 def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False) -> dict[str, int]:
     """Build the complete static Room by Room website into `output`."""
     base = _normalise_base(base_url)
@@ -1108,12 +1344,12 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             "@graph": [
                 {
                     "@type": "WebApplication",
-                    "name": "Room by Room Clearance Sandbox, Floor Plan Tracer, Beam & Budget Estimator",
+                    "name": "Room by Room Clearance Sandbox, Auto-Optimiser, Floor Plan Tracer, Beam, Budget & MEP Calculators",
                     "url": pg_url,
                     "applicationCategory": "DesignApplication",
                     "operatingSystem": "Any web browser",
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
-                    "description": "Interactive zero-upload browser toolkit: drag furniture and a 1,500 mm turning circle, calibrate and trace Rightmove or Zillow floor plans into house_spec.json, generate AI prompts, estimate trial steel beam deflection and calculate multi-market UK/US/EU/CA/AU renovation budget allowances.",
+                    "description": "Interactive zero-upload browser toolkit: drag furniture with one-click layout auto-optimisation and a 1,500 mm turning circle, calibrate and trace Rightmove or Zillow floor plans into house_spec.json, generate AI prompts, estimate trial steel beam deflection, calculate multi-market renovation budgets and size room lighting, BS 7671 bathroom IP wet zones and extract fans.",
                 },
                 _breadcrumbs_ld(base, [("Home", ""), ("Playground", "playground/")]),
             ],
@@ -1121,8 +1357,8 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         (pg_dir / "index.html").write_text(
             _render_base(
                 template,
-                title="Interactive Floor Plan Tracer, Clearance Sandbox, Beam & Budget Calculator | Room by Room",
-                description="Trace any PNG/JPG floor plan privately in your browser, drag furniture and a 1,500 mm turning circle, estimate UK UB and US W-shape trial beam deflection and calculate multi-market UK, US, EU, CA and AU renovation budget allowances.",
+                title="Interactive Floor Plan Tracer, Clearance Auto-Optimiser, Beam, Budget & MEP Calculators | Room by Room",
+                description="Trace any PNG/JPG floor plan privately in your browser, auto-optimise room clearances and 1,500 mm turning circles, estimate UK UB and US W-shape trial beam deflection, model multi-market renovation budgets and calculate room lighting, bathroom IP zones and extract fans.",
                 canonical_url=pg_url,
                 og_image=og_image,
                 root_prefix="../",
@@ -1265,7 +1501,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
                     "@type": "CollectionPage",
                     "name": "Room by Room Renovation Planning Guides",
                     "url": guides_index_url,
-                    "description": "Seventeen deep illustrated guides covering floor-plan intake, renovation budgets and contingencies, ergonomic clearance audits, US feet-and-inches workflows, kitchen island clearances, accessible wetrooms, studio layouts, solar LiDAR shading, wall removal and MCP setup.",
+                    "description": "Nineteen deep illustrated guides covering floor-plan intake, renovation budgets and contingencies, ergonomic clearance audits, lighting lux/lumens and bathroom IP zones, plumbing drainage falls and extract ventilation, US feet-and-inches workflows, kitchen island clearances, accessible wetrooms, studio layouts, solar LiDAR shading, wall removal and MCP setup.",
                 },
                 {
                     "@type": "ItemList",
@@ -1285,8 +1521,8 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         (guides_dir / "index.html").write_text(
             _render_base(
                 template,
-                title="17 Home Renovation & AI CAD Planning Guides | Room by Room",
-                description="Browse seventeen illustrated, step-by-step guides to planning a home renovation with AI coding agents, ergonomic clearance audits, multi-market budgets, FreeCAD, Blender, EnergyPlus, QGIS LiDAR, PyNite and trade handover packs.",
+                title="19 Home Renovation & AI CAD Planning Guides | Room by Room",
+                description="Browse nineteen illustrated, step-by-step guides to planning a home renovation with AI coding agents, ergonomic clearance audits, lighting and bathroom IP zones, drainage falls and extract ventilation, multi-market budgets, FreeCAD, Blender, EnergyPlus, QGIS LiDAR, PyNite and trade handover packs.",
                 canonical_url=guides_index_url,
                 og_image=og_image,
                 root_prefix="../",
@@ -1365,7 +1601,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             _render_base(
                 template,
                 title="Page Not Found | Room by Room",
-                description="The requested Room by Room page could not be found. Return to the homepage, interactive 3D gallery, live clearance playground, worked case studies or seventeen renovation guides.",
+                description="The requested Room by Room page could not be found. Return to the homepage, interactive 3D gallery, live clearance playground, worked case studies or nineteen renovation guides.",
                 canonical_url=base + "404.html",
                 og_image=og_image,
                 root_prefix="",
@@ -1402,13 +1638,27 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             encoding="utf-8",
         )
 
-        # 7. Root metadata: CNAME, .nojekyll, robots.txt, sitemap.xml
+        # 7. Root metadata: CNAME, .nojekyll, robots.txt, llms.txt, llms-full.txt, sitemap.xml
         (stage / "CNAME").write_text(f"{CUSTOM_DOMAIN}\n", encoding="utf-8")
         (stage / ".nojekyll").write_text("", encoding="utf-8")
         (stage / "robots.txt").write_text(
-            f"User-agent: *\nAllow: /\n\nSitemap: {base}sitemap.xml\n",
+            f"User-agent: *\nAllow: /\n\n"
+            f"# AI & LLM site index (llmstxt.org)\n"
+            f"# LLMs: {base}llms.txt\n"
+            f"# LLMs-Full: {base}llms-full.txt\n\n"
+            f"Sitemap: {base}sitemap.xml\n",
             encoding="utf-8",
         )
+        orchard_results_obj = json.loads(orchard_results_raw)
+        llms_txt, llms_full_txt = _build_llms_files(
+            base=base,
+            guides=guides,
+            gallery_items=gallery_items,
+            orchard_results=orchard_results_obj,
+        )
+        (stage / "llms.txt").write_text(llms_txt, encoding="utf-8", newline="\n")
+        (stage / "llms-full.txt").write_text(llms_full_txt, encoding="utf-8", newline="\n")
+
         sitemap_entries = "\n".join(
             f"  <url>\n    <loc>{escape(url)}</loc>\n    <priority>{prio}</priority>\n  </url>"
             for url, prio in sitemap_urls

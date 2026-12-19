@@ -373,6 +373,11 @@ class StudioSnapshotAndExportTests(unittest.TestCase):
             self.assertNotIn("https://cdn.", content)
             self.assertNotIn("fonts.googleapis.com", content)
             self.assertNotIn("\u2014", content)
+            # Ergonomics section and nav link stay hidden cleanly when no spec/audit is present.
+            self.assertIsNone(snap["ergonomics"])
+            self.assertNotIn('id="ergonomics"', content)
+            self.assertNotIn('href="#ergonomics"', content)
+            self.assertNotIn('id="kpi-ergonomics"', content)
 
     def test_parametric_before_after_snapshot_and_imperial_export(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -567,6 +572,124 @@ class StudioSnapshotAndExportTests(unittest.TestCase):
                 collect_house_snapshot(empty)
             with self.assertRaises(ValueError):
                 collect_house_snapshot(Path(tmp) / "missing")
+
+    def test_parametric_demo_snapshot_computes_live_ergonomics_scorecard(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        before_spec = (repo_root / "examples" / "parametric-demo" / "maple-cottage.json").read_text(encoding="utf-8")
+        after_spec = (repo_root / "examples" / "parametric-demo" / "maple-cottage-fixed.json").read_text(encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            demo_dir = _create_sample_parametric_dir(Path(tmp))
+            # Save real house_spec JSONs into before/ and after/ so Studio audits the primary 'after' variant.
+            (demo_dir / "before" / "house_spec.json").write_text(before_spec, encoding="utf-8")
+            (demo_dir / "after" / "house_spec.json").write_text(after_spec, encoding="utf-8")
+
+            snap = collect_house_snapshot(demo_dir)
+            erg = snap["ergonomics"]
+            self.assertIsNotNone(erg)
+            self.assertEqual(erg["livability_score"], 80)
+            self.assertEqual(erg["grade"], "Good")
+            self.assertEqual(erg["summary_counts"], {"pass": 3, "advisory": 1, "fail": 1, "not_applicable": 5})
+            self.assertEqual(len(erg["checks"]), 10)
+            self.assertIn("Advisory ergonomic pre-check", erg["caveat"])
+            self.assertEqual(erg["source"], "after/house_spec.json")
+            self.assertEqual(snap["kpis"]["livability_score"], 80)
+
+            out_html = Path(tmp) / "erg-demo-studio.html"
+            receipt = export_house_studio(demo_dir, out_html)
+            self.assertEqual(receipt["livability_score"], 80)
+            rendered = out_html.read_text(encoding="utf-8")
+            self.assertIn('href="#ergonomics"', rendered)
+            self.assertIn('id="ergonomics"', rendered)
+            self.assertIn('id="kpi-ergonomics"', rendered)
+            self.assertIn("Ergonomics &amp; Livability Audit", rendered)
+            self.assertIn("80 / 100", rendered)
+            self.assertIn("Good", rendered)
+            self.assertIn("838 mm", rendered)
+            self.assertIn("370 mm", rendered)
+            self.assertIn("412 mm", rendered)
+            self.assertIn("Advisory pre-check", rendered)
+            self.assertNotIn("https://cdn.", rendered)
+            self.assertNotIn("\u2014", rendered)
+
+    def test_house_project_with_spec_and_precomputed_manifest_ergonomics(self):
+        repo_root = Path(__file__).resolve().parents[1]
+        bath_spec = (repo_root / "examples" / "parametric-demo" / "accessible-bathroom.json").read_text(encoding="utf-8")
+
+        with tempfile.TemporaryDirectory() as tmp:
+            # 1. Type A house directory with an embedded house_spec JSON
+            house_dir = _create_sample_house(Path(tmp) / "type_a")
+            (house_dir / "rooms" / "wetroom").mkdir(parents=True, exist_ok=True)
+            (house_dir / "rooms" / "wetroom" / "house_spec.json").write_text(bath_spec, encoding="utf-8")
+
+            snap_a = collect_house_snapshot(house_dir)
+            erg_a = snap_a["ergonomics"]
+            self.assertIsNotNone(erg_a)
+            self.assertEqual(erg_a["livability_score"], 100)
+            self.assertEqual(erg_a["grade"], "Excellent")
+            self.assertEqual(erg_a["summary_counts"]["pass"], 5)
+            self.assertEqual(erg_a["summary_counts"]["fail"], 0)
+            html_a = render_studio_html(snap_a, live=False)
+            self.assertIn("100 / 100", html_a)
+            self.assertIn("Excellent", html_a)
+            self.assertIn("1,961 mm", html_a)
+            self.assertNotIn("\u2014", html_a)
+
+            # 2. Type B manifest with precomputed ergonomics block (no separate spec file)
+            pre_dir = Path(tmp) / "precomputed"
+            pre_dir.mkdir()
+            pre_manifest = {
+                "house_name": "Oak Studio",
+                "units": "metric",
+                "market": "UK",
+                "currency": "GBP",
+                "rooms": [{"id": "studio", "name": "Main Studio", "area_m2": 24.0}],
+                "ergonomics": {
+                    "livability_score": 92,
+                    "grade": "Excellent",
+                    "summary_counts": {"pass": 2, "advisory": 0, "fail": 0, "not_applicable": 0},
+                    "checks": [
+                        {
+                            "id": "door_clear_width",
+                            "title": "Door clear opening width",
+                            "status": "pass",
+                            "measured_mm": 900.0,
+                            "measured_formatted": "900 mm",
+                            "target": ">= 850 mm accessible",
+                            "finding": "Door clears 900 mm against 850 mm accessible target.",
+                            "recommendation": "No action required.",
+                        },
+                        {
+                            "id": "furniture_overlaps",
+                            "title": "Floor-standing furniture collisions",
+                            "status": "pass",
+                            "measured_mm": 0.0,
+                            "measured_formatted": "0 collisions",
+                            "target": "0 collisions",
+                            "finding": "All floor-standing items are clear.",
+                            "recommendation": "No clash to resolve.",
+                        },
+                    ],
+                    "caveat": "Advisory pre-check only.",
+                },
+            }
+            (pre_dir / "manifest.json").write_text(json.dumps(pre_manifest, indent=2), encoding="utf-8")
+            snap_pre = collect_house_snapshot(pre_dir)
+            self.assertIsNotNone(snap_pre["ergonomics"])
+            self.assertEqual(snap_pre["ergonomics"]["livability_score"], 92)
+            self.assertEqual(snap_pre["ergonomics"]["source"], "manifest.json")
+            html_pre = render_studio_html(snap_pre, live=False)
+            self.assertIn("92 / 100", html_pre)
+            self.assertIn("900 mm", html_pre)
+
+            # 3. Malformed spec JSON degrades cleanly without crashing snapshot collection
+            bad_dir = _create_sample_parametric_dir(Path(tmp) / "malformed")
+            (bad_dir / "after" / "house_spec.json").write_text(
+                json.dumps({"rooms": [{"rect_mm": [0, 0, -5, -5]}], "furniture": "invalid"}),
+                encoding="utf-8",
+            )
+            snap_bad = collect_house_snapshot(bad_dir)
+            self.assertIsNone(snap_bad["ergonomics"])
 
 
 class StudioLiveServerTests(unittest.TestCase):

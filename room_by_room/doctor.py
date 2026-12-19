@@ -141,6 +141,7 @@ def diagnose(*, probe_ports: bool = False) -> dict[str, Any]:
     capabilities = {
         "instant_parametric_svg_and_3d_viewer": py_ok,
         "instant_physics_prechecks": py_ok,
+        "ergonomics_mep_and_layout_optimiser": py_ok,
         "local_house_studio": py_ok,
         "room_by_room_mcp_server": py_ok,
         "occupied_route_analysis": routes_ready,
@@ -213,6 +214,7 @@ def format_report(report: dict[str, Any]) -> str:
     labels = {
         "instant_parametric_svg_and_3d_viewer": "Instant 2D architectural SVG plans & 3D WebGL viewer (zero desktop apps)",
         "instant_physics_prechecks": "Instant pure-Python physics pre-checks (solar/PV, UK/US beams, 8,760h thermal, phasing)",
+        "ergonomics_mep_and_layout_optimiser": "Ergonomics auditor, MEP lighting/IP/plumbing pre-checks, multi-market budgets & layout optimiser",
         "local_house_studio": "Local House Studio web UI (room-by-room studio)",
         "room_by_room_mcp_server": "Built-in MCP server (room-by-room mcp)",
         "occupied_route_analysis": "Shapely + NetworkX occupied walking-route checks",

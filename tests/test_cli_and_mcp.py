@@ -195,6 +195,54 @@ class MCPServerTests(unittest.TestCase):
             finally:
                 cli.sys.stdout = old
 
+    def test_mcp_and_cli_mep_and_optimiser(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            server = mcp_server.RoomByRoomMCPServer(houses_dir=Path(tmp) / "houses")
+            maple_path = Path(__file__).resolve().parents[1] / "examples/parametric-demo/maple-cottage.json"
+            bath_path = Path(__file__).resolve().parents[1] / "examples/parametric-demo/accessible-bathroom.json"
+            mep_svg = Path(tmp) / "mep.svg"
+            opt_svg = Path(tmp) / "opt.svg"
+            opt_spec = Path(tmp) / "best.json"
+            reqs = [
+                {"jsonrpc": "2.0", "id": 1, "method": "tools/list"},
+                {"jsonrpc": "2.0", "id": 2, "method": "tools/call", "params": {
+                    "name": "analyse_mep",
+                    "arguments": {"spec_path": str(bath_path), "svg_path": str(mep_svg)},
+                }},
+                {"jsonrpc": "2.0", "id": 3, "method": "tools/call", "params": {
+                    "name": "optimise_layout",
+                    "arguments": {
+                        "spec_path": str(maple_path),
+                        "output_spec_path": str(opt_spec),
+                        "svg_path": str(opt_svg),
+                    },
+                }},
+            ]
+            stdin = io.StringIO("\n".join(json.dumps(r) for r in reqs) + "\n")
+            stdout = io.StringIO()
+            server.serve_stdio(stdin=stdin, stdout=stdout)
+            raw_resps = {r["id"]: r["result"] for r in map(json.loads, stdout.getvalue().splitlines())}
+            self.assertEqual(len(raw_resps[1]["tools"]), 19)
+            mep_res = json.loads(raw_resps[2]["content"][0]["text"])
+            opt_res = json.loads(raw_resps[3]["content"][0]["text"])
+            self.assertTrue(mep_svg.is_file())
+            self.assertIn("caveat", mep_res)
+            self.assertTrue(opt_svg.is_file())
+            self.assertTrue(opt_spec.is_file())
+            self.assertGreater(opt_res["route_gain_mm"], 200)
+            buf = io.StringIO()
+            old = cli.sys.stdout
+            cli.sys.stdout = buf
+            try:
+                cli.main(["mep", str(bath_path)])
+                self.assertIn("caveat", json.loads(buf.getvalue()))
+                buf.truncate(0)
+                buf.seek(0)
+                cli.main(["optimise", str(maple_path)])
+                self.assertGreater(json.loads(buf.getvalue())["route_gain_mm"], 200)
+            finally:
+                cli.sys.stdout = old
+
 
 if __name__ == "__main__":
     unittest.main()

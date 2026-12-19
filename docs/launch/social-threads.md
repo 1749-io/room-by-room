@@ -67,7 +67,7 @@ You no longer need FreeCAD or Blender installed just to start. New in v2.0:
 - `room-by-room demo --open`: 2D SVG plans + interactive offline 3D viewer in 30 seconds
 - `room-by-room mcp`: zero-dependency stdio MCP server (10 tools) for Claude Code, Codex, Cursor, and Antigravity
 - `room-by-room studio`: local House Studio dashboard + offline HTML export
-- `evals/`: 9-case deterministic agent benchmark that fails any agent inventing an approval or releasing an order past an active trade hold
+- `evals/`: 12-case deterministic agent benchmark that fails any agent inventing an approval, moving fixed plumbing, or releasing an order past an active trade hold
 
 - **Attach:** [pack-start.jpg](../../examples/ryecroft-film/film/assets/pack-start.jpg)
 
@@ -102,7 +102,7 @@ When an AI coding agent (Claude Code, Codex, Cursor, or Antigravity) works on a 
    - A **zero-install browser playground** (`https://roombyroom.1749.io/playground/`) and a 30-second local CLI demo (`room-by-room demo --open`) generating dimensioned 2D SVGs and an interactive offline 3D viewer without installing CAD first.
    - A **zero-dependency MCP server** (`room-by-room mcp`) exposing 10 validated workflow tools directly to coding agents.
    - **54 deterministic parametric Blender room assets**, verified automatically in a pinned Blender build in CI.
-   - A local **House Studio** (`room-by-room studio`) and a **9-case deterministic agent evaluation benchmark** (`evals/`) that hard-fails any agent that invents an approval, alters protected furniture, or releases a purchase past an active trade hold (such as ordering £169 oak shelves before the installer checks wall fixings).
+   - A local **House Studio** (`room-by-room studio`) and a **12-case deterministic agent evaluation benchmark** (`evals/`) that hard-fails any agent that invents an approval, alters protected furniture, moves fixed plumbing, or releases a purchase past an active trade hold (such as ordering £169 oak shelves before the installer checks wall fixings).
 
 One boundary we keep front and centre across the repo and every handover pack: none of this is a site survey, structural design, or compliance sign-off. It gives homeowners and small practices grounded concepts, models, and trade schedules to brief their architect, engineer, joiner, and builder properly.
 

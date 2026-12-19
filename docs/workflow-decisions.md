@@ -72,7 +72,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | FreeCAD MCP, TechDraw and the parametric 2D SVG / 3D viewer compiler show the occupied plan and sections. Shapely and GEOS measure clearances. NetworkX traces connected journeys. Use check-routes, check-openings and check-layout against the current geometry. |
+| Tools | FreeCAD MCP, TechDraw and the parametric 2D SVG / 3D viewer compiler show the occupied plan and sections. Shapely and GEOS measure clearances. NetworkX traces connected journeys. The deterministic layout optimiser (`optimise_layout`) searches permitted non-fixed moves, while `audit_ergonomics` and `analyse_mep` pre-check clearances, lighting, wet zones, drainage falls and ventilation alongside check-routes, check-openings and check-layout against the current geometry. |
 | Check | On one reopened CAD plan show intent, use, journey and whole-room findings together. Test every declared position, actual shared furniture outline, operating fronts, seat views, reach, door swings and simultaneous routes. Check sections for height. Compare permitted options on the same routine. For a highly glazed space, review external shadows, seated glare, summer heat and winter cold before furnishing. |
 | Next review or output | Visual permission / CAD-only issue |
 | Return destinations | Scope / Proposed CAD / Existing CAD |

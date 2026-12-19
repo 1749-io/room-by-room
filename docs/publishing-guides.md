@@ -5,7 +5,7 @@ The unified flagship website is built deterministically from `main` by [tools/bu
 ## Site sources
 
 - Layout template, styles, client-side JavaScript and interactive playgrounds live under [site/](../site/).
-- The seventeen long-form guides live under `site/guides/*.json` and are assembled alongside the homepage, live 3D gallery (`/3d-gallery/`), interactive playground, floor plan image tracer and budget calculator (`/playground/`) and three flagship case studies (`/case-studies/ryecroft-road/`, `/case-studies/orchard-fold/`, `/case-studies/alder-cottage/`).
+- Nineteen long-form illustrated guides live under `site/guides/*.json` and are assembled alongside the homepage, live 3D gallery (`/3d-gallery/`), interactive playground with live Auto-Optimise, floor plan image tracer, lighting/wet-zone MEP calculator and budget estimator (`/playground/`), three flagship case studies (`/case-studies/ryecroft-road/`, `/case-studies/orchard-fold/`, `/case-studies/alder-cottage/`), and AI-readable documentation (`/llms.txt` and `/llms-full.txt`).
 - Real visual evidence, models and downloadable handover packs are copied directly from `examples/ryecroft-film/`, `examples/conservatory/` and `examples/furnished-room/` during the build so no duplicate binaries are stored in Git.
 - Legacy root paths (`orchard-fold.html`, `library.html`) are emitted as hash-preserving redirects so older links continue to resolve cleanly.
 
@@ -28,7 +28,7 @@ Run the full site and Playwright browser test suite:
 python -m unittest discover -s tests -p test_site.py -v
 ```
 
-This checks every internal link, image and ZIP download, canonical URLs, unique titles and descriptions, Open Graph and Twitter metadata, JSON-LD (`SoftwareApplication`, `VideoObject`, `HowTo`, `FAQPage`, `Article`, `BreadcrumbList`), `sitemap.xml`, `robots.txt`, `CNAME`, and responsive desktop/mobile rendering.
+This checks every internal link, image and ZIP download, canonical URLs, unique titles and descriptions, Open Graph and Twitter metadata, JSON-LD (`SoftwareApplication`, `VideoObject`, `HowTo`, `FAQPage`, `Article`, `BreadcrumbList`), `sitemap.xml`, `robots.txt`, `llms.txt`, `llms-full.txt`, `CNAME`, and responsive desktop/mobile rendering (including interactive Playground Auto-Optimise and MEP calculator checks).
 
 ## Automated deployment
 

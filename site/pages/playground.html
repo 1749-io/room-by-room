@@ -6,14 +6,15 @@
       <span aria-current="page">Interactive Playground</span>
     </nav>
     <div class="eyebrow">100% Client-Side Browser Tools · Zero Server Upload</div>
-    <h1>Room Clearance Sandbox, Floor Plan Tracer, Beam &amp; Budget Calculators</h1>
-    <p class="lead">Test furniture, door swings and 1,500 mm wheelchair turning circles in real time, trace and calibrate any Rightmove or Zillow floor plan image privately in your browser, generate tailored AI agent prompts, run trial steel beam deflection checks, and model multi-market UK, US, EU, CA and AU renovation budget allowances.</p>
+    <h1>Room Clearance Sandbox, Floor Plan Tracer, Beam, Budget &amp; MEP Calculators</h1>
+    <p class="lead">Test furniture, door swings, one-click layout optimisation and 1,500 mm wheelchair turning circles in real time, trace and calibrate any Rightmove or Zillow floor plan image privately in your browser, generate tailored AI agent prompts, run trial steel beam deflection checks, model multi-market renovation budgets, and size room lighting, bathroom IP wet zones and extract fans.</p>
     <div class="btn-row" style="margin-top:1.1rem;">
       <a class="btn btn-primary btn-sm" href="#clearance-sandbox">1A. Clearance Sandbox</a>
       <a class="btn btn-accent btn-sm" href="#floor-plan-tracer" data-open-tracer>1B. Floor Plan Tracer</a>
       <a class="btn btn-secondary btn-sm" href="#prompt-studio">2. Prompt Studio</a>
       <a class="btn btn-secondary btn-sm" href="#beam-estimator">3. Trial Beam Calculator</a>
       <a class="btn btn-secondary btn-sm" href="#budget-estimator">4. Renovation Budget Calculator</a>
+      <a class="btn btn-secondary btn-sm" href="#mep-calculator">5. Lighting, IP &amp; Extract Calculator</a>
     </div>
   </div>
 </section>
@@ -52,10 +53,15 @@
               <button type="button" class="btn btn-secondary btn-sm" data-nudge="down" aria-label="Move selected item down">&darr; Down</button>
               <button type="button" class="btn btn-secondary btn-sm" data-nudge="right" aria-label="Move selected item right">Right &rarr;</button>
             </div>
-            <button type="button" class="btn btn-ghost btn-sm" data-nudge="reset">Reset Preset</button>
+            <div class="btn-row">
+              <button type="button" class="btn btn-pine btn-sm" id="sb-optimise-btn">Auto-Optimise Layout</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-nudge="reset">Reset Preset</button>
+            </div>
           </div>
 
           <canvas id="sandbox-canvas" class="sandbox-canvas" width="760" height="522" aria-label="Interactive room layout canvas with draggable furniture, door swing, turning circle and walking route"></canvas>
+
+          <div class="opt-result-banner" id="sb-opt-result" role="status" aria-live="polite" hidden></div>
 
           <div class="callout" style="margin-top:1rem;margin-bottom:0;">
             <strong>Live engineering verdict:</strong> <span id="sb-out-summary">Checking layout geometry...</span>
@@ -819,6 +825,158 @@
             <div class="code-block-wrap" style="margin-top:0.65rem;">
               <button type="button" class="copy-btn" data-copy-target="bg-brief-out">Copy</button>
               <pre style="white-space:pre-wrap;max-height:11rem;"><code id="bg-brief-out"></code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt" id="mep-calculator">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:1.25rem;">
+      <div>
+        <div class="eyebrow">Tool 5 · CIBSE / IES Lighting, BS 7671 IP Wet Zones &amp; Part F / ASHRAE 62.2 Extract</div>
+        <h2>Lighting (Lux/Lumens), Bathroom IP Wet-Zone &amp; Extract Fan Calculator</h2>
+        <p class="lead">Size ambient and task lighting, 600 lm LED downlight grids, colour temperature, dedicated circuits, UK Approved Document F / ASHRAE 62.2 extract fan rates and BS 7671 Section 701 bathroom wet zones before first fix.</p>
+      </div>
+      <div class="btn-row">
+        <a class="btn btn-secondary btn-sm" href="{{root}}guides/lighting-and-electrical-layout-guide.html">Lighting &amp; IP Guide &rarr;</a>
+        <a class="btn btn-secondary btn-sm" href="{{root}}guides/plumbing-drainage-falls-and-ventilation.html">Drainage &amp; Ventilation Guide &rarr;</a>
+      </div>
+    </div>
+
+    <div class="callout callout-warn" style="margin-top:0;margin-bottom:1.5rem;">
+      <strong>Design pre-check only; commission a qualified electrician and plumber:</strong> Figures below follow CIBSE/IES domestic illuminance targets, BS 7671 Section 701 wet-zone geometry and UK Approved Document F / ASHRAE 62.2 ventilation rates for early layout coordination. Always appoint a qualified electrician (Part P / NICEIC / NAPIT / licensed NEC) and plumber to verify consumer unit capacity, cable sizing, earthing, drainage falls and statutory compliance on site.
+    </div>
+
+    <div class="mep-shell" id="mep-calculator-app">
+      <div class="control-panel">
+        <div class="grid-2" style="gap:0.75rem;">
+          <div class="control-group">
+            <label for="mep-room-type">Room type</label>
+            <select id="mep-room-type">
+              <option value="kitchen" selected>Kitchen</option>
+              <option value="kitchen_diner">Kitchen-Diner</option>
+              <option value="bathroom">Bathroom / Wetroom</option>
+              <option value="living_room">Living Room</option>
+              <option value="bedroom">Bedroom</option>
+              <option value="home_office">Home Office</option>
+              <option value="conservatory">Conservatory</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="mep-units">Dimension units</label>
+            <select id="mep-units">
+              <option value="metric" selected>Metric (m / m&sup2;)</option>
+              <option value="imperial">Imperial (ft / sq ft)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="gap:0.75rem;">
+          <div class="control-group">
+            <label for="mep-length">
+              <span>Room length</span>
+              <strong id="mep-length-out">4.20 m</strong>
+            </label>
+            <input id="mep-length" type="number" min="1.5" max="15.0" step="0.1" value="4.2">
+          </div>
+          <div class="control-group">
+            <label for="mep-width">
+              <span>Room width</span>
+              <strong id="mep-width-out">3.40 m</strong>
+            </label>
+            <input id="mep-width" type="number" min="1.2" max="12.0" step="0.1" value="3.4">
+          </div>
+        </div>
+
+        <div class="control-group">
+          <label for="mep-height">
+            <span>Ceiling height</span>
+            <strong id="mep-height-out">2.45 m</strong>
+          </label>
+          <input id="mep-height" type="range" min="2.10" max="4.00" step="0.05" value="2.45">
+        </div>
+
+        <div class="control-group">
+          <label>Fixtures &amp; wet-service triggers</label>
+          <div class="check-grid">
+            <label class="check-pill" for="mep-hob-present">
+              <input type="checkbox" id="mep-hob-present" checked>
+              <span>Cooking hob present</span>
+            </label>
+            <label class="check-pill" for="mep-shower-present">
+              <input type="checkbox" id="mep-shower-present">
+              <span>Bath / shower present</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="mep-ip-card" id="mep-ip-panel" aria-live="polite">
+          <div class="mep-ip-head">
+            <strong id="mep-ip-title">Electrical &amp; IP Wet-Zone Rules</strong>
+            <span class="pill pill-pass" id="mep-ip-badge">DRY ZONE</span>
+          </div>
+          <div id="mep-ip-body"></div>
+        </div>
+
+        <div style="border-top:1px solid var(--line);padding-top:0.95rem;">
+          <h3 style="font-size:1.02rem;margin-bottom:0.5rem;">Dedicated circuits &amp; sockets checklist</h3>
+          <ul class="mep-checklist" id="mep-circuits-list"></ul>
+        </div>
+      </div>
+
+      <div class="mep-results-col">
+        <div class="canvas-frame">
+          <div class="kpi-strip mep-kpis" aria-live="polite">
+            <div class="kpi-box kpi-box-featured">
+              <strong id="mep-out-lux">300 lux</strong>
+              <span id="mep-out-task-lux">Ambient · 500 lux task</span>
+            </div>
+            <div class="kpi-box">
+              <strong id="mep-out-lumens">5,355 lm</strong>
+              <span id="mep-out-area">Installed lumens (14.3 m&sup2;)</span>
+            </div>
+            <div class="kpi-box">
+              <strong id="mep-out-grid">3 &times; 3 (9)</strong>
+              <span id="mep-out-watts">600 lm LEDs · ~59 W</span>
+            </div>
+            <div class="kpi-box">
+              <strong id="mep-out-extract">30 l/s</strong>
+              <span id="mep-out-cfm">64 CFM · UK Part F / ASHRAE</span>
+            </div>
+          </div>
+
+          <div class="verdict-list" style="margin-bottom:1.1rem;" aria-live="polite">
+            <div class="verdict-row">
+              <span>Recommended colour temperature (CRI &ge; 90)</span>
+              <strong id="mep-out-kelvin">3,000 K to 4,000 K</strong>
+            </div>
+            <div class="verdict-row">
+              <span>Extract ventilation &amp; ducting target</span>
+              <strong id="mep-out-extract-detail">30 l/s (64 CFM) adjacent to hob / 60 l/s elsewhere</strong>
+            </div>
+            <div class="verdict-row">
+              <span>Minimum wet-zone protection rating</span>
+              <span id="mep-out-ip-verdict"><span class="pill pill-pass">IP20 dry / IP44 near sink</span></span>
+            </div>
+          </div>
+
+          <div id="mep-svg-host" style="margin-bottom:1.1rem;"></div>
+
+          <div class="budget-brief-box">
+            <div class="budget-brief-head">
+              <div>
+                <strong>MEP lighting, IP &amp; extract brief for your agent</strong>
+                <p style="font-size:0.83rem;color:var(--muted);margin:0.15rem 0 0;">Copy into Claude Code, Codex, Cursor or Antigravity to attach to your room schedule and electrician brief.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-copy-target="mep-brief-out" id="mep-copy-brief">Copy MEP Brief for Agent</button>
+            </div>
+            <div class="code-block-wrap" style="margin-top:0.65rem;">
+              <button type="button" class="copy-btn" data-copy-target="mep-brief-out">Copy</button>
+              <pre style="white-space:pre-wrap;max-height:11.5rem;"><code id="mep-brief-out"></code></pre>
             </div>
           </div>
         </div>

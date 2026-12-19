@@ -1,6 +1,7 @@
-/* Interactive Room & Door Clearance Sandbox + Turning Circle +
+/* Interactive Room & Door Clearance Sandbox + Auto-Optimise + Turning Circle +
  * Zero-Upload Floor Plan Image Tracer & Calibrator +
- * Renovation Prompt Generator + Trial Steel Beam Deflection Estimator.
+ * Renovation Prompt Generator + Trial Steel Beam Deflection Estimator +
+ * Multi-Market Budget Calculator + Lighting, IP Wet-Zone & Extract Fan (MEP) Calculator.
  * 100% client-side, zero backend, zero uploads.
  */
 (function () {
@@ -112,6 +113,24 @@
     var outTurning = document.getElementById("sb-out-turning");
     var outSummary = document.getElementById("sb-out-summary");
     var specPreview = document.getElementById("sb-spec-preview");
+    var optBtn = document.getElementById("sb-optimise-btn");
+    var optResult = document.getElementById("sb-opt-result");
+    var optAnimFrame = null;
+
+    function cancelOptAnim() {
+      if (optAnimFrame !== null) {
+        window.cancelAnimationFrame(optAnimFrame);
+        optAnimFrame = null;
+      }
+    }
+
+    function hideOptResult() {
+      if (optResult) {
+        optResult.hidden = true;
+        optResult.classList.remove("is-warn");
+        optResult.textContent = "";
+      }
+    }
 
     var PRESETS = {
       pinched: {
@@ -177,6 +196,8 @@
     };
 
     function loadPreset(key) {
+      cancelOptAnim();
+      hideOptResult();
       var p = PRESETS[key] || PRESETS.pinched;
       state.preset = key;
       state.roomW = p.roomW;
@@ -210,7 +231,9 @@
       return chairs;
     }
 
-    function evaluateGeometry() {
+    function evaluateGeometry(itemsOverride, turningOverride) {
+      var activeItems = itemsOverride || state.items;
+      var activeTurning = turningOverride || state.turningCircle;
       var hingedW = 838;
       var slidingW = 1540;
       var doorInfo = {
@@ -224,7 +247,7 @@
 
       var occupied = [];
       var chairOverlap = false;
-      state.items.forEach(function (it) {
+      activeItems.forEach(function (it) {
         occupied.push({ item: it, rect: it, isChair: false, label: it.label });
         if (it.kind === "table") {
           var envelopes = computeChairEnvelopes(it);
@@ -233,7 +256,7 @@
             if (c.x < 40 || c.y < 40 || c.x + c.w > state.roomW - 40 || c.y + c.h > state.roomH - 40) {
               chairOverlap = true;
             }
-            state.items.forEach(function (other) {
+            activeItems.forEach(function (other) {
               if (other.id !== it.id && rectOverlap(c, other)) {
                 chairOverlap = true;
               }
@@ -327,7 +350,7 @@
         blocker: ""
       };
       if (state.turningEnabled) {
-        var tc = state.turningCircle;
+        var tc = activeTurning;
         var wallMargins = [
           { d: tc.x - TURNING_RADIUS_MM, name: "west wall" },
           { d: state.roomW - tc.x - TURNING_RADIUS_MM, name: "east wall" },
@@ -704,6 +727,7 @@
     }
 
     canvas.addEventListener("pointerdown", function (evt) {
+      cancelOptAnim();
       var pt = canvasPoint(evt);
       if (state.turningEnabled) {
         var dTurn = Math.hypot(pt.x - state.turningCircle.x, pt.y - state.turningCircle.y);
@@ -766,12 +790,15 @@
     }
     if (doorSelect) {
       doorSelect.addEventListener("change", function () {
+        cancelOptAnim();
+        hideOptResult();
         state.doorType = doorSelect.value;
         render();
       });
     }
     if (turningToggle) {
       turningToggle.addEventListener("change", function () {
+        cancelOptAnim();
         state.turningEnabled = turningToggle.checked;
         if (state.turningEnabled) state.selectedId = "__turning__";
         render();
@@ -779,6 +806,8 @@
     }
     if (tableLenInput) {
       tableLenInput.addEventListener("input", function () {
+        cancelOptAnim();
+        hideOptResult();
         if (!state.items[0]) return;
         state.items[0].w = Number(tableLenInput.value);
         state.items[0].x = clamp(state.items[0].x, 40, state.roomW - state.items[0].w - 40);
@@ -787,6 +816,8 @@
     }
     if (tableWidInput) {
       tableWidInput.addEventListener("input", function () {
+        cancelOptAnim();
+        hideOptResult();
         if (!state.items[0]) return;
         state.items[0].h = Number(tableWidInput.value);
         state.items[0].y = clamp(state.items[0].y, 40, state.roomH - state.items[0].h - 40);
@@ -794,13 +825,363 @@
       });
     }
 
+    /* Deterministic client-side layout optimiser over permitted furniture moves */
+    function hasLayoutConflict(items) {
+      var throat = {
+        x: 0,
+        y: Math.max(0, state.kitchenDoorY - 20),
+        w: 500,
+        h: 880
+      };
+      for (var i = 0; i < items.length; i += 1) {
+        var a = items[i];
+        if (a.x < 40 || a.y < 40 || a.x + a.w > state.roomW - 40 || a.y + a.h > state.roomH - 40) {
+          return true;
+        }
+        if (rectOverlap(a, throat)) {
+          return true;
+        }
+        for (var j = i + 1; j < items.length; j += 1) {
+          if (distRectToRect(a, items[j]) < 40) {
+            return true;
+          }
+        }
+      }
+      return false;
+    }
+
+    function scoreLayout(items, baseItems, turningPos) {
+      if (hasLayoutConflict(items)) return { score: -1e12, ev: null };
+      var ev = evaluateGeometry(items, turningPos);
+      var doorPass = !ev.door.clash;
+      var chairPass = !ev.chairOverlap;
+      var routePass = ev.routeWidthMm >= TARGET_CLEARANCE_MM;
+      var turnPass = !state.turningEnabled || ev.turning.clear;
+
+      var routeScore = ev.routeWidthMm < TARGET_CLEARANCE_MM
+        ? ev.routeWidthMm * 25
+        : TARGET_CLEARANCE_MM * 25 + Math.min(ev.routeWidthMm - TARGET_CLEARANCE_MM, 420) * 14;
+      var doorScore = doorPass ? Math.min(ev.door.minDistMm, 450) * 1.4 : ev.door.minDistMm * 4;
+
+      var wallBonus = 0;
+      var disp = 0;
+      for (var i = 0; i < items.length; i += 1) {
+        var it = items[i];
+        var b = baseItems[i];
+        disp += Math.hypot(it.x - b.x, it.y - b.y);
+        var minWall = Math.min(it.x - 40, it.y - 40, state.roomW - (it.x + it.w) - 40, state.roomH - (it.y + it.h) - 40);
+        if (it.kind === "cabinet" && minWall <= 30) {
+          wallBonus += 240;
+        } else if (it.kind === "armchair" && minWall <= 100) {
+          wallBonus += 90;
+        }
+      }
+
+      var total = (doorPass ? 1e6 : 0) +
+        (chairPass ? 1e6 : 0) +
+        (routePass ? 1e6 : 0) +
+        (turnPass ? 5e5 : 0) +
+        routeScore +
+        doorScore +
+        wallBonus -
+        disp * 0.10;
+
+      return { score: total, ev: ev };
+    }
+
+    function bestTurningSpot(items) {
+      if (!state.turningEnabled) {
+        return { x: state.turningCircle.x, y: state.turningCircle.y };
+      }
+      var currentEv = evaluateGeometry(items, state.turningCircle);
+      if (currentEv.turning.clear) {
+        return { x: state.turningCircle.x, y: state.turningCircle.y };
+      }
+      var bestPos = { x: state.turningCircle.x, y: state.turningCircle.y };
+      var bestClear = currentEv.turning.minClearMm;
+      var loX = TURNING_RADIUS_MM;
+      var hiX = state.roomW - TURNING_RADIUS_MM;
+      var loY = TURNING_RADIUS_MM;
+      var hiY = state.roomH - TURNING_RADIUS_MM;
+      for (var x = loX; x <= hiX; x += 100) {
+        for (var y = loY; y <= hiY; y += 100) {
+          var cand = { x: Math.round(x), y: Math.round(y) };
+          var ev = evaluateGeometry(items, cand);
+          if (ev.turning.minClearMm > bestClear) {
+            bestClear = ev.turning.minClearMm;
+            bestPos = cand;
+          }
+        }
+      }
+      return bestPos;
+    }
+
+    function candidatePositionsForSecondary(item, primaryItem) {
+      var list = [];
+      var maxX = state.roomW - item.w - 40;
+      var maxY = state.roomH - item.h - 40;
+      var doorW = state.doorType === "hinged" ? 838 : 1540;
+      var eastOfDoorX = clamp(state.gardenDoorX + doorW + 60, 40, maxX);
+      var westOfDoorX = clamp(state.gardenDoorX - item.w - 60, 40, maxX);
+
+      function pushPos(px, py) {
+        var cx = clamp(Math.round(px / 10) * 10, 40, maxX);
+        var cy = clamp(Math.round(py / 10) * 10, 40, maxY);
+        for (var k = 0; k < list.length; k += 1) {
+          if (list[k].x === cx && list[k].y === cy) return;
+        }
+        list.push({ x: cx, y: cy });
+      }
+
+      pushPos(item.x, item.y);
+
+      if (item.kind === "cabinet") {
+        /* Curated wall-hugging placements along North and South walls */
+        pushPos(primaryItem.x, 40);
+        pushPos(Math.max(40, 920), 40);
+        pushPos(Math.max(40, 1280), 40);
+        pushPos(Math.round((40 + maxX) / 2), 40);
+        pushPos(maxX, 40);
+        if (state.gardenDoorX + doorW + 40 + item.w <= state.roomW - 40) {
+          pushPos(eastOfDoorX, maxY);
+          pushPos(maxX, maxY);
+        }
+        if (state.gardenDoorX - 40 >= item.w + 40) {
+          pushPos(westOfDoorX, maxY);
+          pushPos(40, maxY);
+        }
+      } else {
+        /* Curated corner and perimeter placements (fast, natural room composition) */
+        pushPos(maxX, 60);
+        pushPos(maxX, maxY);
+        pushPos(maxX, Math.round((state.roomH - item.h) / 2));
+        pushPos(maxX - 80, 120);
+        pushPos(maxX - 80, maxY - 120);
+        pushPos(eastOfDoorX, maxY);
+        pushPos(eastOfDoorX, 60);
+        pushPos(clamp(920, 40, maxX), 60);
+        pushPos(clamp(1200, 40, maxX), 60);
+        pushPos(40, maxY);
+      }
+      return list;
+    }
+
+    function findOptimalLayout() {
+      var baseItems = state.items.map(function (it) {
+        return { id: it.id, label: it.label, kind: it.kind, x: it.x, y: it.y, w: it.w, h: it.h };
+      });
+      if (!baseItems.length) return null;
+
+      var bestItems = baseItems.map(function (it) {
+        return { id: it.id, label: it.label, kind: it.kind, x: it.x, y: it.y, w: it.w, h: it.h };
+      });
+      var bestTurn = { x: state.turningCircle.x, y: state.turningCircle.y };
+      var initialRes = scoreLayout(bestItems, baseItems, bestTurn);
+      var bestScore = initialRes.score;
+
+      var p0 = baseItems[0];
+      var minX0 = 40;
+      var maxX0 = state.roomW - p0.w - 40;
+      var minY0 = p0.kind === "table" ? CHAIR_PULLBACK_MM + 40 : 40;
+      var maxY0 = p0.kind === "table" ? state.roomH - p0.h - CHAIR_PULLBACK_MM - 40 : state.roomH - p0.h - 40;
+      if (minY0 > maxY0) {
+        minY0 = 40;
+        maxY0 = state.roomH - p0.h - 40;
+      }
+
+      var xVals0 = [];
+      for (var x0 = Math.max(minX0, 860); x0 <= maxX0; x0 += 100) xVals0.push(x0);
+      if (xVals0.indexOf(maxX0) === -1 && maxX0 >= minX0) xVals0.push(maxX0);
+      if (xVals0.indexOf(p0.x) === -1) xVals0.push(p0.x);
+      for (var xf = minX0; xf < 860 && xf <= maxX0; xf += 240) xVals0.push(xf);
+
+      var yVals0 = [];
+      for (var y0 = minY0; y0 <= maxY0; y0 += 100) yVals0.push(y0);
+      if (yVals0.indexOf(maxY0) === -1 && maxY0 >= minY0) yVals0.push(maxY0);
+      if (yVals0.indexOf(p0.y) === -1) yVals0.push(p0.y);
+
+      var workItems = baseItems.map(function (it) {
+        return { id: it.id, label: it.label, kind: it.kind, x: it.x, y: it.y, w: it.w, h: it.h };
+      });
+
+      for (var xi = 0; xi < xVals0.length; xi += 1) {
+        for (var yi = 0; yi < yVals0.length; yi += 1) {
+          workItems[0].x = xVals0[xi];
+          workItems[0].y = yVals0[yi];
+
+          /* Fast pre-filter on primary item alone before checking secondary items */
+          var p0Ev = evaluateGeometry([workItems[0]], bestTurn);
+          if (bestScore >= 1e6 && p0Ev.door.clash) continue;
+          if (bestScore >= 3e6 && (p0Ev.chairOverlap || p0Ev.routeWidthMm < TARGET_CLEARANCE_MM)) continue;
+
+          if (workItems.length === 1) {
+            var s1 = scoreLayout(workItems, baseItems, bestTurn);
+            if (s1.score > bestScore) {
+              bestScore = s1.score;
+              bestItems = workItems.map(function (it) { return Object.assign({}, it); });
+            }
+            continue;
+          }
+
+          var cands1 = candidatePositionsForSecondary(baseItems[1], workItems[0]);
+          var cands2 = workItems.length >= 3 ? candidatePositionsForSecondary(baseItems[2], workItems[0]) : null;
+
+          for (var c1 = 0; c1 < cands1.length; c1 += 1) {
+            workItems[1].x = cands1[c1].x;
+            workItems[1].y = cands1[c1].y;
+            if (distRectToRect(workItems[0], workItems[1]) < 40) continue;
+
+            if (bestScore >= 2e6) {
+              var p01Ev = evaluateGeometry([workItems[0], workItems[1]], bestTurn);
+              if (p01Ev.door.clash || p01Ev.chairOverlap) continue;
+            }
+
+            if (!cands2) {
+              var s2 = scoreLayout(workItems, baseItems, bestTurn);
+              if (s2.score > bestScore) {
+                bestScore = s2.score;
+                bestItems = workItems.map(function (it) { return Object.assign({}, it); });
+              }
+            } else {
+              for (var c2 = 0; c2 < cands2.length; c2 += 1) {
+                workItems[2].x = cands2[c2].x;
+                workItems[2].y = cands2[c2].y;
+                if (distRectToRect(workItems[0], workItems[2]) < 40 || distRectToRect(workItems[1], workItems[2]) < 40) {
+                  continue;
+                }
+                var s3 = scoreLayout(workItems, baseItems, bestTurn);
+                if (s3.score > bestScore) {
+                  bestScore = s3.score;
+                  bestItems = workItems.map(function (it) { return Object.assign({}, it); });
+                }
+              }
+            }
+          }
+        }
+      }
+
+      /* Fine local coordinate refinement on 20 mm grid */
+      var steps = [40, 20];
+      for (var pass = 0; pass < steps.length; pass += 1) {
+        var delta = steps[pass];
+        for (var idx = 0; idx < bestItems.length; idx += 1) {
+          var origX = bestItems[idx].x;
+          var origY = bestItems[idx].y;
+          var offsets = [
+            [-delta, 0], [delta, 0], [0, -delta], [0, delta],
+            [-delta, -delta], [delta, -delta], [-delta, delta], [delta, delta]
+          ];
+          for (var oi = 0; oi < offsets.length; oi += 1) {
+            var nx = clamp(origX + offsets[oi][0], 40, state.roomW - bestItems[idx].w - 40);
+            var ny = clamp(origY + offsets[oi][1], 40, state.roomH - bestItems[idx].h - 40);
+            bestItems[idx].x = nx;
+            bestItems[idx].y = ny;
+            var sr = scoreLayout(bestItems, baseItems, bestTurn);
+            if (sr.score > bestScore) {
+              bestScore = sr.score;
+              origX = nx;
+              origY = ny;
+            } else {
+              bestItems[idx].x = origX;
+              bestItems[idx].y = origY;
+            }
+          }
+        }
+      }
+
+      bestTurn = bestTurningSpot(bestItems);
+      var finalEv = evaluateGeometry(bestItems, bestTurn);
+      return { items: bestItems, turning: bestTurn, ev: finalEv };
+    }
+
+    function runAutoOptimise() {
+      cancelOptAnim();
+      var beforeEv = evaluateGeometry();
+      var beforeRouteMm = Math.round(beforeEv.routeWidthMm);
+      var startItems = state.items.map(function (it) {
+        return { x: it.x, y: it.y };
+      });
+      var startTurn = { x: state.turningCircle.x, y: state.turningCircle.y };
+
+      var solution = findOptimalLayout();
+      if (!solution) return;
+
+      var targetItems = solution.items;
+      var targetTurn = solution.turning;
+      var afterEv = solution.ev;
+      var afterRouteMm = Math.round(afterEv.routeWidthMm);
+
+      function showResultBanner() {
+        if (!optResult) return;
+        var allPass = !afterEv.door.clash && !afterEv.chairOverlap && afterEv.routeWidthMm >= TARGET_CLEARANCE_MM && (!state.turningEnabled || afterEv.turning.clear);
+        var diffMm = afterRouteMm - beforeRouteMm;
+        var diffStr = (diffMm >= 0 ? "+" : "") + fmtLen(Math.abs(diffMm), state.unit);
+        if (diffMm < 0) diffStr = "-" + fmtLen(Math.abs(diffMm), state.unit);
+
+        optResult.hidden = false;
+        optResult.classList.toggle("is-warn", !allPass);
+
+        if (allPass) {
+          var alreadyPassing = !beforeEv.door.clash && !beforeEv.chairOverlap && beforeEv.routeWidthMm >= TARGET_CLEARANCE_MM && Math.abs(diffMm) < 15;
+          if (alreadyPassing) {
+            optResult.textContent = "Already passing all checks: carrying shopping " + fmtLen(afterRouteMm, state.unit) + ", zero door clash, " + CHAIR_PULLBACK_MM + " mm chair pull-back.";
+          } else {
+            optResult.textContent = "Optimised: carrying shopping " + fmtLen(beforeRouteMm, state.unit) + " -> " + fmtLen(afterRouteMm, state.unit) + " (" + diffStr + "), zero door clash, " + CHAIR_PULLBACK_MM + " mm chair pull-back.";
+          }
+        } else {
+          optResult.textContent = "Best permitted move found (" + fmtLen(afterRouteMm, state.unit) + " route), but current table size or hinged door still pinches. Switch to sliding doors or trim table length.";
+        }
+      }
+
+      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      if (reducedMotion) {
+        for (var k = 0; k < state.items.length; k += 1) {
+          state.items[k].x = targetItems[k].x;
+          state.items[k].y = targetItems[k].y;
+        }
+        state.turningCircle.x = targetTurn.x;
+        state.turningCircle.y = targetTurn.y;
+        render();
+        showResultBanner();
+        return;
+      }
+
+      var durationMs = 350;
+      var startTs = null;
+      function stepAnim(ts) {
+        if (startTs === null) startTs = ts;
+        var rawT = clamp((ts - startTs) / durationMs, 0, 1);
+        var eased = 1 - Math.pow(1 - rawT, 3);
+        for (var k = 0; k < state.items.length; k += 1) {
+          state.items[k].x = rawT >= 1 ? targetItems[k].x : startItems[k].x + (targetItems[k].x - startItems[k].x) * eased;
+          state.items[k].y = rawT >= 1 ? targetItems[k].y : startItems[k].y + (targetItems[k].y - startItems[k].y) * eased;
+        }
+        state.turningCircle.x = rawT >= 1 ? targetTurn.x : startTurn.x + (targetTurn.x - startTurn.x) * eased;
+        state.turningCircle.y = rawT >= 1 ? targetTurn.y : startTurn.y + (targetTurn.y - startTurn.y) * eased;
+        render();
+        if (rawT < 1) {
+          optAnimFrame = window.requestAnimationFrame(stepAnim);
+        } else {
+          optAnimFrame = null;
+          showResultBanner();
+        }
+      }
+      optAnimFrame = window.requestAnimationFrame(stepAnim);
+    }
+
+    if (optBtn) {
+      optBtn.addEventListener("click", runAutoOptimise);
+    }
+
     sandboxEl.querySelectorAll("[data-nudge]").forEach(function (btn) {
       btn.addEventListener("click", function () {
+        cancelOptAnim();
         var dir = btn.getAttribute("data-nudge");
         if (dir === "reset") {
           loadPreset(state.preset);
           return;
         }
+        hideOptResult();
         var step = 100;
         if (state.selectedId === "__turning__" && state.turningEnabled) {
           if (dir === "left") state.turningCircle.x = clamp(state.turningCircle.x - step, 250, state.roomW - 250);
@@ -2675,5 +3056,465 @@
     budgetCalc.addEventListener("input", updateBudget);
     budgetCalc.addEventListener("change", updateBudget);
     updateBudget();
+  }
+
+  /* =========================================================================
+   * TOOL 5: LIGHTING (LUX/LUMENS), BATHROOM IP WET-ZONE & EXTRACT FAN (MEP)
+   * CIBSE / IES illuminance targets, BS 7671 Section 701 wet zones,
+   * UK Approved Document F & ASHRAE 62.2 extract ventilation pre-check.
+   * ========================================================================= */
+  var mepApp = document.getElementById("mep-calculator-app");
+  if (mepApp) {
+    var FT_PER_M = 3.280839895;
+    var CFM_PER_LS = 2.11888;
+    var LUMENS_PER_DOWNLIGHT = 600;
+    var WATTS_PER_DOWNLIGHT = 6.5;
+
+    var MEP_ROOMS = {
+      kitchen: {
+        label: "Kitchen",
+        ambientLux: 300,
+        taskLux: 500,
+        taskLabel: "500 lux worktops & hob",
+        kelvin: "3,000 K to 4,000 K (Warm-Neutral White)",
+        defaultL: 4.2,
+        defaultW: 3.4,
+        defaultHob: true,
+        defaultShower: false,
+        circuits: [
+          "Dedicated 32 A radial for induction hob / cooker with accessible DP isolator clear of hob",
+          "Dedicated 20 A radial if built-in single/double oven exceeds 3.0 kW",
+          "32 A socket ring / radial with 6+ worktop double sockets (>= 300 mm clear of sink edge)",
+          "20 A double-pole grid switches for dishwasher, washing machine and fridge-freezer",
+          "Switched 24 V under-cabinet LED task strip (~12 to 18 W) + 30 mA RCD/RCBO protection"
+        ]
+      },
+      kitchen_diner: {
+        label: "Kitchen-Diner",
+        ambientLux: 250,
+        taskLux: 500,
+        taskLabel: "500 lux prep / 300 lux dining table",
+        kelvin: "2,700 K to 3,000 K (Dimmable Warm White)",
+        defaultL: 6.0,
+        defaultW: 3.8,
+        defaultHob: true,
+        defaultShower: false,
+        circuits: [
+          "Dedicated 32 A hob radial + separate 20 A oven circuit where load exceeds 3.0 kW",
+          "Separate dimmable pendant circuit centred 750 to 850 mm above dining table",
+          "Under-floor conduit for central kitchen island sockets laid before screed / UFH",
+          "6 to 8 worktop double sockets (>= 300 mm from sink) + 20 A DP under-counter grid panel",
+          "Switched under-cabinet LED task lighting + full 30 mA RCD/RCBO circuit protection"
+        ]
+      },
+      bathroom: {
+        label: "Bathroom / Wetroom",
+        ambientLux: 200,
+        taskLux: 400,
+        taskLabel: "300 to 500 lux vanity mirror",
+        kelvin: "2,700 K to 3,000 K (Warm White, CRI >= 90)",
+        defaultL: 2.8,
+        defaultW: 2.2,
+        defaultHob: false,
+        defaultShower: true,
+        circuits: [
+          "All bathroom circuits protected by 30 mA RCD/RCBO (BS 7671 Section 701)",
+          "Dedicated 40 to 45 A radial + ceiling pull-cord / external DP switch if electric shower fitted",
+          "3-pole extract fan isolator switch mounted neatly outside door or outside wet zones",
+          "3 A switched FCU outside wet zones for heated towel rail and demister mirror",
+          "BS EN 61558-2-5 shaver socket permitted in Zone 2 or outside; NO 230 V sockets within 3.0 m of Zone 1"
+        ]
+      },
+      living_room: {
+        label: "Living Room",
+        ambientLux: 150,
+        taskLux: 300,
+        taskLabel: "300 lux reading chair",
+        kelvin: "2,700 K (Warm White, layered dimmers)",
+        defaultL: 4.8,
+        defaultW: 3.8,
+        defaultHob: false,
+        defaultShower: false,
+        circuits: [
+          "4 to 6 double sockets distributed across opposing walls (450 to 1,200 mm Part M band)",
+          "Dimmable ceiling circuit paired with switched 5 A floor/table lamp sockets or wall sconces",
+          "Media bay quad socket + twin Cat6A ethernet drops concealed behind TV cabinet",
+          "30 mA RCD/RCBO protection across lighting and power circuits"
+        ]
+      },
+      bedroom: {
+        label: "Bedroom",
+        ambientLux: 100,
+        taskLux: 300,
+        taskLabel: "300 lux bedside reading",
+        kelvin: "2,700 K (Warm White, low glare)",
+        defaultL: 4.0,
+        defaultW: 3.4,
+        defaultHob: false,
+        defaultShower: false,
+        circuits: [
+          "Two-way switching at bedroom door and beside bed head for central dimmable luminaire",
+          "Double socket + USB-C outlet on both sides of the bed cleared of bedside table edges",
+          "Shielded warm bedside reading sconces + dressing area double socket",
+          "30 mA RCD/RCBO circuit protection"
+        ]
+      },
+      home_office: {
+        label: "Home Office",
+        ambientLux: 300,
+        taskLux: 500,
+        taskLabel: "500 lux desk surface (UGR < 19)",
+        kelvin: "3,500 K to 4,000 K (Neutral White)",
+        defaultL: 3.4,
+        defaultW: 2.8,
+        defaultHob: false,
+        defaultShower: false,
+        circuits: [
+          "4 to 6 desk-level double sockets with surge protection clear of knee well",
+          "Twin Cat6A data sockets routed back to router / patch cabinet",
+          "Low-glare overhead lighting (UGR < 19) + angled task lamp perpendicular to monitor",
+          "30 mA RCD/RCBO circuit protection"
+        ]
+      },
+      conservatory: {
+        label: "Conservatory",
+        ambientLux: 200,
+        taskLux: 300,
+        taskLabel: "300 lux breakfast / reading seat",
+        kelvin: "2,700 K to 3,000 K (Warm White)",
+        defaultL: 4.5,
+        defaultW: 3.2,
+        defaultHob: false,
+        defaultShower: false,
+        circuits: [
+          "2 to 4 double sockets mounted >= 450 mm above floor on insulated dwarf walls",
+          "Dedicated switched FCU for thermostatic fan-coil heater, UFH or motorised external screens",
+          "Low-glare warm wall washers / beam uplights to avoid harsh night-time glass reflections",
+          "Optional IP65 weatherproof garden socket fed via internal DP isolator + 30 mA RCBO"
+        ]
+      }
+    };
+
+    var mepRoomType = document.getElementById("mep-room-type");
+    var mepUnits = document.getElementById("mep-units");
+    var mepLength = document.getElementById("mep-length");
+    var mepWidth = document.getElementById("mep-width");
+    var mepHeight = document.getElementById("mep-height");
+    var mepLengthOut = document.getElementById("mep-length-out");
+    var mepWidthOut = document.getElementById("mep-width-out");
+    var mepHeightOut = document.getElementById("mep-height-out");
+    var mepHob = document.getElementById("mep-hob-present");
+    var mepShower = document.getElementById("mep-shower-present");
+
+    var mepOutLux = document.getElementById("mep-out-lux");
+    var mepOutTaskLux = document.getElementById("mep-out-task-lux");
+    var mepOutLumens = document.getElementById("mep-out-lumens");
+    var mepOutArea = document.getElementById("mep-out-area");
+    var mepOutGrid = document.getElementById("mep-out-grid");
+    var mepOutWatts = document.getElementById("mep-out-watts");
+    var mepOutExtract = document.getElementById("mep-out-extract");
+    var mepOutCfm = document.getElementById("mep-out-cfm");
+    var mepOutKelvin = document.getElementById("mep-out-kelvin");
+    var mepOutExtractDetail = document.getElementById("mep-out-extract-detail");
+    var mepOutIpVerdict = document.getElementById("mep-out-ip-verdict");
+    var mepIpPanel = document.getElementById("mep-ip-panel");
+    var mepIpTitle = document.getElementById("mep-ip-title");
+    var mepIpBadge = document.getElementById("mep-ip-badge");
+    var mepIpBody = document.getElementById("mep-ip-body");
+    var mepCircuitsList = document.getElementById("mep-circuits-list");
+    var mepSvgHost = document.getElementById("mep-svg-host");
+    var mepBriefOut = document.getElementById("mep-brief-out");
+
+    var mepUnitState = "metric";
+
+    function escMepHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function pickDownlightGrid(count, lenM, widM) {
+      var minN = Math.max(2, count);
+      var aspect = Math.max(0.4, Math.min(2.8, lenM / Math.max(widM, 0.5)));
+      var bestCols = Math.max(1, Math.round(Math.sqrt(minN * aspect)));
+      var bestRows = Math.max(1, Math.ceil(minN / bestCols));
+      var bestCost = 1e9;
+      for (var c = 1; c <= 10; c += 1) {
+        var r = Math.max(1, Math.ceil(minN / c));
+        if (r > 10) continue;
+        var total = c * r;
+        var overshoot = total - minN;
+        var spacingX = lenM / c;
+        var spacingY = widM / r;
+        var ratioPenalty = Math.abs(spacingX - spacingY) * 1.8;
+        var cost = overshoot * 1.3 + ratioPenalty;
+        if (cost < bestCost) {
+          bestCost = cost;
+          bestCols = c;
+          bestRows = r;
+        }
+      }
+      return { cols: bestCols, rows: bestRows, count: bestCols * bestRows };
+    }
+
+    function applyRoomPreset() {
+      var key = (mepRoomType && mepRoomType.value) || "kitchen";
+      var room = MEP_ROOMS[key] || MEP_ROOMS.kitchen;
+      if (mepHob) mepHob.checked = Boolean(room.defaultHob);
+      if (mepShower) mepShower.checked = Boolean(room.defaultShower);
+      if (mepLength && mepWidth) {
+        if (mepUnitState === "imperial") {
+          mepLength.value = (room.defaultL * FT_PER_M).toFixed(1);
+          mepWidth.value = (room.defaultW * FT_PER_M).toFixed(1);
+        } else {
+          mepLength.value = room.defaultL.toFixed(1);
+          mepWidth.value = room.defaultW.toFixed(1);
+        }
+      }
+    }
+
+    function syncMepUnits() {
+      var nextUnit = (mepUnits && mepUnits.value) || "metric";
+      if (nextUnit === mepUnitState) return;
+      var curL = Number((mepLength && mepLength.value) || 4.2);
+      var curW = Number((mepWidth && mepWidth.value) || 3.4);
+      var curH = Number((mepHeight && mepHeight.value) || 2.45);
+      if (nextUnit === "imperial") {
+        if (mepLength) { mepLength.min = "5.0"; mepLength.max = "50.0"; mepLength.step = "0.5"; mepLength.value = (curL * FT_PER_M).toFixed(1); }
+        if (mepWidth) { mepWidth.min = "4.0"; mepWidth.max = "40.0"; mepWidth.step = "0.5"; mepWidth.value = (curW * FT_PER_M).toFixed(1); }
+        if (mepHeight) { mepHeight.min = "7.0"; mepHeight.max = "13.0"; mepHeight.step = "0.2"; mepHeight.value = clamp(curH * FT_PER_M, 7.0, 13.0).toFixed(1); }
+      } else {
+        if (mepLength) { mepLength.min = "1.5"; mepLength.max = "15.0"; mepLength.step = "0.1"; mepLength.value = (curL / FT_PER_M).toFixed(1); }
+        if (mepWidth) { mepWidth.min = "1.2"; mepWidth.max = "12.0"; mepWidth.step = "0.1"; mepWidth.value = (curW / FT_PER_M).toFixed(1); }
+        if (mepHeight) { mepHeight.min = "2.10"; mepHeight.max = "4.00"; mepHeight.step = "0.05"; mepHeight.value = clamp(curH / FT_PER_M, 2.1, 4.0).toFixed(2); }
+      }
+      mepUnitState = nextUnit;
+    }
+
+    function updateMep() {
+      var key = (mepRoomType && mepRoomType.value) || "kitchen";
+      var room = MEP_ROOMS[key] || MEP_ROOMS.kitchen;
+      var isImp = mepUnitState === "imperial";
+      var rawL = clamp(Number((mepLength && mepLength.value) || (isImp ? 13.8 : 4.2)), isImp ? 4.0 : 1.2, isImp ? 55.0 : 16.0);
+      var rawW = clamp(Number((mepWidth && mepWidth.value) || (isImp ? 11.2 : 3.4)), isImp ? 3.5 : 1.0, isImp ? 45.0 : 14.0);
+      var rawH = clamp(Number((mepHeight && mepHeight.value) || (isImp ? 8.0 : 2.45)), isImp ? 6.5 : 2.0, isImp ? 14.0 : 4.2);
+
+      var lenM = isImp ? rawL / FT_PER_M : rawL;
+      var widM = isImp ? rawW / FT_PER_M : rawW;
+      var hgtM = isImp ? rawH / FT_PER_M : rawH;
+      var areaM2 = lenM * widM;
+      var areaSqFt = areaM2 * FT_PER_M * FT_PER_M;
+
+      if (mepLengthOut) mepLengthOut.textContent = isImp ? rawL.toFixed(1) + " ft" : lenM.toFixed(2) + " m";
+      if (mepWidthOut) mepWidthOut.textContent = isImp ? rawW.toFixed(1) + " ft" : widM.toFixed(2) + " m";
+      if (mepHeightOut) mepHeightOut.textContent = isImp ? rawH.toFixed(1) + " ft" : hgtM.toFixed(2) + " m";
+
+      var hasHob = mepHob ? mepHob.checked : false;
+      var hasShower = mepShower ? mepShower.checked : false;
+      var isWetRoom = key === "bathroom" || hasShower;
+
+      /* Lighting calculation: floor area * ambient lux * ceiling height factor / 0.80 optical utilisation */
+      var heightMult = hgtM <= 2.6 ? 1.0 : 1.0 + (hgtM - 2.6) * 0.16;
+      var installedLumens = Math.ceil((areaM2 * room.ambientLux * heightMult) / 0.80 / 10) * 10;
+      var minDownlights = Math.max(2, Math.ceil(installedLumens / LUMENS_PER_DOWNLIGHT));
+      var grid = pickDownlightGrid(minDownlights, lenM, widM);
+      var estWatts = Math.round(grid.count * WATTS_PER_DOWNLIGHT + (hasHob ? 14 : 0));
+
+      /* Extract ventilation (UK Part F + ASHRAE 62.2) */
+      var extractLs = 0;
+      var extractCfm = 0;
+      var extractHeadline = "Purge";
+      var extractSub = "Window + trickle vents";
+      var extractDetail = "Background purge ventilation (openable window + 8,000 mm2 Part F trickle vents)";
+
+      if (hasHob) {
+        extractLs = 30;
+        extractCfm = Math.round(extractLs * CFM_PER_LS);
+        extractHeadline = "30 l/s";
+        extractSub = extractCfm + " CFM · UK Part F / ASHRAE";
+        extractDetail = "30 l/s (64 CFM) adjacent to hob or 60 l/s (127 CFM) elsewhere (ASHRAE 62.2: 100 CFM vented hood)";
+      } else if (isWetRoom) {
+        extractLs = 15;
+        extractCfm = Math.round(extractLs * CFM_PER_LS);
+        extractHeadline = "15 l/s";
+        extractSub = extractCfm + " CFM · UK Part F / ASHRAE";
+        extractDetail = "15 l/s (32 CFM) intermittent + 15 min overrun or 8 l/s continuous (ASHRAE 62.2: 50 CFM)";
+      } else if (key === "kitchen" || key === "kitchen_diner") {
+        extractLs = 60;
+        extractCfm = Math.round(extractLs * CFM_PER_LS);
+        extractHeadline = "60 l/s";
+        extractSub = extractCfm + " CFM · UK Part F elsewhere";
+        extractDetail = "60 l/s (127 CFM) mechanical extract when no adjacent vented hob hood is fitted";
+      } else if (key === "conservatory") {
+        extractHeadline = ">= 6 ACH";
+        extractSub = "Cross-vent summer purge";
+        extractDetail = "Opposing high/low purge vents (>= 6 ACH summer peak) + low-g glazing to prevent overheating";
+      }
+
+      if (mepOutLux) mepOutLux.textContent = room.ambientLux + " lux";
+      if (mepOutTaskLux) mepOutTaskLux.textContent = "Ambient · " + room.taskLabel;
+      if (mepOutLumens) mepOutLumens.textContent = installedLumens.toLocaleString("en-GB") + " lm";
+      if (mepOutArea) {
+        mepOutArea.textContent = "Installed lumens (" + (isImp ? Math.round(areaSqFt) + " sq ft" : areaM2.toFixed(1) + " m\u00b2") + ")";
+      }
+      if (mepOutGrid) mepOutGrid.textContent = grid.cols + " x " + grid.rows + " (" + grid.count + ")";
+      if (mepOutWatts) mepOutWatts.textContent = "600 lm LEDs · ~" + estWatts + " W" + (hasHob ? " incl. task LED" : "");
+      if (mepOutExtract) mepOutExtract.textContent = extractHeadline;
+      if (mepOutCfm) mepOutCfm.textContent = extractSub;
+      if (mepOutKelvin) mepOutKelvin.textContent = room.kelvin;
+      if (mepOutExtractDetail) mepOutExtractDetail.textContent = extractDetail;
+
+      /* BS 7671 IP Wet-Zone panel */
+      if (mepIpPanel && mepIpTitle && mepIpBadge && mepIpBody) {
+        mepIpPanel.classList.toggle("is-wet", isWetRoom);
+        if (isWetRoom) {
+          mepIpTitle.textContent = "BS 7671 Section 701 Bathroom IP Wet Zones";
+          mepIpBadge.textContent = "WET ZONES ACTIVE (IPX4 / IPX7)";
+          mepIpBadge.className = "pill pill-warn";
+          mepIpBody.innerHTML =
+            '<ul class="mep-zone-list">' +
+            "<li><strong>Zone 0 (inside bath / shower tray):</strong> Min <code>IPX7</code>, SELV &le; 12 V AC / 30 V DC, transformer outside zones.</li>" +
+            "<li><strong>Zone 1 (above bath / shower to 2.25 m high, or 1.2 m wetroom radius):</strong> Min <code>IPX4</code> (IPX5 if water-jet cleaned).</li>" +
+            "<li><strong>Zone 2 (0.6 m horizontally outside Zone 1 to 2.25 m high):</strong> Min <code>IPX4</code>; BS EN 61558-2-5 shaver socket permitted.</li>" +
+            "<li><strong>3.0 m socket exclusion (Reg 701.512.3):</strong> No standard 13 A / 230 V sockets within <strong>3.0 m</strong> horizontally of Zone 1; all circuits 30 mA RCD/RCBO.</li>" +
+            "</ul>";
+          if (mepOutIpVerdict) {
+            mepOutIpVerdict.innerHTML = '<span class="pill pill-warn">Zone 0: IPX7 · Zone 1 &amp; 2: IPX4 · 3.0 m socket rule</span>';
+          }
+        } else {
+          mepIpTitle.textContent = "Electrical & IP Zone Summary";
+          mepIpBadge.textContent = hasHob ? "KITCHEN DRY / SPLASH" : "DRY ZONE (IP20)";
+          mepIpBadge.className = "pill pill-pass";
+          mepIpBody.innerHTML = hasHob
+            ? '<p style="margin:0;color:var(--ink);">General dry ceiling fittings (<code>IP20</code>) are acceptable; use <code>IP44</code> splashproof fittings directly over sinks or high-steam zones and keep 230 V sockets at least <strong>300 mm horizontally from the sink edge</strong>.</p>'
+            : '<p style="margin:0;color:var(--ink);">Standard domestic dry room: <code>IP20</code> interior luminaires, 30 mA RCD/RCBO protection, and switches/sockets within the 450 to 1,200 mm Approved Document M height band.</p>';
+          if (mepOutIpVerdict) {
+            mepOutIpVerdict.innerHTML = hasHob
+              ? '<span class="pill pill-pass">IP20 ceiling / IP44 over sink · 300 mm sink gap</span>'
+              : '<span class="pill pill-pass">IP20 standard dry interior · 30 mA RCD/RCBO</span>';
+          }
+        }
+      }
+
+      /* Dedicated circuits & sockets checklist */
+      if (mepCircuitsList) {
+        var cItems = room.circuits.slice();
+        if (hasHob && key !== "kitchen" && key !== "kitchen_diner") {
+          cItems.unshift("Dedicated 32 A radial for cooking hob + accessible double-pole isolator + 30 l/s externally ducted hood");
+        }
+        if (hasShower && key !== "bathroom") {
+          cItems.unshift("Bath/shower present: apply BS 7671 Zone 0 (IPX7), Zone 1/2 (IPX4), 3.0 m socket exclusion and 15 l/s extract fan");
+        }
+        mepCircuitsList.innerHTML = cItems.map(function (line) {
+          return "<li>" + escMepHtml(line) + "</li>";
+        }).join("");
+      }
+
+      /* Architectural SVG ceiling lighting & wet-zone plan */
+      if (mepSvgHost) {
+        var svgW = 640;
+        var svgH = 260;
+        var padX = 56;
+        var padY = 38;
+        var maxDrawW = svgW - padX * 2;
+        var maxDrawH = svgH - padY * 2 - 18;
+        var scale = Math.min(maxDrawW / lenM, maxDrawH / widM);
+        var rw = lenM * scale;
+        var rh = widM * scale;
+        var rx = (svgW - rw) / 2;
+        var ry = padY + (maxDrawH - rh) / 2;
+
+        var parts = [
+          '<svg class="mep-svg" viewBox="0 0 ' + svgW + " " + svgH + '" role="img" aria-label="Reflected ceiling plan showing ' + grid.cols + " by " + grid.rows + ' LED downlight grid and extract fan placement">',
+          '<rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" fill="#f6f3eb"/>',
+          '<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + rw.toFixed(1) + '" height="' + rh.toFixed(1) + '" fill="#fffdf8" stroke="#163c32" stroke-width="2.6"/>'
+        ];
+
+        /* Wet-zone overlay when Bathroom or Shower active */
+        if (isWetRoom) {
+          var z1W = Math.min(rw * 0.42, 1.2 * scale);
+          var z1H = Math.min(rh * 0.56, 0.9 * scale);
+          var z2Pad = Math.min(rw - z1W, 0.6 * scale);
+          var z2W = Math.min(rw, z1W + z2Pad);
+          var z2H = Math.min(rh, z1H + Math.min(rh - z1H, 0.6 * scale));
+          parts.push('<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + z2W.toFixed(1) + '" height="' + z2H.toFixed(1) + '" fill="rgba(200, 138, 59, 0.16)" stroke="#c88a3b" stroke-width="1.4" stroke-dasharray="5 3"/>');
+          parts.push('<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + z1W.toFixed(1) + '" height="' + z1H.toFixed(1) + '" fill="rgba(32, 93, 72, 0.18)" stroke="#205d48" stroke-width="1.8"/>');
+          parts.push('<text x="' + (rx + z1W / 2).toFixed(1) + '" y="' + (ry + z1H / 2 + 4).toFixed(1) + '" text-anchor="middle" fill="#163c32" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">Z0/Z1 IPX4</text>');
+          if (z2W - z1W > 34) {
+            parts.push('<text x="' + (rx + z1W + (z2W - z1W) / 2).toFixed(1) + '" y="' + (ry + 16).toFixed(1) + '" text-anchor="middle" fill="#9a5b13" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">Z2</text>');
+          }
+          var sockX = rx + z1W + 3.0 * scale;
+          if (sockX < rx + rw - 6) {
+            parts.push('<line x1="' + sockX.toFixed(1) + '" y1="' + ry.toFixed(1) + '" x2="' + sockX.toFixed(1) + '" y2="' + (ry + rh).toFixed(1) + '" stroke="#9e2f24" stroke-width="1.5" stroke-dasharray="4 3"/>');
+            parts.push('<text x="' + (sockX + 4).toFixed(1) + '" y="' + (ry + rh - 8).toFixed(1) + '" fill="#9e2f24" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">3.0m</text>');
+          }
+        }
+
+        /* Downlight grid markers */
+        var dx = rw / grid.cols;
+        var dy = rh / grid.rows;
+        for (var ci = 0; ci < grid.cols; ci += 1) {
+          for (var ri = 0; ri < grid.rows; ri += 1) {
+            var lx = rx + (ci + 0.5) * dx;
+            var ly = ry + (ri + 0.5) * dy;
+            parts.push('<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="10.5" fill="rgba(200, 138, 59, 0.22)" stroke="#c88a3b" stroke-width="1.4"/>');
+            parts.push('<circle cx="' + lx.toFixed(1) + '" cy="' + ly.toFixed(1) + '" r="3.4" fill="#163c32"/>');
+          }
+        }
+
+        /* Extract fan badge on exterior perimeter */
+        if (extractLs > 0) {
+          var fx = rx + rw - 18;
+          var fy = ry + 18;
+          parts.push('<rect x="' + (fx - 12).toFixed(1) + '" y="' + (fy - 10).toFixed(1) + '" width="24" height="20" rx="4" fill="#163c32"/>');
+          parts.push('<text x="' + fx.toFixed(1) + '" y="' + (fy + 3.5).toFixed(1) + '" text-anchor="middle" fill="#fffdf8" font-size="9" font-weight="700" font-family="JetBrains Mono, monospace">FAN</text>');
+        }
+
+        /* Dimension annotations */
+        var lenTxt = isImp ? rawL.toFixed(1) + " ft" : lenM.toFixed(2) + " m";
+        var widTxt = isImp ? rawW.toFixed(1) + " ft" : widM.toFixed(2) + " m";
+        var spX = isImp ? ((lenM / grid.cols) * FT_PER_M).toFixed(1) + " ft" : (lenM / grid.cols).toFixed(2) + " m";
+        var spY = isImp ? ((widM / grid.rows) * FT_PER_M).toFixed(1) + " ft" : (widM / grid.rows).toFixed(2) + " m";
+        parts.push('<text x="' + (svgW / 2).toFixed(1) + '" y="' + (ry - 12).toFixed(1) + '" text-anchor="middle" fill="#163c32" font-size="11.5" font-weight="700" font-family="JetBrains Mono, monospace">' + escMepHtml(room.label) + " · " + lenTxt + " x " + widTxt + " · Grid " + grid.cols + "x" + grid.rows + "</text>");
+        parts.push('<text x="' + (svgW / 2).toFixed(1) + '" y="' + (svgH - 12).toFixed(1) + '" text-anchor="middle" fill="#4a5d54" font-size="10.5" font-weight="600" font-family="JetBrains Mono, monospace">Approx. downlight pitch: ' + spX + " x " + spY + " · " + room.ambientLux + " lux target · " + extractHeadline + " extract</text>");
+        parts.push("</svg>");
+        mepSvgHost.innerHTML = parts.join("");
+      }
+
+      /* Copyable MEP Brief for Agent */
+      if (mepBriefOut) {
+        var brief = [
+          "ROOM BY ROOM MEP PRE-CHECK BRIEF (DESIGN PRE-CHECK ONLY; COMMISSION A QUALIFIED ELECTRICIAN AND PLUMBER)",
+          "Room: " + room.label + " | Size: " + lenM.toFixed(2) + " x " + widM.toFixed(2) + " m (" + (lenM * FT_PER_M).toFixed(1) + " x " + (widM * FT_PER_M).toFixed(1) + " ft, " + areaM2.toFixed(1) + " m2) | Ceiling: " + hgtM.toFixed(2) + " m",
+          "Lighting (CIBSE/IES): " + room.ambientLux + " lux ambient / " + room.taskLabel + " | Required installed lumens: " + installedLumens + " lm",
+          "Suggested LED downlights (600 lm each): " + grid.cols + " x " + grid.rows + " grid (" + grid.count + " fittings, ~" + estWatts + " W) | Colour temperature: " + room.kelvin,
+          "Extract ventilation (UK Part F / ASHRAE 62.2): " + extractDetail,
+          "Electrical IP Wet Zones (BS 7671 Section 701): " + (isWetRoom ? "WET ROOM ACTIVE - Zone 0 IPX7 (SELV <= 12V), Zone 1 IPX4 (to 2.25 m / 1.2 m wetroom radius), Zone 2 IPX4 (+0.6 m), NO 230V sockets within 3.0 m of Zone 1, 30 mA RCD/RCBO on all circuits." : "Standard dry room (IP20 general; IP44 near kitchen sink; >= 300 mm sink-to-socket separation)."),
+          "Next step: Verify against house_spec.json ceiling joists, cabinetry and soil stacks, then issue to a qualified electrician and plumber for formal circuit design and certification."
+        ];
+        mepBriefOut.textContent = brief.join("\n");
+      }
+    }
+
+    if (mepRoomType) {
+      mepRoomType.addEventListener("change", function () {
+        applyRoomPreset();
+        updateMep();
+      });
+    }
+    if (mepUnits) {
+      mepUnits.addEventListener("change", function () {
+        syncMepUnits();
+        updateMep();
+      });
+    }
+    [mepLength, mepWidth, mepHeight, mepHob, mepShower].forEach(function (el) {
+      if (!el) return;
+      el.addEventListener("input", updateMep);
+      el.addEventListener("change", updateMep);
+    });
+    updateMep();
   }
 })();
