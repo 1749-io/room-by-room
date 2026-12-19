@@ -22,6 +22,25 @@ PALETTE = {
     "hedge": ("Garden | hedge", "#3F6B3A", 0.95),
     "leaf": ("Garden | tree canopy", "#4C7A40", 0.95),
     "bark": ("Garden | bark", "#5A4636", 0.9),
+    "walnut": ("Walnut", "#5C3D28", 0.42),
+    "painted_sage": ("Paint | sage", "#7F9380", 0.45),
+    "painted_navy": ("Paint | navy", "#26384E", 0.45),
+    "painted_cream": ("Paint | cream", "#EDE6D8", 0.48),
+    "terracotta": ("Terracotta", "#B85D43", 0.72),
+    "marble": ("Marble | pale", "#EAE7E1", 0.18),
+    "ceramic": ("Ceramic | white", "#F6F6F4", 0.12),
+    "chrome": ("Chrome", "#D6D9DC", 0.12, 1.0),
+    "stainless": ("Stainless steel", "#B8BDC2", 0.28, 1.0),
+    "slate": ("Slate", "#4A5056", 0.65),
+    "charcoal": ("Charcoal", "#33363A", 0.55),
+    "velvet_forest": ("Velvet | forest", "#2D4A3E", 0.82),
+    "velvet_ochre": ("Velvet | ochre", "#C69032", 0.82),
+    "brick": ("Brick", "#8E4B3B", 0.85),
+    "plaster": ("Plaster | warm", "#E8E1D5", 0.85),
+    "tile_warm": ("Tile | warm", "#DCD2C2", 0.35),
+    "mirror": ("Mirror", "#E6EAEC", 0.02, 1.0),
+    "mattress": ("Mattress | ticking", "#ECE9E2", 0.9),
+    "bedding": ("Bedding | cotton", "#F4F2ED", 0.88),
 }
 
 
@@ -121,6 +140,11 @@ def box(root, part, x0, y0, z0, x1, y1, z1, finish, bevel=0.0):
     return obj
 
 
+def safe_bevel(desired, *spans):
+    """Clamp a bevel width so flat faces retain positive area at every permitted size."""
+    return max(0.0, min(desired, min(spans) * 0.25))
+
+
 def cylinder(root, part, x, y, z0, z1, radius, finish, segments=32):
     """An upright cylinder. Use a multiple of four segments so its plan size is exact."""
     ring = [(x + radius * math.cos(2 * math.pi * i / segments), y + radius * math.sin(2 * math.pi * i / segments))
@@ -128,6 +152,51 @@ def cylinder(root, part, x, y, z0, z1, radius, finish, segments=32):
     points = [(px, py, z0) for px, py in ring] + [(px, py, z1) for px, py in ring]
     faces = [tuple(range(segments - 1, -1, -1)), tuple(range(segments, 2 * segments))]
     faces += [(i, (i + 1) % segments, segments + (i + 1) % segments, segments + i) for i in range(segments)]
+    mesh = bpy.data.meshes.new(f"{root.name} | {part}")
+    mesh.from_pydata(points, [], faces)
+    mesh.update()
+    for face in mesh.polygons[2:]:
+        face.use_smooth = True
+    return _attach(root, part, mesh, finish)
+
+
+def frustum(root, part, x, y, z0, z1, radius_bottom, radius_top, finish, segments=32):
+    """An upright tapered cylinder. Use a multiple of four segments so its plan size is exact."""
+    angles = [2 * math.pi * i / segments for i in range(segments)]
+    bottom = [(x + radius_bottom * math.cos(a), y + radius_bottom * math.sin(a), z0) for a in angles]
+    top = [(x + radius_top * math.cos(a), y + radius_top * math.sin(a), z1) for a in angles]
+    faces = [tuple(range(segments - 1, -1, -1)), tuple(range(segments, 2 * segments))]
+    faces += [(i, (i + 1) % segments, segments + (i + 1) % segments, segments + i) for i in range(segments)]
+    mesh = bpy.data.meshes.new(f"{root.name} | {part}")
+    mesh.from_pydata(bottom + top, [], faces)
+    mesh.update()
+    for face in mesh.polygons[2:]:
+        face.use_smooth = True
+    return _attach(root, part, mesh, finish)
+
+
+def cylinder_x(root, part, x0, x1, y, z, radius, finish, segments=24):
+    """A horizontal cylinder running along X. Use a multiple of four segments for exact bounds."""
+    ring = [(y + radius * math.cos(2 * math.pi * i / segments), z + radius * math.sin(2 * math.pi * i / segments))
+            for i in range(segments)]
+    points = [(x0, py, pz) for py, pz in ring] + [(x1, py, pz) for py, pz in ring]
+    faces = [tuple(range(segments - 1, -1, -1)), tuple(range(segments, 2 * segments))]
+    faces += [(i, (i + 1) % segments, segments + (i + 1) % segments, segments + i) for i in range(segments)]
+    mesh = bpy.data.meshes.new(f"{root.name} | {part}")
+    mesh.from_pydata(points, [], faces)
+    mesh.update()
+    for face in mesh.polygons[2:]:
+        face.use_smooth = True
+    return _attach(root, part, mesh, finish)
+
+
+def cylinder_y(root, part, x, y0, y1, z, radius, finish, segments=24):
+    """A horizontal cylinder running along Y. Use a multiple of four segments for exact bounds."""
+    ring = [(x + radius * math.cos(2 * math.pi * i / segments), z + radius * math.sin(2 * math.pi * i / segments))
+            for i in range(segments)]
+    points = [(px, y0, pz) for px, pz in ring] + [(px, y1, pz) for px, pz in ring]
+    faces = [tuple(range(segments)), tuple(range(2 * segments - 1, segments - 1, -1))]
+    faces += [(i, segments + i, segments + (i + 1) % segments, (i + 1) % segments) for i in range(segments)]
     mesh = bpy.data.meshes.new(f"{root.name} | {part}")
     mesh.from_pydata(points, [], faces)
     mesh.update()
