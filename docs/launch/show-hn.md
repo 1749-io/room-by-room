@@ -43,7 +43,7 @@ Room by Room takes the opposite approach: the AI agent never gets to guess geome
    - Final AI concept photos take the reviewed Blender camera as input and are checked side by side against it for drifted openings, altered furniture counts, or vanished door swings.
 5. **Zero-dependency MCP server + deterministic agent evals (new in v2)**:
    - `room-by-room mcp` exposes 10 structured tools over stdio JSON-RPC 2.0 (`doctor`, `start_house`, `compile_floorplan`, `check_routes`, `list_assets`, `export_studio`, `convert_units`, etc.) for Claude Code, Codex, Cursor, and Antigravity, so agents do not have to hand-edit 13 CSV schemas.
-   - Because agents happily cut corners when asked "can I order the shelves now?", v2 includes an executable **9-case deterministic evaluation suite** (`python -m evals.runner --mode both`) scoring `scope`, `evidence`, `decision_owner`, and `delivered_output` independently. An invented approval, unauthorised layout alteration, or releasing an order past an active trade hold (such as ordering £169 oak shelves before the installer checks wall fixings) is an automatic hard fail even if the price arithmetic is exact.
+   - Because agents happily cut corners when asked "can I order the shelves now?", v2 includes an executable **12-case deterministic evaluation suite** (`python -m evals.runner --mode both`) scoring `scope`, `evidence`, `decision_owner`, and `delivered_output` independently. An invented approval, unauthorised layout alteration, moving fixed plumbing, or releasing an order past an active trade hold (such as ordering £169 oak shelves before the installer checks wall fixings) is an automatic hard fail even if the price arithmetic is exact.
 
 ### Honest limitations
 

@@ -8,7 +8,9 @@ Read [AGENTS.md](AGENTS.md) for the complete renovation workflow, review gates a
 2. Prefer the built-in zero-dependency MCP server (`python -m room_by_room.mcp_server`) or `python -m room_by_room.cli` over hand-editing CSV schemas where a tool exists:
    - `start_house` / `add_room` / `house_status` manage house records cleanly.
    - `compile_floorplan` turns a declarative `house_spec` JSON into a dimensioned 2D SVG plan, an interactive offline 3D WebGL viewer, `.routes.json` clearance checks, and native FreeCAD + Blender build scripts.
-   - `list_assets` queries the deterministic Blender parametric furniture and fitting catalogue.
-   - `export_studio` or `room-by-room studio` opens the live visual House Studio for the homeowner.
+   - `optimise_layout` and `audit_ergonomics` search valid furniture placements (keeping `"fixed"` plumbing/appliances locked) and score clearances, sightlines and turning circles.
+   - `analyse_mep` and `physics_*` run zero-dependency pre-checks for lighting/wet zones/drainage/ventilation, trial steel beams, solar shading, PV, thermal comfort and phasing.
+   - `list_assets` queries the 54-asset deterministic Blender parametric furniture and fitting catalogue.
+   - `export_studio` or `room-by-room studio` opens the live visual House Studio (with embedded Ergonomics & Livability audit badges) for the homeowner.
 3. All task-specific skills live under `skills/` (routing table in [CONTRIBUTING.md](CONTRIBUTING.md#route-a-request)).
 4. Keep every real property folder (`houses/`) private and never commit household data, listings, models or backups to Git.

@@ -22,7 +22,7 @@ Adds [Room by Room](https://github.com/1749-io/room-by-room) (`room-by-room mcp`
 
 - Exposes 10 structured tools over JSON-RPC 2.0 (`doctor`, `list_houses`, `start_house`, `add_room`, `house_status`, `list_assets`, `compile_floorplan`, `check_routes`, `export_studio`, `convert_units`).
 - Pairs with local FreeCAD MCP and Blender MCP for full CAD/3D round-trip verification, and runs standalone with Python alone for parametric 2D SVG plans and interactive 3D previews.
-- Includes a 9-case deterministic agent evaluation suite (`evals/`).
+- Includes a 12-case deterministic agent evaluation suite (`evals/`).
 ```
 
 ---
@@ -80,7 +80,7 @@ Adds [Room by Room](https://github.com/1749-io/room-by-room), an MIT-licensed Py
 - **Entry snippet:**
 
 ```markdown
-- [Room by Room](https://github.com/1749-io/room-by-room) - Open-source AI agent toolkit (MIT) for grounded home renovation planning across FreeCAD, Blender, Shapely/NetworkX, QGIS, EnergyPlus, and an offline House Studio, complete with a stdio MCP server and a 9-case deterministic governance evaluation benchmark (`evals/`).
+- [Room by Room](https://github.com/1749-io/room-by-room) - Open-source AI agent toolkit (MIT) for grounded home renovation planning across FreeCAD, Blender, Shapely/NetworkX, QGIS, EnergyPlus, and an offline House Studio, complete with a 19-tool stdio MCP server and a 12-case deterministic governance evaluation benchmark (`evals/`).
 ```
 
 - **PR title:** `Add Room by Room (open-source CAD, Blender, and building-physics agent toolkit + eval suite)`
@@ -91,7 +91,7 @@ Adds [Room by Room](https://github.com/1749-io/room-by-room), an MIT-licensed to
 
 - Grounds agent outputs in deterministic geometry and physics tools (FreeCAD, Blender, Shapely/NetworkX, PyNite/CalculiX, QGIS/pvlib/EnergyPlus) instead of pixel-only image filters.
 - Includes a zero-install interactive playground (`https://roombyroom.1749.io/playground/`) and local CLI demo (`room-by-room demo --open`).
-- Ships an executable 9-case deterministic evaluation benchmark (`evals/`) scoring scope, evidence, decision ownership, and delivered artefacts independently.
+- Ships an executable 12-case deterministic evaluation benchmark (`evals/`) scoring scope, evidence, decision ownership, and delivered artefacts independently.
 ```
 
 ---

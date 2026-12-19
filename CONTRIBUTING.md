@@ -17,12 +17,12 @@ Use a new output directory for each replay. Open the printed `Start here.html`. 
 
 | Location | Responsibility |
 | --- | --- |
-| [house.py](house.py) and [room_by_room/](room_by_room/) | Core project CLI (`room-by-room`), 15-tool zero-dependency MCP server (`mcp_server.py`), environment checker (`doctor.py`), metric/imperial units (`units.py`), declarative parametric 2D/3D compiler (`parametric/`), pure-Python physics pre-checks (`physics/`), visual local House Studio (`studio/`), revision safety and route/opening checks. |
+| [house.py](house.py) and [room_by_room/](room_by_room/) | Core project CLI (`room-by-room`), 19-tool zero-dependency MCP server (`mcp_server.py`), environment checker (`doctor.py`), metric/imperial units (`units.py`), declarative parametric 2D/3D compiler (`parametric/`), deterministic layout optimiser (`optimiser.py`), MEP pre-checks (`mep.py`), ergonomics auditor (`ergonomics.py`), multi-market budget estimator (`pricing.py`), pure-Python physics pre-checks (`physics/`), visual local House Studio (`studio/`), revision safety and route/opening checks. |
 | [AGENTS.md](AGENTS.md), [CLAUDE.md](CLAUDE.md), [.claude-plugin/](.claude-plugin/) and [skills/](skills/) | Cross-harness agent instructions, plugin manifests and task-specific skills (including the 54-asset deterministic Blender library). |
 | [templates/](templates/) | The house dashboard, brief, room files and registers created by the CLI. Keep existing houses readable when adding a field. |
 | [tools/](tools/) and [site/](site/) | Static website generator (`build_site.py`), recipient pack renderers, and CI verification scripts (`check_docs.py`, `check_public_tree.py`, `check_workflow_changes.py`). |
 | [examples/](examples/README.md) | Fictional inputs, expected outcomes, parametric demo specs (`examples/parametric-demo/`), executable replays and worked decisions. |
-| [evals/](evals/README.md) | Executable 9-case agent evaluation benchmark suite with multi-axis deterministic graders. |
+| [evals/](evals/README.md) | Executable 12-case agent evaluation benchmark suite with multi-axis deterministic graders. |
 | [docs/](docs/agent-workflow.md) | Workflow maps, evidence requirements, tool setup, publishing docs and launch kit (`docs/launch/`). |
 | [tests/](tests/) | Regression, Blender asset geometry, parametric compiler, House Studio, website/SEO, MCP/CLI, eval and offline Playwright browser checks. |
 

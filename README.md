@@ -3,10 +3,12 @@
   <h1>Room by Room</h1>
   <p><strong>An open-source AI architect that checks the physics in FreeCAD, Shapely, EnergyPlus and Blender before it renders a single concept photo.</strong></p>
   <p>
-    <a href="https://roombyroom.1749.io/"><strong>Website &amp; 17 Guides</strong></a> ·
+    <a href="https://roombyroom.1749.io/"><strong>Website &amp; 19 Guides</strong></a> ·
     <a href="https://roombyroom.1749.io/3d-gallery/"><strong>Live 3D Gallery</strong></a> ·
     <a href="https://roombyroom.1749.io/playground/#floor-plan-tracer"><strong>Trace Your Floor Plan</strong></a> ·
+    <a href="https://roombyroom.1749.io/playground/#mep-calculator"><strong>Lighting &amp; Wet Zones</strong></a> ·
     <a href="https://roombyroom.1749.io/playground/#budget-estimator"><strong>Budget Calculator</strong></a> ·
+    <a href="https://roombyroom.1749.io/llms.txt"><code>llms.txt</code></a> ·
     <a href="https://roombyroom.1749.io/case-studies/ryecroft-road/">Ryecroft Road</a> ·
     <a href="https://roombyroom.1749.io/case-studies/orchard-fold/">Orchard Fold</a> ·
     <a href="https://roombyroom.1749.io/case-studies/alder-cottage/">Alder Cottage Packs</a>
@@ -14,8 +16,9 @@
   <p>
     <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-163c32" alt="MIT licence"></a>
     <img src="https://img.shields.io/badge/python-3.11%20%7C%203.12-205d48" alt="Python 3.11 or 3.12">
-    <img src="https://img.shields.io/badge/MCP-17%20zero--dep%20tools-205d48" alt="Built-in zero-dependency MCP server with 17 tools">
+    <img src="https://img.shields.io/badge/MCP-19%20zero--dep%20tools-205d48" alt="Built-in zero-dependency MCP server with 19 tools">
     <img src="https://img.shields.io/badge/Blender%20assets-54%20parametric%20(CI%20tested)-a65a2d" alt="54 parametric Blender assets tested in CI">
+    <img src="https://img.shields.io/badge/evals-12%2F12%20cases-1f332c" alt="12-case automated agent evaluation suite">
     <img src="https://img.shields.io/badge/agents-Claude%20Code%20%7C%20Codex%20%7C%20Cursor%20%7C%20Antigravity-1f332c" alt="Works with Claude Code, Codex, Cursor and Antigravity">
   </p>
 </div>
@@ -57,7 +60,7 @@ room-by-room demo --output ../room-demo --open
 
 ### Connect to Claude Code, Codex, Cursor or Antigravity (Built-in MCP)
 
-Room by Room ships a **zero-dependency MCP stdio server** (`room-by-room-mcp`) with **17 typed tools** (`doctor`, `start_house`, `compile_floorplan`, `list_assets`, `check_routes`, `export_studio`, `convert_units`, `audit_ergonomics`, `estimate_renovation_budget`, plus pure-Python `physics_beam`, `physics_solar`, `physics_pv`, `physics_thermal`, and `physics_phasing`) and native Claude Code plugin metadata (`.claude-plugin/plugin.json`).
+Room by Room ships a **zero-dependency MCP stdio server** (`room-by-room-mcp`) with **19 typed tools** (`doctor`, `list_houses`, `start_house`, `add_room`, `house_status`, `compile_floorplan`, `list_assets`, `check_routes`, `export_studio`, `convert_units`, `audit_ergonomics`, `estimate_renovation_budget`, `analyse_mep`, `optimise_layout`, plus pure-Python `physics_beam`, `physics_solar`, `physics_pv`, `physics_thermal`, and `physics_phasing`) and native Claude Code plugin metadata (`.claude-plugin/plugin.json`).
 
 ```sh
 # Print a copy-paste MCP config block for your coding agent
@@ -68,8 +71,8 @@ room-by-room doctor --mcp-config antigravity
 ```
 
 Or try it **directly in your browser with zero installation**:
-- **[Trace Your Floor Plan (`roombyroom.1749.io/playground/#floor-plan-tracer`)](https://roombyroom.1749.io/playground/#floor-plan-tracer):** Drop any Rightmove, Zillow or hand-drawn plan privately in your browser, calibrate one wall, drop doors and furniture, and export `house_spec.json`.
-- **[Live 3D Room Gallery (`roombyroom.1749.io/3d-gallery/`)](https://roombyroom.1749.io/3d-gallery/):** Orbit 6 real compiled rooms (Maple Cottage Before/After, Willow Terrace, US Imperial Brooklyn Brownstone, 33 m² Studio Flat Loft, and Accessible Wetroom with 1,500 mm turning circle).
+- **[Trace Your Floor Plan & Auto-Optimise (`roombyroom.1749.io/playground/`)](https://roombyroom.1749.io/playground/):** Drop any Rightmove, Zillow or hand-drawn plan privately in your browser, hit **Auto-Optimise Layout** to clear door clashes and pinched routes live, check lighting/wet zones, or estimate UK/US/EU/CA/AU renovation costs.
+- **[Live 3D Room Gallery (`roombyroom.1749.io/3d-gallery/`)](https://roombyroom.1749.io/3d-gallery/):** Orbit 6 real compiled rooms (Maple Cottage Before/After, Willow Terrace, US Imperial Brooklyn Brownstone, 33 m² Studio Flat Loft, and Accessible Wetroom with 1,500 mm turning circle) with live Ergonomics Scorecards.
 
 Prefer standard Python without editable install? Run `python -m room_by_room.cli doctor`, `python -m room_by_room.cli demo --open`, or `python -m room_by_room.mcp_server`.
 
@@ -114,10 +117,13 @@ https://github.com/user-attachments/assets/2b56c71a-fcbd-4ecf-aa00-cb0d9256ff42
 - **Declarative Parametric Compiler ([room_by_room/parametric/](room_by_room/parametric/)) & [parametric-floorplan skill](skills/parametric-floorplan/SKILL.md):** Write one clean `house_spec` JSON (rooms, walls, hinged/sliding doors, windows, furniture, household journeys) and compile it in one step to a dimensioned **2D architectural SVG plan**, a valid **glTF 2.0 3D model**, a zero-CDN **interactive 3D HTML viewer**, verified **`.routes.json`** clearance checks, and runnable **FreeCAD & Blender Python build scripts**. Ships 6 worked specs across UK & US markets in [examples/parametric-demo/](examples/parametric-demo/README.md) (including US Imperial Brooklyn Brownstone, 33 m² Studio Loft and Accessible Wetroom).
 - **Pure-Python Physics Pre-Check Engines ([room_by_room/physics/](room_by_room/physics/)):** Zero-dependency engineering pre-checks running in `< 100 ms` with architectural SVG diagrams: NOAA/Meeus solar shading & rooftop PV (`<= 0.004°` vs `pvlib`), Euler-Bernoulli UK UB & US W-shape trial steel beam solver, 8,760-hour thermal comfort & overheating screener across 10 UK/US/EU/AU cities, and CPM living-through-works phasing with slip sensitivity.
 - **54-Asset Deterministic Blender Library ([room-assets.md](skills/blender-interiors/references/room-assets.md)):** Covers seating, dining/living storage, full kitchens (units, islands, fridge, cooker, sink, dishwasher), bathrooms (bath, walk-in shower, vanity, toilet, towel rail), bedrooms, architectural fittings (doors, radiators, fireplaces, curtains, rugs, mirrors, lamps) and gardens. Every asset builds from pure Python with zero third-party downloads and is tested in pinned **Blender 5.3.0 CI** at min, default and max sizes to within `1.0 mm`.
-- **Visual House Studio ([room_by_room/studio/](room_by_room/studio/)):** Run `room-by-room studio "Maple Cottage"` (or `--export studio.html`) for a local editorial web app featuring 2D zoomable plans, interactive 3D orbit views, before/after and Blender-vs-AI comparison sliders, live Metric/Imperial toggling, a filterable shopping & budget board, and homeowner decision cards.
+- **Visual House Studio ([room_by_room/studio/](room_by_room/studio/)):** Run `room-by-room studio "Maple Cottage"` (or `--export studio.html`) for a local editorial web app featuring 2D zoomable plans, interactive 3D orbit views, live Ergonomics & Livability audit badges, before/after and Blender-vs-AI comparison sliders, live Metric/Imperial toggling, a filterable shopping & budget board, and homeowner decision cards.
+- **Deterministic Spatial Layout Optimiser ([optimiser.py](room_by_room/optimiser.py)):** Searches valid furniture moves and 90-degree rotations while keeping `"fixed"` plumbing and appliances locked (`0.0 mm` shift), scoring candidates via Shapely/NetworkX routes and `audit_ergonomics` to lift pinched rooms (e.g. Maple Cottage `carry_shopping` from `617 mm` to `1,165 mm` and livability from `78` to `94/100` in under 1 second) and emit a Before vs Optimised SVG.
+- **Zero-Dependency MEP Pre-Check Engine ([mep.py](room_by_room/mep.py)):** Computes CIBSE/IES room ambient and task lux, suggested 600 lm LED downlight grids, BS 7671 Section 701 bathroom IP wet zones (`Zone 0 IPX7`, `Zone 1/2 IPX4`, `3.0 m` socket exclusion), 1:40 / 1:80 drainage falls, UK Part F / ASHRAE 62.2 extract fan rates, and a Reflected Ceiling & Wet-Zone SVG.
 - **Ergonomics Auditor & Multi-Market Budget Estimator ([ergonomics.py](room_by_room/ergonomics.py), [pricing.py](room_by_room/pricing.py)):** Runs 10 millimetre-grounded architectural checks (kitchen work triangle, island aisle, chair pull-back, door swings, 1,500 mm turning circle, glazing overheating ratio) with a 0 to 100 livability score + SVG scorecard, plus dated UK/US/EU/CA/AU low/mid/high planning allowances including fees, contingency and VAT/tax.
-- **Zero-Dependency MCP Server ([mcp_server.py](room_by_room/mcp_server.py)):** Exposes 17 typed tools across house management, parametric compilation, ergonomics auditing, budget estimation, route checking, unit conversion and pure-Python physics pre-checks for Claude Code, Codex, Cursor and Antigravity.
-- **Executable Agent Eval Suite ([evals/](evals/README.md)):** Turns all 9 handover and governance cases from [agent-review.md](examples/agent-review.md) into automated multi-axis benchmarks (`python -m evals.runner --mode both`) checking scope discipline, evidence linkage, decision owners and hold enforcement.
+- **Zero-Dependency MCP Server ([mcp_server.py](room_by_room/mcp_server.py)):** Exposes 19 typed tools across house management, parametric compilation, geometric layout optimisation, MEP pre-checks, ergonomics auditing, budget estimation, route checking, unit conversion and pure-Python physics pre-checks for Claude Code, Codex, Cursor and Antigravity.
+- **Executable Agent Eval Suite ([evals/](evals/README.md)):** Evaluates 12 handover, structural-caveat, optimiser-lock and wet-zone governance cases (`python -m evals.runner --mode both`) checking scope discipline, evidence linkage, decision owners and hold enforcement.
+- **AI-Readable Documentation (`llms.txt` & `llms-full.txt`):** The static site generator builds 19 illustrated renovation guides (26 canonical pages) plus `/llms.txt` and `/llms-full.txt` at [roombyroom.1749.io/llms.txt](https://roombyroom.1749.io/llms.txt) for AI coding assistants and search engines.
 
 ## Start a project
 
@@ -175,6 +181,8 @@ room-by-room physics beam --span 2.83 --udl 12.0      # Trial UK UB / US W-shape
 room-by-room physics thermal --city london            # 8,760-hour thermal comfort & overheating pre-check
 room-by-room physics pv --lat 51.5 --width 6 --slope 4.2  # Rooftop solar panel fit & annual yield
 room-by-room audit examples/parametric-demo/accessible-bathroom.json  # 10-check ergonomic livability audit
+room-by-room mep examples/parametric-demo/accessible-bathroom.json --svg mep.svg  # Lighting, IP wet-zones, drainage & extract ventilation
+room-by-room optimise examples/parametric-demo/maple-cottage.json --svg optimised.svg  # Multi-option geometric layout optimiser (locks fixed plumbing)
 room-by-room budget --market UK --tier mid_range --kitchen-m2 18 --beam-span-m 2.83  # Multi-market planning allowances
 
 # Core house registers, revisions & release gates (also available via `python house.py ...`)
