@@ -6,13 +6,14 @@
       <span aria-current="page">Interactive Playground</span>
     </nav>
     <div class="eyebrow">100% Client-Side Browser Tools · Zero Server Upload</div>
-    <h1>Room Clearance Sandbox, Floor Plan Tracer &amp; Beam Estimator</h1>
-    <p class="lead">Test furniture, door swings and 1,500 mm wheelchair turning circles in real time, trace and calibrate any Rightmove or Zillow floor plan image privately in your browser, generate tailored AI agent prompts, and run trial steel beam deflection checks.</p>
+    <h1>Room Clearance Sandbox, Floor Plan Tracer, Beam &amp; Budget Calculators</h1>
+    <p class="lead">Test furniture, door swings and 1,500 mm wheelchair turning circles in real time, trace and calibrate any Rightmove or Zillow floor plan image privately in your browser, generate tailored AI agent prompts, run trial steel beam deflection checks, and model multi-market UK, US, EU, CA and AU renovation budget allowances.</p>
     <div class="btn-row" style="margin-top:1.1rem;">
       <a class="btn btn-primary btn-sm" href="#clearance-sandbox">1A. Clearance Sandbox</a>
       <a class="btn btn-accent btn-sm" href="#floor-plan-tracer" data-open-tracer>1B. Floor Plan Tracer</a>
       <a class="btn btn-secondary btn-sm" href="#prompt-studio">2. Prompt Studio</a>
       <a class="btn btn-secondary btn-sm" href="#beam-estimator">3. Trial Beam Calculator</a>
+      <a class="btn btn-secondary btn-sm" href="#budget-estimator">4. Renovation Budget Calculator</a>
     </div>
   </div>
 </section>
@@ -538,6 +539,287 @@
           <div class="code-block-wrap">
             <button type="button" class="copy-btn" data-copy-target="bm-brief-out">Copy Brief</button>
             <pre style="white-space:pre-wrap;max-height:9.5rem;"><code id="bm-brief-out"></code></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="budget-estimator">
+  <div class="container">
+    <div class="section-head" style="margin-bottom:1.25rem;">
+      <div>
+        <div class="eyebrow">Tool 4 · Dated 2026-12 Multi-Market Benchmarks (UK · US · EU · CA · AU)</div>
+        <h2>Renovation Budget &amp; Trade Allowance Calculator</h2>
+        <p class="lead">Model transparent Low, Mid and High renovation allowances across seven domestic work packages, professional and statutory fees, contingency reserves and local VAT or sales tax, using the exact pricing model in <code>room_by_room.pricing</code>.</p>
+      </div>
+      <a class="btn btn-secondary btn-sm" href="{{root}}guides/home-renovation-budget-and-contingency.html">Budget &amp; Contingency Guide &rarr;</a>
+    </div>
+
+    <div class="callout callout-warn" style="margin-top:0;margin-bottom:1.5rem;">
+      <strong>Planning allowance only, not a builder quote:</strong> Figures below use dated <code>2026-12</code> regional renovation planning benchmarks and never substitute for an itemised written tender. Local labour rates, site access, hidden structural defects and finish choices can shift real contractor quotes materially; always obtain like-for-like written tenders before committing.
+    </div>
+
+    <div class="budget-shell" id="budget-calculator">
+      <div class="control-panel budget-controls">
+        <div>
+          <h3 style="margin-bottom:0.65rem;">Market, specification &amp; reserve</h3>
+          <div class="grid-2" style="gap:0.75rem;">
+            <div class="control-group">
+              <label for="bg-market">Property market</label>
+              <select id="bg-market">
+                <option value="UK" selected>United Kingdom (UK £ · GBP)</option>
+                <option value="US">United States (US $ · USD)</option>
+                <option value="EU">European Union (EU € · EUR)</option>
+                <option value="CA">Canada (CA CA$ · CAD)</option>
+                <option value="AU">Australia (AU A$ · AUD)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label for="bg-tier">Specification tier</label>
+              <select id="bg-tier">
+                <option value="economy">Economy (0.72x · trade-counter)</option>
+                <option value="mid_range" selected>Mid-Range (1.00x · architect-specified)</option>
+                <option value="bespoke">Bespoke (1.55x · custom joinery &amp; stone)</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="grid-2" style="gap:0.75rem;margin-top:0.75rem;">
+            <div class="control-group">
+              <label for="bg-contingency">Contingency reserve</label>
+              <select id="bg-contingency">
+                <option value="10">10% (recent build / low risk)</option>
+                <option value="15" selected>15% (standard domestic target)</option>
+                <option value="20">20% (period / structural works)</option>
+              </select>
+            </div>
+            <div class="control-group" style="justify-content:flex-end;">
+              <label class="check-pill" for="bg-include-fees" style="min-height:2.55rem;">
+                <input type="checkbox" id="bg-include-fees" checked>
+                <span>Include professional &amp; permit fees</span>
+              </label>
+            </div>
+          </div>
+          <p class="budget-market-note" id="bg-market-note">UK regional baseline (South East / national blended domestic renovation index, 20% standard VAT).</p>
+        </div>
+
+        <div style="border-top:1px solid var(--line);padding-top:0.95rem;">
+          <h3 style="margin-bottom:0.65rem;">Work packages &amp; scope sliders</h3>
+          <div class="budget-pkg-list">
+            <!-- 1. Kitchen Refit -->
+            <div class="budget-pkg-item" data-pkg-box="kitchen">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-kitchen">
+                  <input type="checkbox" id="bg-pkg-kitchen" checked>
+                  <strong>Kitchen Refit</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-kitchen-m2-out">16 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-kitchen-m2" type="range" min="6" max="40" step="1" value="16" aria-label="Kitchen refit floor area in square metres">
+                <div class="budget-subchecks">
+                  <label class="check-pill check-pill-sm" for="bg-kitchen-island">
+                    <input type="checkbox" id="bg-kitchen-island" checked>
+                    <span>Central island</span>
+                  </label>
+                  <label class="check-pill check-pill-sm" for="bg-kitchen-appliances">
+                    <input type="checkbox" id="bg-kitchen-appliances" checked>
+                    <span>Integrated appliances</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Bathroom / Accessible Wetroom -->
+            <div class="budget-pkg-item" data-pkg-box="bathroom">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-bathroom">
+                  <input type="checkbox" id="bg-pkg-bathroom">
+                  <strong>Bathroom / Accessible Wetroom</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-bathroom-m2-out">6 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-bathroom-m2" type="range" min="3" max="20" step="1" value="6" aria-label="Bathroom or wetroom floor area in square metres">
+                <div class="budget-subchecks">
+                  <label class="check-pill check-pill-sm" for="bg-bathroom-accessible">
+                    <input type="checkbox" id="bg-bathroom-accessible">
+                    <span>Level-access wetroom &amp; grab-rail patressing</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Structural Wall Removal -->
+            <div class="budget-pkg-item" data-pkg-box="structural">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-structural">
+                  <input type="checkbox" id="bg-pkg-structural" checked>
+                  <strong>Structural Wall Removal</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-structural-span-out">2.8 m span</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-structural-span" type="range" min="1.5" max="5.5" step="0.1" value="2.8" aria-label="Structural wall opening span in metres">
+                <div class="budget-subchecks">
+                  <label class="check-pill check-pill-sm" for="bg-structural-lb">
+                    <input type="checkbox" id="bg-structural-lb" checked>
+                    <span>Load-bearing (steel beam + SE fee)</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 4. Conservatory Roof & Glazing Upgrade -->
+            <div class="budget-pkg-item" data-pkg-box="conservatory">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-conservatory">
+                  <input type="checkbox" id="bg-pkg-conservatory">
+                  <strong>Conservatory Roof &amp; Glazing Upgrade</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-conservatory-m2-out">14 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-conservatory-m2" type="range" min="6" max="35" step="1" value="14" aria-label="Conservatory upgrade floor area in square metres">
+                <div class="budget-subchecks">
+                  <label class="check-pill check-pill-sm" for="bg-cons-roof">
+                    <input type="checkbox" id="bg-cons-roof" checked>
+                    <span>Insulated roof</span>
+                  </label>
+                  <label class="check-pill check-pill-sm" for="bg-cons-glazing">
+                    <input type="checkbox" id="bg-cons-glazing" checked>
+                    <span>Low-g glazing</span>
+                  </label>
+                  <label class="check-pill check-pill-sm" for="bg-cons-screens">
+                    <input type="checkbox" id="bg-cons-screens">
+                    <span>External screens</span>
+                  </label>
+                </div>
+              </div>
+            </div>
+
+            <!-- 5. Rewire & Lighting -->
+            <div class="budget-pkg-item" data-pkg-box="rewire">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-rewire">
+                  <input type="checkbox" id="bg-pkg-rewire" checked>
+                  <strong>Rewire &amp; Lighting</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-rewire-m2-out">45 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-rewire-m2" type="range" min="10" max="150" step="5" value="45" aria-label="Rewire and lighting area in square metres">
+              </div>
+            </div>
+
+            <!-- 6. Plaster & Decorating -->
+            <div class="budget-pkg-item" data-pkg-box="plaster">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-plaster">
+                  <input type="checkbox" id="bg-pkg-plaster" checked>
+                  <strong>Plaster &amp; Decorating</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-plaster-m2-out">45 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-plaster-m2" type="range" min="10" max="150" step="5" value="45" aria-label="Plaster and decorating area in square metres">
+              </div>
+            </div>
+
+            <!-- 7. Flooring -->
+            <div class="budget-pkg-item" data-pkg-box="flooring">
+              <div class="budget-pkg-head">
+                <label class="budget-pkg-toggle" for="bg-pkg-flooring">
+                  <input type="checkbox" id="bg-pkg-flooring" checked>
+                  <strong>Flooring</strong>
+                </label>
+                <strong class="budget-pkg-val" id="bg-flooring-m2-out">32 m&sup2;</strong>
+              </div>
+              <div class="budget-pkg-body">
+                <input id="bg-flooring-m2" type="range" min="8" max="120" step="2" value="32" aria-label="Flooring area in square metres">
+                <div style="margin-top:0.45rem;">
+                  <label class="sr-only" for="bg-flooring-mat">Flooring material</label>
+                  <select id="bg-flooring-mat" style="width:100%;">
+                    <option value="engineered_oak" selected>Engineered oak (£145/m&sup2; UK mid)</option>
+                    <option value="porcelain_tile">Porcelain tile (£135/m&sup2; UK mid)</option>
+                    <option value="lvt">Luxury vinyl tile / LVT (£92/m&sup2; UK mid)</option>
+                    <option value="carpet">Wool-blend carpet (£65/m&sup2; UK mid)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="budget-results-col">
+        <div class="canvas-frame">
+          <div class="kpi-strip budget-kpis" aria-live="polite">
+            <div class="kpi-box">
+              <strong id="bg-out-low">£0</strong>
+              <span>Low Total Allowance</span>
+            </div>
+            <div class="kpi-box kpi-box-featured">
+              <strong id="bg-out-mid">£0</strong>
+              <span>Mid Planning Allowance</span>
+            </div>
+            <div class="kpi-box">
+              <strong id="bg-out-high">£0</strong>
+              <span>High Total Allowance</span>
+            </div>
+          </div>
+
+          <div class="budget-stack-wrap">
+            <div class="budget-stack-head">
+              <strong>Budget composition (Mid allowance)</strong>
+              <span id="bg-out-tax-note">Includes 20% VAT &amp; 15% contingency</span>
+            </div>
+            <div class="budget-stack-bar" id="bg-stack-bar" role="img" aria-label="Stacked horizontal breakdown of packages, professional fees, contingency and tax"></div>
+            <div class="budget-stack-legend" id="bg-stack-legend"></div>
+          </div>
+
+          <div class="table-wrap budget-table-wrap">
+            <table class="budget-table">
+              <thead>
+                <tr>
+                  <th>Allowance line</th>
+                  <th>Scope / basis</th>
+                  <th class="num-col">Low</th>
+                  <th class="num-col">Mid</th>
+                  <th class="num-col">High</th>
+                </tr>
+              </thead>
+              <tbody id="bg-table-body"></tbody>
+            </table>
+          </div>
+
+          <div class="budget-exclusions">
+            <h3 style="font-size:1rem;margin-bottom:0.45rem;">Explicit exclusions (not inside this allowance)</h3>
+            <ul>
+              <li>Asbestos survey, encapsulation or licensed asbestos removal</li>
+              <li>Underpinning, subsidence remediation or unforeseen foundation works</li>
+              <li>Major roof structure failure, rotten rafters or full roof replacement</li>
+              <li>Party Wall Act awards, adjoining-owner surveyor fees or boundary legal costs</li>
+              <li>Temporary accommodation, storage or household decant costs during works</li>
+              <li>Incoming utility mains upgrades (water main, three-phase power or gas meter relocation)</li>
+              <li>Planning appeals, listed-building heritage reports or specialist ecology surveys</li>
+            </ul>
+          </div>
+
+          <div class="budget-brief-box">
+            <div class="budget-brief-head">
+              <div>
+                <strong>Agent &amp; tender brief note</strong>
+                <p style="font-size:0.83rem;color:var(--muted);margin:0.15rem 0 0;">Paste into Claude Code, Codex, Cursor or Antigravity to run <code>estimate_renovation_budget</code> and save an SVG chart.</p>
+              </div>
+              <button type="button" class="btn btn-primary btn-sm" data-copy-target="bg-brief-out" id="bg-copy-brief">Copy Budget Brief for Agent</button>
+            </div>
+            <div class="code-block-wrap" style="margin-top:0.65rem;">
+              <button type="button" class="copy-btn" data-copy-target="bg-brief-out">Copy</button>
+              <pre style="white-space:pre-wrap;max-height:11rem;"><code id="bg-brief-out"></code></pre>
+            </div>
           </div>
         </div>
       </div>

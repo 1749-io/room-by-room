@@ -1,0 +1,84 @@
+{
+  "slug": "home-renovation-budget-and-contingency",
+  "title": "Home Renovation Budget Planning: Allowances, VAT, Professional Fees and Contingency Reserves (UK, US & EU)",
+  "meta_title": "Home Renovation Budget Planning: VAT, Fees & Contingency | Room by Room",
+  "description": "Plan realistic UK, US, EU, CA and AU home renovation budgets using dated 2026-12 trade allowances, architect and permit fees, 10 to 20% contingency reserves and explicit exclusions.",
+  "category": "Workflow",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/photo-kitchen.jpg",
+  "hero_alt": "Finished open-plan kitchen renovation showing perimeter cabinetry, island, lighting and engineered timber flooring",
+  "hero_caption": "Realistic renovation budgets combine direct trade works, professional fees, statutory permits, contingency reserves and local VAT or sales tax before any builder starts quoting.",
+  "summary": "Avoid the classic 30% renovation budget shock caused by forgotten VAT, unpriced professional fees and missing contingencies. Use Room by Room's dated 2026-12 multi-market allowance framework to stress-test Low, Mid and High costs across UK, US, EU, Canadian and Australian projects before requesting builder tenders.",
+  "howto_total_time": "PT30M",
+  "howto_steps": [
+    {
+      "name": "Define scope by discrete work packages and measured areas",
+      "text": "Split your renovation into measured packages (kitchen refit m2, bathroom or wetroom m2, structural wall span in metres, glazing upgrade, rewire, plastering and flooring) rather than guessing a single per-square-metre lump sum."
+    },
+    {
+      "name": "Select your property market and specification tier honestly",
+      "text": "Apply regional market indices (UK GBP, US USD, EU EUR, CA CAD or AU AUD) and choose Economy (0.72x), Mid-Range (1.00x) or Bespoke (1.55x) based on actual joinery, stone and lighting ambitions."
+    },
+    {
+      "name": "Layer architect, structural engineer and statutory permit fees on top",
+      "text": "Budget 8 to 12% of construction works for architectural drawings and contract administration, fixed structural engineer fees whenever load-bearing walls or roofs change, and local Building Control or permit fees."
+    },
+    {
+      "name": "Ring-fence a 10 to 20% contingency reserve and apply local VAT or sales tax",
+      "text": "Hold 10% contingency for modern cosmetic updates, 15% for typical domestic refits and 20% for older period or structural projects, then add regional VAT, GST, HST or US materials sales tax."
+    },
+    {
+      "name": "Document explicit exclusions before inviting written builder tenders",
+      "text": "List high-variance exclusions such as asbestos removal, underpinning, Party Wall awards, utility mains upgrades and temporary accommodation so every builder quote can be compared like for like."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-renovation-budgets-drift",
+      "heading": "Why most homeowner renovation budgets overrun by 25 to 40%",
+      "body_html": "<p>Most domestic renovations do not blow their budget because builders suddenly double day rates. They overrun because early spreadsheets compare a kitchen supply price against a full turnkey build. Four omissions cause nearly every nasty surprise: professional design and engineering fees, statutory Building Control or permit fees, regional VAT or sales tax, and a ring-fenced contingency reserve for concealed defects.</p><p>Room by Room separates early <strong>planning allowances</strong> from fixed builder quotes. Every figure from <code>room_by_room.pricing</code> and the live <a href=\"{{root}}playground/index.html#budget-estimator\">Renovation Budget Calculator</a> carries a dated benchmark (<code>2026-12</code>), a Low / Mid / High band and an explicit exclusions list before you commission drawings.</p>"
+    },
+    {
+      "id": "multi-market-benchmarks",
+      "heading": "1. Multi-market allowances, tiers and tax treatment (UK, US, EU, CA & AU)",
+      "body_html": "<p>Labour rates and tax rules diverge sharply across countries. In the UK and Eurozone, 20% standard VAT normally applies across contractor labour, materials, fees and contingency. In the United States, residential contracting labour is usually untaxed while materials and furnishings attract state and local sales tax (modelled at 8% on a 45% materials share). Canada applies provincial HST or GST+PST, and Australia adds 10% GST.</p><div class=\"table-wrap\"><table><thead><tr><th>Market &amp; currency</th><th>Index (2026-12)</th><th>Default tax model</th><th>Tier multipliers</th></tr></thead><tbody><tr><td>United Kingdom (UK, GBP £)</td><td>1.00x baseline</td><td>20% VAT on net works, fees &amp; contingency</td><td>0.72x / 1.00x / 1.55x</td></tr><tr><td>United States (US, USD $)</td><td>1.45x metro</td><td>8% sales tax on 45% materials + furnishings</td><td>0.72x / 1.00x / 1.55x</td></tr><tr><td>European Union (EU, EUR €)</td><td>1.18x urban</td><td>20% standard VAT (adjust for reduced rate)</td><td>0.72x / 1.00x / 1.55x</td></tr><tr><td>Canada (CA, CAD CA$)</td><td>1.85x metro</td><td>13% HST / GST+PST (adjust by province)</td><td>0.72x / 1.00x / 1.55x</td></tr><tr><td>Australia (AU, AUD A$)</td><td>2.05x capital</td><td>10% GST across works and fees</td><td>0.72x / 1.00x / 1.55x</td></tr></tbody></table></div><p>Specification tier shifts total cost far more than modest area changes: upgrading from <strong>Economy</strong> (0.72x, trade-counter cabinetry) to <strong>Bespoke</strong> (1.55x, custom joinery and stone) more than doubles direct works before tax.</p><figure><img src=\"{{root}}assets/budget-example.svg\" width=\"1280\" height=\"760\" loading=\"lazy\" alt=\"Horizontal ranged renovation budget breakdown SVG chart for Willow Terrace showing packages, professional fees, 15% contingency and 20% VAT\"><figcaption>Compiled budget chart from room_by_room.pricing.render_budget_svg showing Low, Mid and High ranges across packages, fees, 15% contingency and 20% UK VAT.</figcaption></figure>"
+    },
+    {
+      "id": "fees-contingency-and-exclusions",
+      "heading": "2. Professional fees, contingency rules and mandatory exclusions",
+      "body_html": "<p>Treat professional fees and contingency as structural budget lines rather than extras to raid for nicer fittings:</p><ul><li><strong>Architect or architectural technician (8 to 12% of works):</strong> Measured survey verification, layout development, Building Regulations or permit packs and tender specifications, subject to a minimum fee floor on smaller jobs.</li><li><strong>Structural engineer:</strong> Triggered whenever removing a load-bearing wall, widening an opening or replacing a glazed conservatory roof with an insulated solid roof.</li><li><strong>Building Control or municipal permits:</strong> Statutory plan checks, staged inspections and the completion certificate needed for sales or remortgaging.</li><li><strong>Contingency reserve (10%, 15% or 20%):</strong> Hold 10% for modern cosmetic refreshes, 15% for standard kitchen-diners and bathrooms, and 20% for older period or structural works where opening up fabric reveals hidden surprises.</li></ul><p>Every Room by Room report also lists seven explicit <strong>standard exclusions</strong>: licensed asbestos removal, underpinning or foundation works, major roof failure, Party Wall awards, temporary decant housing, incoming utility mains upgrades, and heritage or ecology reports.</p><figure><img src=\"{{root}}assets/ryecroft/pack-review.jpg\" width=\"900\" height=\"490\" loading=\"lazy\" alt=\"Structured renovation review pack listing verified dimensions, assumptions and open survey checks\"><figcaption>Pairing a transparent allowance sheet with your occupied floor plan lets three builders price the exact same scope.</figcaption></figure>"
+    },
+    {
+      "id": "cli-mcp-budget-workflow",
+      "heading": "3. Generate multi-market allowance charts via CLI, MCP or the live browser tool",
+      "body_html": "<p>Test scenarios interactively right now in the <a href=\"{{root}}playground/index.html#budget-estimator\">Renovation Budget &amp; Trade Allowance Calculator</a>, or let your coding agent run the built-in <code>estimate_renovation_budget</code> MCP tool (one of 17 tools in the zero-dependency Room by Room MCP server) directly against your house project or <code>house_spec.json</code>:</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"bud-cli-1\">Copy</button><pre><code id=\"bud-cli-1\"># Calculate a UK mid-range ground-floor allowance and export a ranged SVG chart\npython -m room_by_room.cli budget --market UK --tier mid_range --kitchen-m2 18 --beam-span-m 2.8 --conservatory-m2 14 --decorate-m2 45 --contingency 15 --svg ./budget-uk.svg\n\n# Compare the same scope in a US metro market at Economy vs Bespoke specification\npython -m room_by_room.cli budget --market US --tier economy --kitchen-m2 18 --beam-span-m 2.8 --decorate-m2 45\npython -m room_by_room.cli budget --market US --tier bespoke --kitchen-m2 18 --beam-span-m 2.8 --decorate-m2 45</code></pre></div><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Multi-Option Renovation Budget Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"bud-prompt-1\">Copy</button><blockquote id=\"bud-prompt-1\">Call estimate_renovation_budget for our ground-floor project (18 m2 kitchen with island and appliances, 2.8 m load-bearing wall removal, 45 m2 rewire, plastering and engineered oak flooring). Compare Economy, Mid-Range and Bespoke tiers with 15% contingency, professional fees included, and local VAT or sales tax. Export budget-mid.svg, list every standard exclusion clearly, and draft a one-page like-for-like tender scope we can send to three builders.</blockquote></div>"
+    }
+  ],
+  "checklist": [
+    "Every active room and work package measured in square metres or beam span metres from verified plans",
+    "Specification tier (Economy, Mid-Range or Bespoke) matched honestly to chosen cabinetry, stone and sanitaryware",
+    "Architect, structural engineer and Building Control or permit fees explicitly funded outside contractor works",
+    "Contingency reserve ring-fenced at 10% (low risk), 15% (standard) or 20% (period / structural opening)",
+    "Regional VAT, GST, HST or US materials sales tax included in the headline total before financing decisions",
+    "Standard exclusions (asbestos, underpinning, Party Wall, mains upgrades, decant housing) documented for tender comparison"
+  ],
+  "faqs": [
+    {
+      "q": "Are Room by Room budget calculator figures fixed builder quotes?",
+      "a": "No. Every number is a dated (2026-12) planning-stage allowance designed to test affordability and compare options early. Contractor pricing varies with postcode labour rates, site access, structural discoveries and detailed finish schedules, so always obtain at least three itemised written tenders before signing a contract."
+    },
+    {
+      "q": "Should contingency be calculated before or after VAT?",
+      "a": "In VAT and GST markets (UK, EU, CA, AU), compute your 10 to 20% contingency on the net construction works plus professional fees, and then apply VAT or GST to the combined net total. If you spend contingency on unforeseen builder extras, those extras will also attract VAT."
+    },
+    {
+      "q": "Why does US sales tax look lower than UK or EU VAT in the calculator?",
+      "a": "In the UK and most EU countries, 20% VAT applies to both labour and materials on standard residential renovations. In most US states, residential contracting labour is untaxed while materials and fixtures carry state and local sales tax, so Room by Room applies the default 8% rate to the estimated 45% materials share plus loose furnishings."
+    },
+    {
+      "q": "Can I price directly from a compiled house_spec.json?",
+      "a": "Yes. Pass your house_spec object directly into the estimate_renovation_budget MCP tool or Python API and Room by Room automatically infers kitchen, bathroom, conservatory, rewire, plastering, flooring and scheduled furniture allowances from your modelled rooms."
+    }
+  ],
+  "related": ["handover", "structural-wall-removal", "room-ergonomics-and-code-clearances"]
+}

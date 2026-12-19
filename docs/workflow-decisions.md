@@ -160,7 +160,7 @@ Use this guide beside the [full workflow diagram](workflow.svg) or the [quick re
 
 | Route | What happens |
 | --- | --- |
-| Tools | Renovation Pack connects affected rooms, shared routes, quotes, orders and budget. Python tender comparisons and a shopping workbook reconcile quantities, exclusions and allowances. |
+| Tools | Renovation Pack connects affected rooms, shared routes, quotes, orders and budget. Use `room-by-room budget` for dated UK/US/EU/CA/AU planning allowances and `room-by-room audit` for ergonomic clearance checks. Python tender comparisons and a shopping workbook reconcile quantities, exclusions and allowances. |
 | Check | Track shared structure, services, consent, surveys, costs and occupancy on the dashboard. Use the same revision for tender comparisons. Reconcile VAT, exclusions, provisional sums, delivery, substitutions and reserve. Check access, cooking, WC, washing and heat in each affected phase. |
 | Next review or output | Priced package / Occupied works |
 | Return destinations | Whole house / Proposed CAD / Consent |

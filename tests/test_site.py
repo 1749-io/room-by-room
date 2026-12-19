@@ -234,11 +234,12 @@ class SiteBuildTests(unittest.TestCase):
 
         # Compiled 3D Gallery models: every examples/parametric-demo/*.json spec compiled with all deliverables
         spec_slugs = [p.stem for p in build_site._discover_parametric_specs()]
-        self.assertGreaterEqual(len(spec_slugs), 3)
+        self.assertEqual(len(spec_slugs), 6)
         for slug in spec_slugs:
             for fname in (
                 "house_spec.json",
                 "plan.svg",
+                "ergonomics.svg",
                 "viewer_3d.html",
                 "scene.gltf",
                 "build_freecad.py",
@@ -247,6 +248,8 @@ class SiteBuildTests(unittest.TestCase):
             ):
                 fpath = self.site_dir / "3d-gallery" / slug / fname
                 self.assertTrue(fpath.is_file(), f"Missing 3D Gallery deliverable: 3d-gallery/{slug}/{fname}")
+
+        self.assertTrue((self.site_dir / "assets" / "budget-example.svg").is_file())
 
     def test_seo_metadata_uniqueness_and_json_ld(self) -> None:
         titles: dict[str, str] = {}
@@ -302,8 +305,8 @@ class SiteBuildTests(unittest.TestCase):
                 self.assertTrue({"Article", "BreadcrumbList"}.issubset(types), f"{rel}: {types}")
 
     def test_sitemap_contains_exact_canonical_pages(self) -> None:
-        self.assertEqual(len(build_site.GUIDE_ORDER), 15)
-        self.assertEqual(len(CANONICAL_REL_PATHS), 22)
+        self.assertEqual(len(build_site.GUIDE_ORDER), 17)
+        self.assertEqual(len(CANONICAL_REL_PATHS), 24)
         tree = ET.parse(self.site_dir / "sitemap.xml")
         ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
         locs = [el.text for el in tree.findall("sm:url/sm:loc", ns)]
@@ -351,13 +354,26 @@ class SiteBuildTests(unittest.TestCase):
                     )
 
     def test_guides_have_substantive_depth_and_zero_em_dashes(self) -> None:
+        wave3_guides = {
+            "home-renovation-budget-and-contingency",
+            "room-ergonomics-and-code-clearances",
+        }
         for slug in build_site.GUIDE_ORDER:
             g_file = self.site_dir / "guides" / f"{slug}.html"
             words = re.findall(r"[A-Za-z0-9]+", " ".join(self.parsed_pages[g_file].text_parts))
             self.assertGreaterEqual(len(words), 700, f"Guide {slug} is unexpectedly short ({len(words)} words)")
+            if slug in wave3_guides:
+                self.assertGreaterEqual(len(words), 950, f"Wave 3 guide {slug} below 950 words ({len(words)})")
+                self.assertLessEqual(len(words), 1500, f"Wave 3 guide {slug} above 1,500 words ({len(words)})")
 
-        # Enforce zero em dashes across all generated HTML/CSS/JS and owned source files
-        for out_file in list(self.site_dir.rglob("*.html")) + list(self.site_dir.rglob("*.css")) + list(self.site_dir.rglob("*.js")):
+        # Enforce zero em dashes across all generated HTML/CSS/JS/SVG and owned source files
+        generated_text_files = (
+            list(self.site_dir.rglob("*.html"))
+            + list(self.site_dir.rglob("*.css"))
+            + list(self.site_dir.rglob("*.js"))
+            + list(self.site_dir.rglob("*.svg"))
+        )
+        for out_file in generated_text_files:
             if out_file.name == "_worker.js":
                 continue
             text = out_file.read_text(encoding="utf-8")
@@ -403,6 +419,8 @@ class SiteBuildTests(unittest.TestCase):
                         "/guides/",
                         "/guides/start.html",
                         "/guides/us-imperial-renovation-workflow.html",
+                        "/guides/home-renovation-budget-and-contingency.html",
+                        "/guides/room-ergonomics-and-code-clearances.html",
                     )
 
                     # Block external font/video network calls during offline unit test verification
@@ -440,6 +458,8 @@ class SiteBuildTests(unittest.TestCase):
                     ctx = browser.new_context(viewport={"width": 1280, "height": 860})
                     page = ctx.new_page()
                     page.route("**/*", route_filter)
+                    interactive_errors: list[str] = []
+                    page.on("pageerror", lambda err: interactive_errors.append(str(err)))
 
                     # 1. Homepage 3-stage widget & quickstart tabs
                     page.goto(base + "/", wait_until="networkidle")
@@ -493,7 +513,30 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertIn("ksi", page.locator("#bm-out-stress").inner_text())
                     self.assertIn("kips", page.locator("#bm-out-reaction").inner_text())
 
-                    # 3. Live Interactive 3D Gallery switcher (3D iframe + 2D SVG + downloads)
+                    # 2E. Tool 4: Multi-Market Renovation Budget & Allowance Calculator (#budget-estimator)
+                    page.goto(base + "/playground/#budget-estimator", wait_until="networkidle")
+                    uk_mid_text = page.locator("#bg-out-mid").inner_text().strip()
+                    self.assertTrue(uk_mid_text.startswith("£"), f"Expected GBP £ symbol, got {uk_mid_text}")
+                    page.select_option("#bg-market", "US")
+                    us_mid_text = page.locator("#bg-out-mid").inner_text().strip()
+                    self.assertTrue(us_mid_text.startswith("$"), f"Expected USD $ symbol, got {us_mid_text}")
+                    self.assertIn("Planning allowance only", page.locator("#budget-estimator").inner_text())
+
+                    def _parse_money(raw: str) -> int:
+                        digits = re.sub(r"[^0-9]", "", raw)
+                        return int(digits)
+
+                    page.select_option("#bg-tier", "economy")
+                    econ_mid = _parse_money(page.locator("#bg-out-mid").inner_text())
+                    page.select_option("#bg-tier", "mid_range")
+                    mid_tier_mid = _parse_money(page.locator("#bg-out-mid").inner_text())
+                    page.select_option("#bg-tier", "bespoke")
+                    bespoke_mid = _parse_money(page.locator("#bg-out-mid").inner_text())
+                    self.assertGreater(mid_tier_mid, econ_mid, "Mid-range tier should exceed economy tier")
+                    self.assertGreater(bespoke_mid, mid_tier_mid, "Bespoke tier should exceed mid-range tier")
+                    self.assertIn("estimate_renovation_budget", page.locator("#bg-brief-out").inner_text())
+
+                    # 3. Live Interactive 3D Gallery switcher (3D iframe + 2D SVG + Ergonomics scorecard & downloads)
                     page.goto(base + "/3d-gallery/", wait_until="networkidle")
                     self.assertIn("Maple Cottage", page.locator("#gal-title").inner_text())
                     self.assertTrue(page.locator("#gallery-3d-frame").get_attribute("src").endswith("maple-cottage/viewer_3d.html"))
@@ -508,6 +551,23 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertFalse(page.locator("#gal-panel-2d").is_hidden())
                     self.assertTrue(page.locator("#gallery-2d-img").get_attribute("src").endswith("brooklyn-brownstone/plan.svg"))
 
+                    # 3B. Accessible Bathroom (100 / 100 livability score + Ergonomics tab + ergonomics.svg download)
+                    page.click('.gallery-pill[data-gallery-pick="accessible-bathroom"]')
+                    self.assertEqual(page.locator("#gal-kpi-livability").inner_text().strip(), "100 / 100")
+                    page.click("#gal-tab-ergo")
+                    self.assertFalse(page.locator("#gal-panel-ergo").is_hidden())
+                    self.assertTrue(page.locator("#gallery-ergo-img").get_attribute("src").endswith("accessible-bathroom/ergonomics.svg"))
+                    self.assertTrue(page.locator("#gal-dl-ergo").get_attribute("href").endswith("accessible-bathroom/ergonomics.svg"))
+                    self.assertIn("1,961 mm", page.locator("#gal-ergo-findings").inner_text())
+
+                    # 3C. Willow Terrace (92 / 100 livability score + glazing thermal advisory)
+                    page.click('.gallery-pill[data-gallery-pick="willow-terrace"]')
+                    self.assertEqual(page.locator("#gal-kpi-livability").inner_text().strip(), "92 / 100")
+                    self.assertTrue(page.locator("#gallery-ergo-img").get_attribute("src").endswith("willow-terrace/ergonomics.svg"))
+                    willow_findings = page.locator("#gal-ergo-findings").inner_text()
+                    self.assertIn("Glazing ratio", willow_findings)
+                    self.assertIn("70.9%", willow_findings)
+
                     # 4. Orchard Fold 8,760-hour explorer
                     page.goto(base + "/case-studies/orchard-fold/", wait_until="networkidle")
                     page.click('[data-case-key="Original"]')
@@ -517,16 +577,17 @@ class SiteBuildTests(unittest.TestCase):
                     self.assertEqual(page.locator("[data-kpi-peak]").inner_text(), "25.0 °C")
                     self.assertEqual(page.locator('[data-season-val="Summer"]').inner_text(), "100.0%")
 
-                    # 5. Guides search filter across all 15 guides
+                    # 5. Guides search filter across all 17 guides
                     page.goto(base + "/guides/", wait_until="networkidle")
-                    self.assertIn("Showing 15 of 15", page.locator("[data-guide-count]").inner_text())
+                    self.assertIn("Showing 17 of 17", page.locator("[data-guide-count]").inner_text())
                     page.fill("[data-guide-search]", "EnergyPlus")
-                    self.assertNotIn("Showing 15", page.locator("[data-guide-count]").inner_text())
+                    self.assertNotIn("Showing 17", page.locator("[data-guide-count]").inner_text())
 
                     # 6. Legacy redirect preserving hash
                     page.goto(base + "/library.html#downloads", wait_until="networkidle")
                     self.assertTrue(page.url.endswith("/case-studies/alder-cottage/#downloads"), page.url)
 
+                    self.assertEqual(interactive_errors, [], f"Uncaught JS errors during interactive checks: {interactive_errors}")
                     ctx.close()
                 finally:
                     browser.close()

@@ -392,26 +392,37 @@
 
     var titleEl = document.getElementById("gal-title");
     var basisEl = document.getElementById("gal-basis");
+    var scoreBadge = document.getElementById("gal-score-badge");
+    var kpiLivability = document.getElementById("gal-kpi-livability");
+    var kpiLivabilityMeta = document.getElementById("gal-kpi-livability-meta");
     var kpiArea = document.getElementById("gal-kpi-area");
     var kpiCost = document.getElementById("gal-kpi-cost");
     var kpiRooms = document.getElementById("gal-kpi-rooms");
     var kpiRoute = document.getElementById("gal-kpi-route");
     var marketPill = document.getElementById("gal-market-pill");
     var routesList = document.getElementById("gal-routes-list");
+    var ergoCounts = document.getElementById("gal-ergo-counts");
+    var ergoFindings = document.getElementById("gal-ergo-findings");
+    var ergoCaveat = document.getElementById("gal-ergo-caveat");
     var iframeEl = document.getElementById("gallery-3d-frame");
     var svgImg = document.getElementById("gallery-2d-img");
+    var ergoImg = document.getElementById("gallery-ergo-img");
     var open3d = document.getElementById("gal-open-3d");
     var open2d = document.getElementById("gal-open-2d");
+    var openErgo = document.getElementById("gal-open-ergo");
     var dlSpec = document.getElementById("gal-dl-spec");
     var dlSvg = document.getElementById("gal-dl-svg");
+    var dlErgo = document.getElementById("gal-dl-ergo");
     var dlGltf = document.getElementById("gal-dl-gltf");
     var dlFreecad = document.getElementById("gal-dl-freecad");
     var dlBlender = document.getElementById("gal-dl-blender");
 
     var tab3d = document.getElementById("gal-tab-3d");
     var tab2d = document.getElementById("gal-tab-2d");
+    var tabErgo = document.getElementById("gal-tab-ergo");
     var panel3d = document.getElementById("gal-panel-3d");
     var panel2d = document.getElementById("gal-panel-2d");
+    var panelErgo = document.getElementById("gal-panel-ergo");
 
     var pills = Array.prototype.slice.call(document.querySelectorAll("[data-gallery-pick]"));
 
@@ -424,17 +435,22 @@
     }
 
     function setView(mode) {
-      var is3d = mode !== "2d";
-      if (tab3d) {
-        tab3d.classList.toggle("is-active", is3d);
-        tab3d.setAttribute("aria-selected", String(is3d));
-      }
-      if (tab2d) {
-        tab2d.classList.toggle("is-active", !is3d);
-        tab2d.setAttribute("aria-selected", String(!is3d));
-      }
-      if (panel3d) panel3d.hidden = !is3d;
-      if (panel2d) panel2d.hidden = is3d;
+      var target = mode === "2d" || mode === "ergo" ? mode : "3d";
+      var mapping = [
+        { key: "3d", tab: tab3d, panel: panel3d },
+        { key: "2d", tab: tab2d, panel: panel2d },
+        { key: "ergo", tab: tabErgo, panel: panelErgo }
+      ];
+      mapping.forEach(function (entry) {
+        var active = entry.key === target;
+        if (entry.tab) {
+          entry.tab.classList.toggle("is-active", active);
+          entry.tab.setAttribute("aria-selected", String(active));
+        }
+        if (entry.panel) {
+          entry.panel.hidden = !active;
+        }
+      });
     }
 
     if (tab3d) {
@@ -442,6 +458,15 @@
     }
     if (tab2d) {
       tab2d.addEventListener("click", function () { setView("2d"); });
+    }
+    if (tabErgo) {
+      tabErgo.addEventListener("click", function () { setView("ergo"); });
+    }
+
+    function scorePillClass(score, failCount) {
+      if (score >= 90 && failCount === 0) return "pill-pass";
+      if (score >= 75) return "pill-warn";
+      return "pill-fail";
     }
 
     function selectModel(slug, scrollTop) {
@@ -458,6 +483,22 @@
 
       if (titleEl) titleEl.textContent = item.display_title;
       if (basisEl) basisEl.textContent = item.basis;
+      var counts = item.ergonomics_summary_counts || {};
+      var passN = Number(counts.pass || 0);
+      var advN = Number(counts.advisory || 0);
+      var failN = Number(counts.fail || 0);
+      var naN = Number(counts.not_applicable || 0);
+      var livScore = Number(item.livability_score || 0);
+      var livKpi = item.livability_kpi || (livScore + " / 100");
+      var livGrade = item.livability_grade || "";
+      if (scoreBadge) {
+        scoreBadge.textContent = "Livability: " + livKpi + (livGrade ? " · " + livGrade : "");
+        scoreBadge.className = "pill " + scorePillClass(livScore, failN);
+      }
+      if (kpiLivability) kpiLivability.textContent = livKpi;
+      if (kpiLivabilityMeta) {
+        kpiLivabilityMeta.textContent = "Livability score · " + livGrade + " (" + passN + " pass, " + advN + " advisory, " + failN + " fail)";
+      }
       if (kpiArea) kpiArea.textContent = item.total_area_formatted;
       if (kpiCost) kpiCost.textContent = item.total_cost_formatted;
       if (kpiRooms) kpiRooms.textContent = item.rooms_summary;
@@ -472,13 +513,59 @@
         svgImg.src = slug + "/plan.svg";
         svgImg.alt = "Dimensioned 2D architectural SVG floor plan for " + item.display_title;
       }
+      if (ergoImg) {
+        ergoImg.src = slug + "/ergonomics.svg";
+        ergoImg.alt = "Automated ergonomic and code pre-check scorecard SVG for " + item.display_title;
+      }
       if (open3d) open3d.href = slug + "/viewer_3d.html";
       if (open2d) open2d.href = slug + "/plan.svg";
+      if (openErgo) openErgo.href = slug + "/ergonomics.svg";
       if (dlSpec) dlSpec.href = slug + "/house_spec.json";
       if (dlSvg) dlSvg.href = slug + "/plan.svg";
+      if (dlErgo) dlErgo.href = slug + "/ergonomics.svg";
       if (dlGltf) dlGltf.href = slug + "/scene.gltf";
       if (dlFreecad) dlFreecad.href = slug + "/build_freecad.py";
       if (dlBlender) dlBlender.href = slug + "/build_blender.py";
+
+      if (ergoCounts) {
+        ergoCounts.innerHTML =
+          '<span class="pill pill-pass">' + passN + " Pass</span>" +
+          '<span class="pill pill-warn">' + advN + " Advisory</span>" +
+          '<span class="pill pill-fail">' + failN + " Fail</span>" +
+          '<span class="pill">' + naN + " N/A</span>";
+      }
+      if (ergoCaveat && item.ergonomics_caveat) {
+        ergoCaveat.textContent = item.ergonomics_caveat;
+      }
+      if (ergoFindings) {
+        var checks = item.ergonomics_checks || [];
+        if (!checks.length) {
+          ergoFindings.innerHTML = '<div class="verdict-row"><span>No active ergonomic checks triggered</span><span class="pill">INFO</span></div>';
+        } else {
+          ergoFindings.innerHTML = checks.map(function (chk) {
+            var st = chk.status || "pass";
+            var cls = st === "pass" ? "pill-pass" : (st === "fail" ? "pill-fail" : "pill-warn");
+            var tag = st === "pass" ? "PASS" : (st === "fail" ? "FAIL" : "ADVISORY");
+            var measFmt = chk.measured_formatted || chk.measured_value || "n/a";
+            var mmSuffix = "";
+            if (typeof chk.measured_mm === "number" && chk.measured_mm > 0 && measFmt.toLowerCase().indexOf("mm") === -1) {
+              mmSuffix = " (" + Math.round(chk.measured_mm).toLocaleString("en-GB") + " mm)";
+            }
+            return (
+              '<article class="ergo-finding-card is-' + escHtml(st) + '">' +
+              '<div class="ergo-finding-head">' +
+              '<div><strong>' + escHtml(chk.title) + '</strong>' +
+              '<div class="ergo-finding-target">Target: ' + escHtml(chk.target) + "</div></div>" +
+              '<span class="pill ' + cls + '">' + tag + "</span>" +
+              "</div>" +
+              '<div class="ergo-finding-measure">Measured: <code>' + escHtml(measFmt + mmSuffix) + "</code></div>" +
+              '<p class="ergo-finding-text">' + escHtml(chk.finding) + "</p>" +
+              '<p class="ergo-finding-rec"><strong>Recommendation:</strong> ' + escHtml(chk.recommendation) + "</p>" +
+              "</article>"
+            );
+          }).join("");
+        }
+      }
 
       if (routesList) {
         if (!item.routes || !item.routes.length) {

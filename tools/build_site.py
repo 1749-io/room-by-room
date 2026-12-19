@@ -30,7 +30,9 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
+from room_by_room.ergonomics import audit_ergonomics, render_ergonomics_svg
 from room_by_room.parametric import compile_house
+from room_by_room.pricing import estimate_renovation_budget, render_budget_svg
 
 SITE_SRC = ROOT / "site"
 BRAND_SVG = ROOT / "docs" / "brand" / "room-by-room.svg"
@@ -110,6 +112,8 @@ GUIDE_ORDER = (
     "accessible-bathroom-wetroom-planning",
     "small-studio-apartment-layout",
     "rooftop-solar-and-garden-shade",
+    "home-renovation-budget-and-contingency",
+    "room-ergonomics-and-code-clearances",
 )
 
 
@@ -467,7 +471,7 @@ def _render_guide_page(guide: dict, guides_by_slug: dict[str, dict]) -> str:
         <div class="eyebrow">Keep Reading</div>
         <h2>Related renovation guides</h2>
       </div>
-      <a class="btn btn-secondary btn-sm" href="index.html">All 15 Guides &rarr;</a>
+      <a class="btn btn-secondary btn-sm" href="index.html">All {len(guides_by_slug)} Guides &rarr;</a>
     </div>
     <div class="grid-3">{related_cards}</div>
   </div>
@@ -546,6 +550,36 @@ def _compile_gallery_models(gallery_dir: Path) -> list[dict]:
         manifest = compile_house(spec, model_out)
         shutil.copyfile(spec_path, model_out / "house_spec.json")
 
+        # Run deterministic ergonomic and building-code pre-check and write ergonomics.svg beside plan.svg
+        erg_audit = audit_ergonomics(spec)
+        (model_out / "ergonomics.svg").write_text(
+            render_ergonomics_svg(erg_audit),
+            encoding="utf-8",
+            newline="\n",
+        )
+        erg_counts = dict(erg_audit.get("summary_counts", {}))
+        erg_score = int(erg_audit.get("livability_score", 0))
+        erg_grade = str(erg_audit.get("grade", ""))
+        status_order = {"fail": 0, "advisory": 1, "pass": 2}
+        active_erg_checks = sorted(
+            [c for c in erg_audit.get("checks", []) if c.get("status") != "not_applicable"],
+            key=lambda c: status_order.get(str(c.get("status", "")), 9),
+        )
+        erg_checks_payload = [
+            {
+                "id": str(c.get("id", "")),
+                "title": str(c.get("title", "")),
+                "status": str(c.get("status", "")),
+                "measured_mm": c.get("measured_mm"),
+                "measured_value": str(c.get("measured_value", "")),
+                "measured_formatted": str(c.get("measured_formatted", "")),
+                "target": str(c.get("target", "")),
+                "finding": str(c.get("finding", "")),
+                "recommendation": str(c.get("recommendation", "")),
+            }
+            for c in active_erg_checks
+        ]
+
         # Mark embedded iframe viewer_3d.html as noindex so search engines index /3d-gallery/ itself
         viewer_file = model_out / "viewer_3d.html"
         viewer_html = viewer_file.read_text(encoding="utf-8")
@@ -608,6 +642,12 @@ def _compile_gallery_models(gallery_dir: Path) -> list[dict]:
                 "rooms_summary": f"{room_count} {'room' if room_count == 1 else 'rooms'} · {item_count} items",
                 "strictest_status": strictest_status,
                 "route_kpi": route_kpi,
+                "livability_score": erg_score,
+                "livability_grade": erg_grade,
+                "livability_kpi": f"{erg_score} / 100",
+                "ergonomics_summary_counts": erg_counts,
+                "ergonomics_caveat": str(erg_audit.get("caveat", "")),
+                "ergonomics_checks": erg_checks_payload,
                 "routes": [
                     {
                         "id": r.get("id", ""),
@@ -622,6 +662,51 @@ def _compile_gallery_models(gallery_dir: Path) -> list[dict]:
             }
         )
     return items
+
+
+def _livability_pill_class(score: int, fail_count: int) -> str:
+    if score >= 90 and fail_count == 0:
+        return "pill-pass"
+    if score >= 75:
+        return "pill-warn"
+    return "pill-fail"
+
+
+def _render_gallery_ergonomics_counts(counts: dict[str, int]) -> str:
+    return (
+        f'<span class="pill pill-pass">{int(counts.get("pass", 0))} Pass</span>'
+        f'<span class="pill pill-warn">{int(counts.get("advisory", 0))} Advisory</span>'
+        f'<span class="pill pill-fail">{int(counts.get("fail", 0))} Fail</span>'
+        f'<span class="pill">{int(counts.get("not_applicable", 0))} N/A</span>'
+    )
+
+
+def _render_gallery_ergonomics_findings(checks: list[dict]) -> str:
+    if not checks:
+        return '<div class="verdict-row"><span>No active ergonomic checks triggered</span><span class="pill">INFO</span></div>'
+    blocks: list[str] = []
+    for chk in checks:
+        status = str(chk.get("status", "pass"))
+        cls = "pill-pass" if status == "pass" else ("pill-fail" if status == "fail" else "pill-warn")
+        tag = "PASS" if status == "pass" else ("FAIL" if status == "fail" else "ADVISORY")
+        meas_fmt = str(chk.get("measured_formatted") or chk.get("measured_value") or "n/a")
+        meas_mm = chk.get("measured_mm")
+        mm_suffix = ""
+        if isinstance(meas_mm, (int, float)) and meas_mm > 0 and "mm" not in meas_fmt.lower():
+            mm_suffix = f" ({round(meas_mm):,} mm)"
+        blocks.append(
+            f'<article class="ergo-finding-card is-{escape(status)}">'
+            '<div class="ergo-finding-head">'
+            f'<div><strong>{escape(str(chk.get("title", "")))}</strong>'
+            f'<div class="ergo-finding-target">Target: {escape(str(chk.get("target", "")))}</div></div>'
+            f'<span class="pill {cls}">{tag}</span>'
+            "</div>"
+            f'<div class="ergo-finding-measure">Measured: <code>{escape(meas_fmt)}{escape(mm_suffix)}</code></div>'
+            f'<p class="ergo-finding-text">{escape(str(chk.get("finding", "")))}</p>'
+            f'<p class="ergo-finding-rec"><strong>Recommendation:</strong> {escape(str(chk.get("recommendation", "")))}</p>'
+            "</article>"
+        )
+    return "".join(blocks)
 
 
 def _render_gallery_route_cards(routes: list[dict]) -> str:
@@ -664,6 +749,9 @@ def _build_gallery_card(item: dict, *, on_home: bool = False) -> str:
             f'<a href="{escape(slug)}/viewer_3d.html" target="_blank" rel="noopener">Fullscreen &nearr;</a>'
         )
     card_id = "" if on_home else f' id="{escape(slug)}"'
+    erg_score = int(item.get("livability_score", 0))
+    erg_fails = int(item.get("ergonomics_summary_counts", {}).get("fail", 0))
+    erg_cls = _livability_pill_class(erg_score, erg_fails)
     return (
         f'<article class="card"{card_id}>'
         '<div class="card-media contain">'
@@ -673,7 +761,9 @@ def _build_gallery_card(item: dict, *, on_home: bool = False) -> str:
         '<div class="card-body">'
         f'<div class="card-stat">{escape(item["total_area_formatted"])} · {escape(item["total_cost_formatted"])}</div>'
         f'<h3>{escape(item["pill_label"])}</h3>'
-        f'<p>{escape(item["option_name"])}. <span class="pill {pill_cls}" style="margin-top:0.35rem;">{escape(item["route_kpi"])}</span></p>'
+        f'<p>{escape(item["option_name"])}. '
+        f'<span class="pill {erg_cls}" style="margin-top:0.35rem;">Livability {escape(item["livability_kpi"])}</span> '
+        f'<span class="pill {pill_cls}" style="margin-top:0.35rem;">{escape(item["route_kpi"])}</span></p>'
         f'<div class="card-footer">{action}</div>'
         "</div></article>"
     )
@@ -774,8 +864,30 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         if not gallery_items:
             raise ValueError(f"No parametric demo specs found in {PARAMETRIC_DEMO_DIR}")
 
-        # 6. Generate 1200x630 Open Graph card
+        # 6. Generate 1200x630 Open Graph card & illustrated budget breakdown SVG for guides
         generate_og_card(stage / "og-card.png")
+        sample_budget_report = estimate_renovation_budget(
+            {
+                "project_name": "Willow Terrace Ground-Floor Refit",
+                "market": "UK",
+                "tier": "mid_range",
+                "contingency_pct": 15.0,
+                "include_professional_fees": True,
+                "packages": {
+                    "kitchen_refit": {"area_m2": 18.0, "include_island": True, "include_appliances": True},
+                    "structural_opening": {"span_m": 2.8, "load_bearing": True},
+                    "conservatory_upgrade": {"area_m2": 14.0, "insulated_roof": True, "low_g_glazing": True},
+                    "rewire_and_lighting": {"area_m2": 45.0},
+                    "plaster_and_decorate": {"area_m2": 45.0},
+                    "flooring": {"area_m2": 32.0, "material": "engineered_oak"},
+                },
+            }
+        )
+        (assets_dir / "budget-example.svg").write_text(
+            render_budget_svg(sample_budget_report),
+            encoding="utf-8",
+            newline="\n",
+        )
 
         # 7. Prepare dynamic HTML fragments
         home_guides_html = "\n".join(_build_guide_card(g, href_prefix="guides/") for g in guides)
@@ -905,6 +1017,18 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
                 "</div></div>"
             )
 
+        gallery_initial_counts = gallery_initial["ergonomics_summary_counts"]
+        gallery_initial_score_cls = _livability_pill_class(
+            int(gallery_initial["livability_score"]),
+            int(gallery_initial_counts.get("fail", 0)),
+        )
+        gallery_initial_livability_meta = (
+            f'Livability score · {gallery_initial["livability_grade"]} '
+            f'({int(gallery_initial_counts.get("pass", 0))} pass, '
+            f'{int(gallery_initial_counts.get("advisory", 0))} advisory, '
+            f'{int(gallery_initial_counts.get("fail", 0))} fail)'
+        )
+
         gallery_raw = (SITE_SRC / "pages" / "gallery_3d.html").read_text(encoding="utf-8-sig")
         gallery_content = (
             gallery_raw
@@ -918,8 +1042,15 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             .replace("{{gallery_initial_cost}}", escape(gallery_initial["total_cost_formatted"]))
             .replace("{{gallery_initial_rooms}}", escape(gallery_initial["rooms_summary"]))
             .replace("{{gallery_initial_route_kpi}}", escape(gallery_initial["route_kpi"]))
+            .replace("{{gallery_initial_livability_kpi}}", escape(gallery_initial["livability_kpi"]))
+            .replace("{{gallery_initial_livability_grade}}", escape(gallery_initial["livability_grade"]))
+            .replace("{{gallery_initial_livability_meta}}", escape(gallery_initial_livability_meta))
+            .replace("{{gallery_initial_score_cls}}", gallery_initial_score_cls)
             .replace("{{gallery_initial_market}}", escape(gallery_initial["market_badge"]))
             .replace("{{gallery_initial_routes_html}}", _render_gallery_route_cards(gallery_initial["routes"]))
+            .replace("{{gallery_initial_ergo_counts_html}}", _render_gallery_ergonomics_counts(gallery_initial_counts))
+            .replace("{{gallery_initial_ergo_findings_html}}", _render_gallery_ergonomics_findings(gallery_initial["ergonomics_checks"]))
+            .replace("{{gallery_initial_ergo_caveat}}", escape(gallery_initial["ergonomics_caveat"]))
             .replace("{{gallery_cards_html}}", gallery_cards_html)
             .replace("{{gallery_manifest_json}}", json.dumps(gallery_items, ensure_ascii=False).replace("</", "<\\/"))
         )
@@ -934,7 +1065,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
                     "applicationCategory": "DesignApplication",
                     "operatingSystem": "Any web browser",
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
-                    "description": "Orbit compiled parametric 3D house and room models, inspect live Shapely route clearance KPIs, view dimensioned 2D SVG plans and download glTF 2.0, FreeCAD and Blender builders.",
+                    "description": "Orbit compiled parametric 3D house and room models, inspect live ergonomic livability scorecards and Shapely route clearance KPIs, view dimensioned 2D SVG plans and download ergonomics.svg, glTF 2.0, FreeCAD and Blender builders.",
                 },
                 {
                     "@type": "ItemList",
@@ -954,8 +1085,8 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         (gallery_dir / "index.html").write_text(
             _render_base(
                 template,
-                title="Interactive 3D Architectural Gallery & Parametric Floor Plans | Room by Room",
-                description="Orbit live compiled 3D house and room models in Metric or Imperial, compare Shapely route clearance scores (617 mm to 1,064 mm), and download glTF, SVG, FreeCAD and Blender scripts.",
+                title="Interactive 3D Architectural Gallery & Ergonomic Scorecards | Room by Room",
+                description="Orbit live compiled 3D house and room models in Metric or Imperial, inspect automated ergonomic livability scorecards (78 to 100 / 100) and Shapely routes, and download ergonomics.svg, glTF, FreeCAD and Blender scripts.",
                 canonical_url=gallery_url,
                 og_image=og_image,
                 root_prefix="../",
@@ -977,12 +1108,12 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             "@graph": [
                 {
                     "@type": "WebApplication",
-                    "name": "Room by Room Clearance Sandbox, Floor Plan Tracer & Beam Estimator",
+                    "name": "Room by Room Clearance Sandbox, Floor Plan Tracer, Beam & Budget Estimator",
                     "url": pg_url,
                     "applicationCategory": "DesignApplication",
                     "operatingSystem": "Any web browser",
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
-                    "description": "Interactive zero-upload browser toolkit: drag furniture and a 1,500 mm turning circle, calibrate and trace Rightmove or Zillow floor plans into house_spec.json, generate AI prompts and estimate trial steel beam deflection.",
+                    "description": "Interactive zero-upload browser toolkit: drag furniture and a 1,500 mm turning circle, calibrate and trace Rightmove or Zillow floor plans into house_spec.json, generate AI prompts, estimate trial steel beam deflection and calculate multi-market UK/US/EU/CA/AU renovation budget allowances.",
                 },
                 _breadcrumbs_ld(base, [("Home", ""), ("Playground", "playground/")]),
             ],
@@ -990,8 +1121,8 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         (pg_dir / "index.html").write_text(
             _render_base(
                 template,
-                title="Interactive Floor Plan Tracer, Clearance Sandbox & Beam Calculator | Room by Room",
-                description="Trace any PNG/JPG floor plan privately in your browser, drag furniture and a 1,500 mm turning circle, estimate UK UB and US W-shape trial beam deflection and generate AI renovation prompts.",
+                title="Interactive Floor Plan Tracer, Clearance Sandbox, Beam & Budget Calculator | Room by Room",
+                description="Trace any PNG/JPG floor plan privately in your browser, drag furniture and a 1,500 mm turning circle, estimate UK UB and US W-shape trial beam deflection and calculate multi-market UK, US, EU, CA and AU renovation budget allowances.",
                 canonical_url=pg_url,
                 og_image=og_image,
                 root_prefix="../",
@@ -1134,7 +1265,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
                     "@type": "CollectionPage",
                     "name": "Room by Room Renovation Planning Guides",
                     "url": guides_index_url,
-                    "description": "Fifteen deep illustrated guides covering floor-plan intake, US feet-and-inches workflows, kitchen island clearances, accessible wetrooms, studio layouts, solar LiDAR shading, wall removal and MCP setup.",
+                    "description": "Seventeen deep illustrated guides covering floor-plan intake, renovation budgets and contingencies, ergonomic clearance audits, US feet-and-inches workflows, kitchen island clearances, accessible wetrooms, studio layouts, solar LiDAR shading, wall removal and MCP setup.",
                 },
                 {
                     "@type": "ItemList",
@@ -1154,8 +1285,8 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         (guides_dir / "index.html").write_text(
             _render_base(
                 template,
-                title="15 Home Renovation & AI CAD Planning Guides | Room by Room",
-                description="Browse fifteen illustrated, step-by-step guides to planning a home renovation with AI coding agents, FreeCAD, Blender, EnergyPlus, QGIS LiDAR, PyNite and trade handover packs.",
+                title="17 Home Renovation & AI CAD Planning Guides | Room by Room",
+                description="Browse seventeen illustrated, step-by-step guides to planning a home renovation with AI coding agents, ergonomic clearance audits, multi-market budgets, FreeCAD, Blender, EnergyPlus, QGIS LiDAR, PyNite and trade handover packs.",
                 canonical_url=guides_index_url,
                 og_image=og_image,
                 root_prefix="../",
@@ -1234,7 +1365,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             _render_base(
                 template,
                 title="Page Not Found | Room by Room",
-                description="The requested Room by Room page could not be found. Return to the homepage, interactive 3D gallery, live clearance playground, worked case studies or fifteen renovation guides.",
+                description="The requested Room by Room page could not be found. Return to the homepage, interactive 3D gallery, live clearance playground, worked case studies or seventeen renovation guides.",
                 canonical_url=base + "404.html",
                 og_image=og_image,
                 root_prefix="",

@@ -1,0 +1,84 @@
+{
+  "slug": "room-ergonomics-and-code-clearances",
+  "title": "Room Ergonomics and Clearance Audit: Kitchen Work Triangles, Island Aisles, Door Widths and Glazing Ratios",
+  "meta_title": "Room Ergonomics & Clearance Audit Guide (10 Checks) | Room by Room",
+  "description": "Audit any floor plan in millimetres across 10 ergonomic and building-code pre-checks: furniture clashes, door clear widths, swings, kitchen work triangles, island aisles, WC turning circles and glazing ratios.",
+  "category": "Engineering",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/photo-dining.jpg",
+  "hero_alt": "Verified open-plan dining room with six chairs, clear circulation routes and balanced natural daylight",
+  "hero_caption": "A room only feels calm and generous in daily life when door swings, pulled-back chairs, kitchen aisles and solar glazing ratios all pass measured millimetre checks.",
+  "summary": "Catch furniture collisions, tight kitchen islands, narrow doorways, cramped dining chairs and overheating glass extensions automatically before drawing tender plans. Learn how Room by Room's 10-check ergonomic pre-checker scores every floor plan from 0 to 100 and generates publication-grade SVG scorecards.",
+  "howto_total_time": "PT25M",
+  "howto_steps": [
+    {
+      "name": "Encode finished room walls, doors, windows and floor-standing furniture",
+      "text": "Record exact interior room polygons, door widths and swing directions, window heights and widths, and full furniture footprints in a declarative house_spec.json file."
+    },
+    {
+      "name": "Run the automated 10-check ergonomic audit before visual rendering",
+      "text": "Execute python -m room_by_room.cli audit house_spec.json --svg ergonomics.svg (or invoke the audit_ergonomics MCP tool) to evaluate every active check deterministically."
+    },
+    {
+      "name": "Resolve hard FAIL collisions and clearance pinches first",
+      "text": "Fix any floor-standing overlaps, door swing clashes, sub-762 mm doorways, sub-1,050 mm kitchen aisles, tight chair pull-backs (< 750 mm) or cramped WC clearances before styling finishes."
+    },
+    {
+      "name": "Review ADVISORY accessibility and high-glazing thermal triggers",
+      "text": "Check whether 838 mm doors should widen to 850 mm+ for step-free access, whether bathrooms preserve a 1,500 mm turning circle, and whether any room exceeds the 35% glazing-to-floor overheating trigger."
+    },
+    {
+      "name": "Re-audit and lock the passing scorecard alongside your CAD revision",
+      "text": "Re-run the audit after layout adjustments, inspect the updated livability score and save ergonomics.svg beside plan.svg in your revision folder."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-ergonomic-audits-matter",
+      "heading": "Why attractive 3D renders still fail daily living checks",
+      "body_html": "<p>Wide-angle listing photos and AI room filters flatter cramped layouts. A dining table can look airy in a render while trapping inner chairs 370 mm from a kitchen run, and a marble island can leave 1,030 mm of aisle that jams once a dishwasher drops open. Fixing 100 mm of missing clearance after build costs thousands.</p><p>Room by Room runs <code>room_by_room.ergonomics.audit_ergonomics</code>: a deterministic geometry auditor (Shapely with an exact pure-Python fallback) checking ten millimetre benchmarks to produce a weighted <strong>Livability Score (0 to 100)</strong> and SVG scorecard. Inspect live scorecards across all six compiled models in the <a href=\"{{root}}3d-gallery/index.html\">Interactive 3D Gallery</a>.</p>"
+    },
+    {
+      "id": "ten-ergonomic-checks",
+      "heading": "1. Complete reference table: all 10 millimetre and code pre-checks",
+      "body_html": "<p>Each check evaluates only when relevant fixtures or rooms exist in the specification (unused checks report <code>not_applicable</code> so a studio flat is never penalised for lacking a kitchen island). Active checks return <code>PASS</code>, <code>ADVISORY</code> or <code>FAIL</code> with exact measured millimetres (and feet-and-inches for Imperial projects):</p><div class=\"table-wrap\"><table><thead><tr><th>Ergonomic check</th><th>PASS target</th><th>ADVISORY / FAIL trigger</th><th>Design reference</th></tr></thead><tbody><tr><td>1. Furniture overlaps</td><td>0 floor-standing collisions</td><td>Any 2D footprint intersection &gt; 100 mm&sup2; (normal seated chair tuck permitted)</td><td>2D polygon clash check</td></tr><tr><td>2. Door clear width</td><td>&ge; 850 mm (33.5 in) accessible</td><td>762 to 849 mm advisory (habitable pass); &lt; 762 mm (30 in) fail</td><td>UK Approved Doc M / ADA / IRC</td></tr><tr><td>3. Door swing clearance</td><td>Full 90 deg sweep clear of items</td><td>Hinged door arc intersects floor-standing furniture</td><td>Sweep sector geometry</td></tr><tr><td>4. Kitchen work triangle</td><td>3.6 to 7.9 m perimeter; legs 1.2 to 2.7 m</td><td>Compact/stretched legs trigger advisory; outside perimeter fails</td><td>NKBA kitchen guidelines</td></tr><tr><td>5. Kitchen island aisle</td><td>&ge; 1,200 mm (48 in) two-cook; &ge; 1,050 mm pass</td><td>&lt; 1,050 mm (41.3 in) fails appliance and cook clearance</td><td>NKBA / Metric Handbook</td></tr><tr><td>6. Dining chair pull-back</td><td>&ge; 900 mm (36 in) behind backrest</td><td>750 to 899 mm tight advisory; &lt; 750 mm fail</td><td>Occupied seating envelope</td></tr><tr><td>7. Coffee table reach</td><td>350 to 550 mm (14 to 22 in) from sofa</td><td>&lt; 350 mm tight knee space; &gt; 550 mm awkward reach</td><td>Living room ergonomics</td></tr><tr><td>8. Bedroom &amp; wardrobe access</td><td>&ge; 600 mm (24 in) open bed sides &amp; wardrobe</td><td>&lt; 600 mm fails dressing and bed-making clearance</td><td>Habitable bedroom norms</td></tr><tr><td>9. Bathroom WC &amp; turning</td><td>WC front &ge; 600 mm, side &ge; 200 mm, 1,500 mm turn, outward door</td><td>Inward door or &lt; 1,500 mm turn advisory; WC &lt; 600/200 mm fail</td><td>Approved Doc M / ADA 60 in</td></tr><tr><td>10. Glazing ratio &amp; solar</td><td>10% to 35% glazing-to-floor area</td><td>&lt; 10% low daylight advisory; &gt; 35% triggers thermal overheating check</td><td>Daylight &amp; Part O screening</td></tr></tbody></table></div>"
+    },
+    {
+      "id": "live-gallery-scorecards",
+      "heading": "2. Real compiled scorecards: catching an overheating conservatory and proving a 100/100 wetroom",
+      "body_html": "<p>Running the same auditor across our six gallery spaces exposes practical design details plain 3D views hide:</p><ul><li><strong>Willow Terrace (92 / 100, Excellent):</strong> Zero failures, a 1,200 mm island aisle and 1,125 mm chair pull-back, yet raises an <code>ADVISORY</code> because the <strong>Garden Conservatory hits 70.9% glazing-to-floor area</strong> (above the 35% overheating threshold), prompting seasonal thermal comfort screening.</li><li><strong>Accessible Bathroom &amp; Wetroom (100 / 100, Excellent):</strong> Passes all five active checks with a 920 mm outward door, 2,710 mm WC front clearance, 540 mm side clearance and a verified <strong>1,961 mm unobstructed turning circle</strong> (well above 1,500 mm / 60 in).</li><li><strong>Brooklyn Brownstone (84 / 100, Good):</strong> Flags a <strong>1,030 mm (3 ft 4.6 in) kitchen island aisle pinch</strong> 20 mm shy of the 1,050 mm single-cook minimum.</li><li><strong>Maple Cottage Before vs Fixed (78 &rarr; 80 / 100):</strong> Moving the sideboard clears the south chairs and widens the shopping route from 617 mm to 1,064 mm, while flagging north chairs 370 mm from the kitchen run.</li></ul><figure><img src=\"{{root}}3d-gallery/willow-terrace/ergonomics.svg\" width=\"1280\" height=\"888\" loading=\"lazy\" alt=\"Compiled ergonomic audit scorecard SVG for Willow Terrace scoring 92 out of 100 with a 70.9% conservatory glazing thermal advisory\"><figcaption>Willow Terrace live scorecard (92 / 100): passes island aisles (1,200 mm) and chair pull-back (1,125 mm), while flagging the 70.9% conservatory glazing ratio.</figcaption></figure><figure><img src=\"{{root}}3d-gallery/accessible-bathroom/ergonomics.svg\" width=\"1280\" height=\"888\" loading=\"lazy\" alt=\"Compiled ergonomic audit scorecard SVG for Accessible Bathroom scoring 100 out of 100 with a 1,961 mm turning circle\"><figcaption>Accessible Bathroom live scorecard (100 / 100): outward 920 mm doorway and 1,961 mm unobstructed turning circle verified geometrically.</figcaption></figure>"
+    },
+    {
+      "id": "cli-mcp-ergonomics",
+      "heading": "3. Run the ergonomics audit via CLI or the audit_ergonomics MCP tool",
+      "body_html": "<p>Every new floor plan exported from the browser <a href=\"{{root}}playground/index.html#floor-plan-tracer\">Floor Plan Image Tracer</a> or built by your agent can be audited in under a second with zero desktop CAD installed:</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"ergo-cli-1\">Copy</button><pre><code id=\"ergo-cli-1\"># Audit a parametric house_spec JSON and export its publication-grade SVG scorecard\npython -m room_by_room.cli audit examples/parametric-demo/willow-terrace.json --svg ./willow-ergonomics.svg\npython -m room_by_room.cli audit examples/parametric-demo/accessible-bathroom.json --svg ./wetroom-ergonomics.svg</code></pre></div><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable Ergonomic Audit &amp; Fix Loop Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"ergo-prompt-1\">Copy</button><blockquote id=\"ergo-prompt-1\">Call audit_ergonomics on our current house_spec.json and save ergonomics.svg. Summarise the livability score and every FAIL or ADVISORY finding in exact millimetres. Propose minimal permitted layout moves (respecting fixed plumbing and load-bearing walls) to raise the score above 90/100, re-run compile_floorplan and audit_ergonomics to verify, and trigger physics_thermal if any room exceeds 35% glazing ratio.</blockquote></div>"
+    }
+  ],
+  "checklist": [
+    "Zero floor-standing furniture footprint overlaps verified (excluding permitted seated under-table chair tuck)",
+    "All habitable doorways at least 762 mm clear (850 mm+ targeted for step-free Part M / ADA access)",
+    "Every hinged door 90-degree sweep verified clear of cabinets, beds, armchairs and pulled-back dining chairs",
+    "Kitchen island work aisles verified at 1,050 mm+ (1,200 mm for two cooks) with balanced work triangle legs",
+    "Bathroom WC front (600 mm+), side (200 mm+), outward door safety and 1,500 mm turning circle audited",
+    "Room glazing-to-floor ratios checked against the 10% daylight floor and 35% solar overheating trigger"
+  ],
+  "faqs": [
+    {
+      "q": "Does a 100 / 100 ergonomic livability score replace Building Regulations or code sign-off?",
+      "a": "No. The audit is an advisory geometric pre-check against modelled dimensions so you catch layout clashes early. Always verify real site measurements, structural safety, fire egress and local Building Regulations, IRC or ADA compliance with qualified architects and building control professionals."
+    },
+    {
+      "q": "How does the auditor handle dining chairs tucked partially under a table?",
+      "a": "Room by Room explicitly distinguishes realistic under-table seating tuck (up to 220 mm beneath a tabletop at least 650 mm high) from genuine floor-standing furniture collisions, while still auditing the pull-back zone behind every chair backrest."
+    },
+    {
+      "q": "Why does a high glazing ratio trigger an advisory instead of an automatic pass?",
+      "a": "Rooms with window area exceeding 35% of floor area (such as glass conservatories or wrap-around extensions) face severe summer overheating and winter heat loss. The advisory acts as an early warning to run Room by Room's 8,760-hour thermal comfort screening and test low-g glazing, insulated roofs or external shading."
+    },
+    {
+      "q": "Does audit_ergonomics work without installing Shapely?",
+      "a": "Yes. When Shapely is installed it uses exact polygon clipping and negative-buffer inscribed turning circles; if Shapely is absent it automatically falls back to an exact pure-Python Sutherland-Hodgman and multi-resolution distance-field solver."
+    }
+  ],
+  "related": ["kitchen-island-and-diner-clearances", "accessible-bathroom-wetroom-planning", "home-renovation-budget-and-contingency"]
+}

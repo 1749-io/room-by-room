@@ -1854,8 +1854,141 @@ details.faq-item p {
   background: var(--brass);
 }
 
+.gallery-title-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem 0.9rem;
+  margin-bottom: 0.45rem;
+}
+
+.gallery-title-row h2 {
+  margin-bottom: 0;
+}
+
 .gallery-kpis {
   margin-bottom: 1.35rem;
+}
+
+.gallery-kpis-5 {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.kpi-box-score {
+  background: var(--sage);
+  border-color: var(--pine);
+}
+
+.kpi-box-score strong {
+  color: var(--pine);
+}
+
+.ergo-card {
+  margin-top: 1.5rem;
+  padding: 1.35rem;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+}
+
+.ergo-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.9rem 1.25rem;
+  margin-bottom: 1.15rem;
+}
+
+.ergo-summary-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  align-items: center;
+}
+
+.ergo-findings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem;
+}
+
+.ergo-finding-card {
+  background: var(--ivory);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--pass);
+  border-radius: var(--radius-md);
+  padding: 0.95rem 1.05rem;
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+}
+
+.ergo-finding-card.is-advisory {
+  border-left-color: var(--brass);
+}
+
+.ergo-finding-card.is-fail {
+  border-left-color: var(--fail);
+}
+
+.ergo-finding-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.65rem;
+}
+
+.ergo-finding-head strong {
+  font-size: 0.95rem;
+  color: var(--forest);
+  display: block;
+}
+
+.ergo-finding-target {
+  font-size: 0.78rem;
+  color: var(--muted);
+  margin-top: 0.12rem;
+}
+
+.ergo-finding-measure {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.ergo-finding-text,
+.ergo-finding-rec {
+  font-size: 0.86rem;
+  margin: 0;
+  max-width: none;
+  line-height: 1.52;
+}
+
+.ergo-finding-rec {
+  color: var(--muted);
+}
+
+.ergo-finding-rec strong {
+  color: var(--forest);
+}
+
+.ergo-card-foot {
+  margin-top: 1.1rem;
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.ergo-card-foot p {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  max-width: 66ch;
 }
 
 .gallery-stage {
@@ -2111,6 +2244,263 @@ details.faq-item p {
   border: 1px solid var(--line);
 }
 
+/* Tool 4: Multi-market Renovation Budget & Allowance Calculator */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.budget-shell {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.25fr);
+  gap: 1.5rem;
+  align-items: start;
+}
+
+.budget-results-col {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.budget-market-note {
+  margin: 0.65rem 0 0;
+  font-size: 0.82rem;
+  color: var(--muted);
+  max-width: none;
+}
+
+.budget-pkg-list {
+  display: grid;
+  gap: 0.65rem;
+}
+
+.budget-pkg-item {
+  padding: 0.75rem 0.85rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  transition: opacity 0.16s ease, border-color 0.16s ease;
+}
+
+.budget-pkg-item.is-disabled {
+  opacity: 0.6;
+}
+
+.budget-pkg-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  margin-bottom: 0.4rem;
+}
+
+.budget-pkg-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--forest);
+}
+
+.budget-pkg-toggle input {
+  accent-color: var(--pine);
+}
+
+.budget-pkg-val {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  color: var(--pine);
+  white-space: nowrap;
+}
+
+.budget-pkg-body input[type="range"] {
+  width: 100%;
+  accent-color: var(--pine);
+}
+
+.budget-pkg-body select {
+  padding: 0.45rem 0.65rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ivory);
+  color: var(--ink);
+  font: 500 0.85rem/1.3 var(--font-sans);
+}
+
+.budget-subchecks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-top: 0.45rem;
+}
+
+.check-pill-sm {
+  padding: 0.32rem 0.55rem;
+  font-size: 0.78rem;
+  background: var(--ivory);
+}
+
+.budget-kpis {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 1.15rem;
+}
+
+.kpi-box-featured {
+  background: var(--forest);
+  border-color: var(--forest);
+}
+
+.kpi-box-featured strong {
+  color: var(--ivory);
+  font-size: 1.55rem;
+}
+
+.kpi-box-featured span {
+  color: #d3e1d9;
+}
+
+.budget-stack-wrap {
+  padding: 0.95rem 1rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin-bottom: 1.15rem;
+}
+
+.budget-stack-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.35rem 0.85rem;
+  margin-bottom: 0.65rem;
+  font-size: 0.85rem;
+}
+
+.budget-stack-head strong {
+  color: var(--forest);
+}
+
+.budget-stack-head span {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.budget-stack-bar {
+  display: flex;
+  width: 100%;
+  height: 1.8rem;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  background: var(--sage);
+  border: 1px solid var(--line-strong);
+}
+
+.budget-stack-seg {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ivory);
+  font-family: var(--font-mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  transition: width 0.25s ease;
+  overflow: hidden;
+  white-space: nowrap;
+}
+
+.budget-stack-empty {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.budget-stack-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1rem;
+  margin-top: 0.7rem;
+  font-size: 0.8rem;
+  color: var(--ink);
+}
+
+.budget-legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.budget-legend-swatch {
+  width: 11px;
+  height: 11px;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+
+.budget-table-wrap {
+  margin-bottom: 1.15rem;
+}
+
+.budget-table th.num-col,
+.budget-table td.num-col {
+  text-align: right;
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.budget-table .budget-row-sub td {
+  background: rgba(233, 237, 223, 0.36);
+}
+
+.budget-table .budget-row-total td {
+  background: var(--sage);
+  border-top: 2px solid var(--forest);
+  color: var(--forest);
+}
+
+.budget-exclusions {
+  padding: 0.95rem 1.05rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  margin-bottom: 1.15rem;
+}
+
+.budget-exclusions ul {
+  margin: 0;
+  padding-left: 1.15rem;
+  display: grid;
+  gap: 0.3rem;
+  font-size: 0.83rem;
+  color: var(--muted);
+}
+
+.budget-brief-box {
+  padding-top: 0.95rem;
+  border-top: 1px solid var(--line);
+}
+
+.budget-brief-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
 /* Site plan SVG chart */
 .survey-svg {
   width: 100%;
@@ -2195,7 +2585,16 @@ details.faq-item p {
   .guide-layout,
   .gallery-stage,
   .tracer-shell,
-  .beam-shell {
+  .beam-shell,
+  .budget-shell {
+    grid-template-columns: 1fr;
+  }
+
+  .gallery-kpis-5 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .ergo-findings-grid {
     grid-template-columns: 1fr;
   }
 
@@ -2246,8 +2645,14 @@ details.faq-item p {
     grid-template-columns: 1fr;
   }
 
-  .kpi-strip {
+  .kpi-strip,
+  .gallery-kpis-5,
+  .budget-kpis {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .budget-kpis .kpi-box-featured {
+    grid-column: 1 / -1;
   }
 
   .hero-metrics {

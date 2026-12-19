@@ -2124,4 +2124,556 @@
     });
     updateBeam(false);
   }
+
+  /* =========================================================================
+   * TOOL 4: MULTI-MARKET RENOVATION BUDGET & TRADE ALLOWANCE CALCULATOR
+   * Mirrors room_by_room/pricing.py (benchmark date 2026-12) exactly.
+   * ========================================================================= */
+  var budgetCalc = document.getElementById("budget-calculator");
+  if (budgetCalc) {
+    var PRICING_DATE = "2026-12";
+    var BUDGET_MARKETS = {
+      UK: {
+        label: "United Kingdom",
+        currency: "GBP",
+        symbol: "£",
+        costIndex: 1.00,
+        taxPct: 20.0,
+        taxName: "VAT",
+        taxBasis: "all",
+        materialsShare: 1.0,
+        notes: "UK regional baseline (South East / national blended domestic renovation index, 20% standard VAT)."
+      },
+      US: {
+        label: "United States",
+        currency: "USD",
+        symbol: "$",
+        costIndex: 1.45,
+        taxPct: 8.0,
+        taxName: "Sales tax (materials)",
+        taxBasis: "materials",
+        materialsShare: 0.45,
+        notes: "US metro blended renovation allowance (default 8% sales tax applied to estimated 45% materials share)."
+      },
+      EU: {
+        label: "Europe",
+        currency: "EUR",
+        symbol: "€",
+        costIndex: 1.18,
+        taxPct: 20.0,
+        taxName: "VAT",
+        taxBasis: "all",
+        materialsShare: 1.0,
+        notes: "Eurozone urban residential allowance (default 20% standard VAT; adjust for local reduced renovation VAT rates)."
+      },
+      CA: {
+        label: "Canada",
+        currency: "CAD",
+        symbol: "CA$",
+        costIndex: 1.85,
+        taxPct: 13.0,
+        taxName: "HST / GST+PST",
+        taxBasis: "all",
+        materialsShare: 1.0,
+        notes: "Canadian metropolitan domestic renovation allowance (default 13% HST; adjust by province)."
+      },
+      AU: {
+        label: "Australia",
+        currency: "AUD",
+        symbol: "A$",
+        costIndex: 2.05,
+        taxPct: 10.0,
+        taxName: "GST",
+        taxBasis: "all",
+        materialsShare: 1.0,
+        notes: "Australian capital-city domestic renovation allowance (10% GST)."
+      }
+    };
+
+    var BUDGET_TIERS = {
+      economy: {
+        label: "Economy",
+        mult: 0.72,
+        desc: "Trade-counter cabinetry, standard ceramics, practical off-the-shelf fittings."
+      },
+      mid_range: {
+        label: "Mid-Range",
+        mult: 1.00,
+        desc: "Architect-specified cabinetry, branded appliances, durable stone/timber finishes."
+      },
+      bespoke: {
+        label: "Bespoke",
+        mult: 1.55,
+        desc: "Custom joinery, natural stone, premium architectural lighting and ironmongery."
+      }
+    };
+
+    var FLOORING_RATES = {
+      engineered_oak: { label: "Engineered oak", base: 450, perM2: 145 },
+      porcelain_tile: { label: "Porcelain tile", base: 500, perM2: 135 },
+      lvt: { label: "Luxury vinyl tile (LVT)", base: 400, perM2: 92 },
+      carpet: { label: "Wool-blend carpet", base: 250, perM2: 65 }
+    };
+
+    function fmtMoney(amount, mkt) {
+      var val = Math.round(amount);
+      var sign = val < 0 ? "-" : "";
+      return sign + mkt.symbol + Math.abs(val).toLocaleString("en-GB");
+    }
+
+    function escBudgetHtml(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    var bgMarket = document.getElementById("bg-market");
+    var bgTier = document.getElementById("bg-tier");
+    var bgContingency = document.getElementById("bg-contingency");
+    var bgIncludeFees = document.getElementById("bg-include-fees");
+    var bgMarketNote = document.getElementById("bg-market-note");
+
+    var bgPkgKitchen = document.getElementById("bg-pkg-kitchen");
+    var bgKitchenM2 = document.getElementById("bg-kitchen-m2");
+    var bgKitchenM2Out = document.getElementById("bg-kitchen-m2-out");
+    var bgKitchenIsland = document.getElementById("bg-kitchen-island");
+    var bgKitchenApps = document.getElementById("bg-kitchen-appliances");
+
+    var bgPkgBathroom = document.getElementById("bg-pkg-bathroom");
+    var bgBathroomM2 = document.getElementById("bg-bathroom-m2");
+    var bgBathroomM2Out = document.getElementById("bg-bathroom-m2-out");
+    var bgBathroomAcc = document.getElementById("bg-bathroom-accessible");
+
+    var bgPkgStructural = document.getElementById("bg-pkg-structural");
+    var bgStructuralSpan = document.getElementById("bg-structural-span");
+    var bgStructuralSpanOut = document.getElementById("bg-structural-span-out");
+    var bgStructuralLb = document.getElementById("bg-structural-lb");
+
+    var bgPkgConservatory = document.getElementById("bg-pkg-conservatory");
+    var bgConservatoryM2 = document.getElementById("bg-conservatory-m2");
+    var bgConservatoryM2Out = document.getElementById("bg-conservatory-m2-out");
+    var bgConsRoof = document.getElementById("bg-cons-roof");
+    var bgConsGlazing = document.getElementById("bg-cons-glazing");
+    var bgConsScreens = document.getElementById("bg-cons-screens");
+
+    var bgPkgRewire = document.getElementById("bg-pkg-rewire");
+    var bgRewireM2 = document.getElementById("bg-rewire-m2");
+    var bgRewireM2Out = document.getElementById("bg-rewire-m2-out");
+
+    var bgPkgPlaster = document.getElementById("bg-pkg-plaster");
+    var bgPlasterM2 = document.getElementById("bg-plaster-m2");
+    var bgPlasterM2Out = document.getElementById("bg-plaster-m2-out");
+
+    var bgPkgFlooring = document.getElementById("bg-pkg-flooring");
+    var bgFlooringM2 = document.getElementById("bg-flooring-m2");
+    var bgFlooringM2Out = document.getElementById("bg-flooring-m2-out");
+    var bgFlooringMat = document.getElementById("bg-flooring-mat");
+
+    var bgOutLow = document.getElementById("bg-out-low");
+    var bgOutMid = document.getElementById("bg-out-mid");
+    var bgOutHigh = document.getElementById("bg-out-high");
+    var bgOutTaxNote = document.getElementById("bg-out-tax-note");
+    var bgStackBar = document.getElementById("bg-stack-bar");
+    var bgStackLegend = document.getElementById("bg-stack-legend");
+    var bgTableBody = document.getElementById("bg-table-body");
+    var bgBriefOut = document.getElementById("bg-brief-out");
+
+    function setPkgDimmed(key, enabled) {
+      var box = budgetCalc.querySelector('[data-pkg-box="' + key + '"]');
+      if (box) box.classList.toggle("is-disabled", !enabled);
+    }
+
+    function updateBudget() {
+      var mktKey = (bgMarket && bgMarket.value) || "UK";
+      var mkt = BUDGET_MARKETS[mktKey] || BUDGET_MARKETS.UK;
+      var tierKey = (bgTier && bgTier.value) || "mid_range";
+      var tier = BUDGET_TIERS[tierKey] || BUDGET_TIERS.mid_range;
+      var contPct = Number((bgContingency && bgContingency.value) || 15);
+      var includeFees = bgIncludeFees ? bgIncludeFees.checked : true;
+
+      if (bgMarketNote) bgMarketNote.textContent = mkt.notes + " Tier: " + tier.desc;
+
+      var scale = mkt.costIndex * tier.mult;
+      var packages = [];
+      var scopePackagesObj = {};
+      var needsSE = false;
+
+      var kOn = bgPkgKitchen ? bgPkgKitchen.checked : false;
+      var kArea = Number((bgKitchenM2 && bgKitchenM2.value) || 16);
+      var kIsland = bgKitchenIsland ? bgKitchenIsland.checked : false;
+      var kApps = bgKitchenApps ? bgKitchenApps.checked : false;
+      if (bgKitchenM2Out) bgKitchenM2Out.textContent = kArea + " m\u00b2";
+      setPkgDimmed("kitchen", kOn);
+      if (kOn) {
+        var kMidGbp = 11500 + 650 * kArea + (kIsland ? 4200 : 0) + (kApps ? 4500 : 0);
+        var kMid = kMidGbp * scale;
+        var kParts = [kArea.toFixed(0) + " m\u00b2"];
+        if (kIsland) kParts.push("island");
+        if (kApps) kParts.push("appliances");
+        packages.push({
+          label: "Kitchen refit",
+          summary: kParts.join(", "),
+          low: kMid * 0.85,
+          mid: kMid,
+          high: kMid * 1.20
+        });
+        scopePackagesObj.kitchen_refit = {
+          area_m2: kArea,
+          include_island: kIsland,
+          include_appliances: kApps
+        };
+      }
+
+      var bOn = bgPkgBathroom ? bgPkgBathroom.checked : false;
+      var bArea = Number((bgBathroomM2 && bgBathroomM2.value) || 6);
+      var bAcc = bgBathroomAcc ? bgBathroomAcc.checked : false;
+      if (bgBathroomM2Out) bgBathroomM2Out.textContent = bArea + " m\u00b2";
+      setPkgDimmed("bathroom", bOn);
+      if (bOn) {
+        var bMidGbp = 6500 + 750 * bArea + (bAcc ? 3800 : 0);
+        var bMid = bMidGbp * scale;
+        packages.push({
+          label: bAcc ? "Accessible wetroom refit" : "Bathroom refit",
+          summary: bArea.toFixed(0) + " m\u00b2, " + (bAcc ? "accessible wetroom" : "standard bathroom"),
+          low: bMid * 0.85,
+          mid: bMid,
+          high: bMid * 1.20
+        });
+        scopePackagesObj.bathroom_refit = {
+          area_m2: bArea,
+          accessible_wetroom: bAcc
+        };
+      }
+
+      var sOn = bgPkgStructural ? bgPkgStructural.checked : false;
+      var sSpan = Number((bgStructuralSpan && bgStructuralSpan.value) || 2.8);
+      var sLb = bgStructuralLb ? bgStructuralLb.checked : true;
+      if (bgStructuralSpanOut) bgStructuralSpanOut.textContent = sSpan.toFixed(1) + " m span";
+      setPkgDimmed("structural", sOn);
+      if (sOn) {
+        var sMidGbp;
+        var sLoFrac = 0.85;
+        var sHiFrac = 1.20;
+        if (sLb) {
+          needsSE = true;
+          var extra = 220 * Math.pow(Math.max(0, sSpan - 2.5), 2);
+          sMidGbp = 2800 + 1350 * sSpan + extra;
+          sLoFrac = 0.80;
+          sHiFrac = 1.30;
+        } else {
+          sMidGbp = 950 + 350 * sSpan;
+        }
+        var sMid = sMidGbp * scale;
+        packages.push({
+          label: "Structural wall opening",
+          summary: sSpan.toFixed(1) + " m span, " + (sLb ? "load-bearing" : "non-load-bearing"),
+          low: sMid * sLoFrac,
+          mid: sMid,
+          high: sMid * sHiFrac
+        });
+        scopePackagesObj.structural_opening = {
+          span_m: Number(sSpan.toFixed(1)),
+          load_bearing: sLb
+        };
+      }
+
+      var cOn = bgPkgConservatory ? bgPkgConservatory.checked : false;
+      var cArea = Number((bgConservatoryM2 && bgConservatoryM2.value) || 14);
+      var cRoof = bgConsRoof ? bgConsRoof.checked : true;
+      var cGlaz = bgConsGlazing ? bgConsGlazing.checked : true;
+      var cScr = bgConsScreens ? bgConsScreens.checked : false;
+      if (bgConservatoryM2Out) bgConservatoryM2Out.textContent = cArea + " m\u00b2";
+      setPkgDimmed("conservatory", cOn);
+      if (cOn) {
+        var cMidGbp = 1200;
+        var cOpts = [];
+        if (cRoof) {
+          needsSE = true;
+          cMidGbp += 2400 + 520 * cArea;
+          cOpts.push("insulated roof");
+        }
+        if (cGlaz) {
+          cMidGbp += 1500 + 340 * cArea;
+          cOpts.push("low-g glazing");
+        }
+        if (cScr) {
+          cMidGbp += 1400 + 160 * cArea;
+          cOpts.push("external screens");
+        }
+        var cMid = cMidGbp * scale;
+        packages.push({
+          label: "Conservatory thermal upgrade",
+          summary: cArea.toFixed(0) + " m\u00b2" + (cOpts.length ? " (" + cOpts.join(", ") + ")" : " (base seal)"),
+          low: cMid * 0.85,
+          mid: cMid,
+          high: cMid * 1.20
+        });
+        scopePackagesObj.conservatory_upgrade = {
+          area_m2: cArea,
+          insulated_roof: cRoof,
+          low_g_glazing: cGlaz,
+          external_screens: cScr
+        };
+      }
+
+      var rOn = bgPkgRewire ? bgPkgRewire.checked : false;
+      var rArea = Number((bgRewireM2 && bgRewireM2.value) || 45);
+      if (bgRewireM2Out) bgRewireM2Out.textContent = rArea + " m\u00b2";
+      setPkgDimmed("rewire", rOn);
+      if (rOn) {
+        var rMid = (1200 + 95 * rArea) * scale;
+        packages.push({
+          label: "Rewire and architectural lighting",
+          summary: rArea.toFixed(0) + " m\u00b2",
+          low: rMid * 0.85,
+          mid: rMid,
+          high: rMid * 1.20
+        });
+        scopePackagesObj.rewire_and_lighting = { area_m2: rArea };
+      }
+
+      var pOn = bgPkgPlaster ? bgPkgPlaster.checked : false;
+      var pArea = Number((bgPlasterM2 && bgPlasterM2.value) || 45);
+      if (bgPlasterM2Out) bgPlasterM2Out.textContent = pArea + " m\u00b2";
+      setPkgDimmed("plaster", pOn);
+      if (pOn) {
+        var pMid = (650 + 62 * pArea) * scale;
+        packages.push({
+          label: "Plastering and decoration",
+          summary: pArea.toFixed(0) + " m\u00b2",
+          low: pMid * 0.85,
+          mid: pMid,
+          high: pMid * 1.20
+        });
+        scopePackagesObj.plaster_and_decorate = { area_m2: pArea };
+      }
+
+      var fOn = bgPkgFlooring ? bgPkgFlooring.checked : false;
+      var fArea = Number((bgFlooringM2 && bgFlooringM2.value) || 32);
+      var fMatKey = (bgFlooringMat && bgFlooringMat.value) || "engineered_oak";
+      var fMat = FLOORING_RATES[fMatKey] || FLOORING_RATES.engineered_oak;
+      if (bgFlooringM2Out) bgFlooringM2Out.textContent = fArea + " m\u00b2";
+      setPkgDimmed("flooring", fOn);
+      if (fOn) {
+        var fMid = (fMat.base + fMat.perM2 * fArea) * scale;
+        packages.push({
+          label: "Flooring (" + fMat.label + ")",
+          summary: fArea.toFixed(0) + " m\u00b2, " + fMat.label,
+          low: fMid * 0.85,
+          mid: fMid,
+          high: fMid * 1.20
+        });
+        scopePackagesObj.flooring = { area_m2: fArea, material: fMatKey };
+      }
+
+      var works = { low: 0, mid: 0, high: 0 };
+      packages.forEach(function (pkg) {
+        works.low += pkg.low;
+        works.mid += pkg.mid;
+        works.high += pkg.high;
+      });
+
+      var feeItems = [];
+      var fees = { low: 0, mid: 0, high: 0 };
+      if (includeFees && works.mid > 0) {
+        if (needsSE) {
+          var seMid = 1450 * mkt.costIndex;
+          feeItems.push({
+            label: "Structural engineer",
+            summary: "Calculations, padstone/beam sizing and Building Control pack",
+            low: seMid * 0.78,
+            mid: seMid,
+            high: seMid * 1.30
+          });
+        }
+        var minFloor = 1200 * mkt.costIndex;
+        feeItems.push({
+          label: "Architect / architectural technician",
+          summary: "Measured drawings, technical design and tender package (~8-12% of works)",
+          low: Math.max(minFloor * 0.80, works.low * 0.08),
+          mid: Math.max(minFloor, works.mid * 0.10),
+          high: Math.max(minFloor * 1.25, works.high * 0.12)
+        });
+        var bcBase = 650 * mkt.costIndex;
+        feeItems.push({
+          label: "Building Control / statutory permits",
+          summary: "Statutory plan check, site inspection and completion certificate fees",
+          low: bcBase * 0.85 + works.low * 0.010,
+          mid: bcBase + works.mid * 0.012,
+          high: bcBase * 1.25 + works.high * 0.015
+        });
+        feeItems.forEach(function (fi) {
+          fees.low += fi.low;
+          fees.mid += fi.mid;
+          fees.high += fi.high;
+        });
+      }
+
+      var preCont = {
+        low: works.low + fees.low,
+        mid: works.mid + fees.mid,
+        high: works.high + fees.high
+      };
+      var cont = {
+        low: preCont.low * (contPct / 100),
+        mid: preCont.mid * (contPct / 100),
+        high: preCont.high * (contPct / 100)
+      };
+      var net = {
+        low: preCont.low + cont.low,
+        mid: preCont.mid + cont.mid,
+        high: preCont.high + cont.high
+      };
+
+      var taxBase;
+      var taxLabel;
+      if (mkt.taxBasis === "materials") {
+        taxBase = {
+          low: works.low * mkt.materialsShare,
+          mid: works.mid * mkt.materialsShare,
+          high: works.high * mkt.materialsShare
+        };
+        taxLabel = mkt.taxName + " (" + mkt.taxPct + "% on " + Math.round(mkt.materialsShare * 100) + "% materials)";
+      } else {
+        taxBase = net;
+        taxLabel = mkt.taxName + " (" + mkt.taxPct + "%)";
+      }
+
+      var tax = {
+        low: taxBase.low * (mkt.taxPct / 100),
+        mid: taxBase.mid * (mkt.taxPct / 100),
+        high: taxBase.high * (mkt.taxPct / 100)
+      };
+      var grand = {
+        low: net.low + tax.low,
+        mid: net.mid + tax.mid,
+        high: net.high + tax.high
+      };
+
+      if (bgOutLow) bgOutLow.textContent = fmtMoney(grand.low, mkt);
+      if (bgOutMid) bgOutMid.textContent = fmtMoney(grand.mid, mkt);
+      if (bgOutHigh) bgOutHigh.textContent = fmtMoney(grand.high, mkt);
+      if (bgOutTaxNote) {
+        bgOutTaxNote.textContent = mktKey + " " + mkt.currency + " · " + tier.label + " · " + contPct + "% contingency · " + taxLabel;
+      }
+
+      /* Stacked horizontal composition bar */
+      var segments = [
+        { key: "packages", label: "Work packages", val: works.mid, colour: "#163c32" },
+        { key: "fees", label: "Prof. & permit fees", val: fees.mid, colour: "#205d48" },
+        { key: "contingency", label: "Contingency (" + contPct + "%)", val: cont.mid, colour: "#c88a3b" },
+        { key: "tax", label: mkt.taxName, val: tax.mid, colour: "#a65a2d" }
+      ];
+      if (bgStackBar && bgStackLegend) {
+        if (grand.mid <= 0) {
+          bgStackBar.innerHTML = '<div class="budget-stack-empty">Enable at least one work package to calculate allowances.</div>';
+          bgStackLegend.innerHTML = "";
+        } else {
+          bgStackBar.innerHTML = segments.map(function (seg) {
+            var pct = (seg.val / grand.mid) * 100;
+            if (pct <= 0.1) return "";
+            var txt = pct >= 11 ? Math.round(pct) + "%" : "";
+            return (
+              '<div class="budget-stack-seg" style="width:' + pct.toFixed(2) + "%;background:" + seg.colour + ';" title="' +
+              escBudgetHtml(seg.label + ": " + fmtMoney(seg.val, mkt) + " (" + pct.toFixed(1) + "%)") + '">' +
+              txt + "</div>"
+            );
+          }).join("");
+          bgStackLegend.innerHTML = segments.map(function (seg) {
+            var pct = grand.mid > 0 ? (seg.val / grand.mid) * 100 : 0;
+            return (
+              '<div class="budget-legend-item">' +
+              '<span class="budget-legend-swatch" style="background:' + seg.colour + ';"></span>' +
+              "<span>" + escBudgetHtml(seg.label) + ": <strong>" + fmtMoney(seg.val, mkt) + "</strong> (" + pct.toFixed(0) + "%)</span>" +
+              "</div>"
+            );
+          }).join("");
+        }
+      }
+
+      /* Itemised breakdown table */
+      if (bgTableBody) {
+        if (!packages.length) {
+          bgTableBody.innerHTML = '<tr><td colspan="5" style="color:var(--muted);">No work packages selected. Toggle one or more packages on the left.</td></tr>';
+        } else {
+          var rowsHtml = packages.map(function (pkg) {
+            return (
+              "<tr>" +
+              "<td><strong>" + escBudgetHtml(pkg.label) + "</strong></td>" +
+              "<td>" + escBudgetHtml(pkg.summary) + "</td>" +
+              '<td class="num-col">' + fmtMoney(pkg.low, mkt) + "</td>" +
+              '<td class="num-col"><strong>' + fmtMoney(pkg.mid, mkt) + "</strong></td>" +
+              '<td class="num-col">' + fmtMoney(pkg.high, mkt) + "</td>" +
+              "</tr>"
+            );
+          });
+          feeItems.forEach(function (fi) {
+            rowsHtml.push(
+              '<tr class="budget-row-sub">' +
+              "<td>" + escBudgetHtml(fi.label) + "</td>" +
+              "<td>" + escBudgetHtml(fi.summary) + "</td>" +
+              '<td class="num-col">' + fmtMoney(fi.low, mkt) + "</td>" +
+              '<td class="num-col">' + fmtMoney(fi.mid, mkt) + "</td>" +
+              '<td class="num-col">' + fmtMoney(fi.high, mkt) + "</td>" +
+              "</tr>"
+            );
+          });
+          rowsHtml.push(
+            '<tr class="budget-row-sub">' +
+            "<td><strong>Contingency reserve (" + contPct + "%)</strong></td>" +
+            "<td>Applied to works" + (includeFees ? " + professional fees" : "") + "</td>" +
+            '<td class="num-col">' + fmtMoney(cont.low, mkt) + "</td>" +
+            '<td class="num-col"><strong>' + fmtMoney(cont.mid, mkt) + "</strong></td>" +
+            '<td class="num-col">' + fmtMoney(cont.high, mkt) + "</td>" +
+            "</tr>"
+          );
+          rowsHtml.push(
+            '<tr class="budget-row-sub">' +
+            "<td>" + escBudgetHtml(taxLabel) + "</td>" +
+            "<td>" + escBudgetHtml(mkt.taxBasis === "materials" ? "Applied to estimated materials share" : "Applied to net works, fees & contingency") + "</td>" +
+            '<td class="num-col">' + fmtMoney(tax.low, mkt) + "</td>" +
+            '<td class="num-col">' + fmtMoney(tax.mid, mkt) + "</td>" +
+            '<td class="num-col">' + fmtMoney(tax.high, mkt) + "</td>" +
+            "</tr>"
+          );
+          rowsHtml.push(
+            '<tr class="budget-row-total">' +
+            "<td><strong>Total Planning Allowance</strong></td>" +
+            "<td>" + escBudgetHtml(mktKey + " (" + mkt.currency + ") · " + tier.label + " · Benchmark " + PRICING_DATE) + "</td>" +
+            '<td class="num-col"><strong>' + fmtMoney(grand.low, mkt) + "</strong></td>" +
+            '<td class="num-col"><strong>' + fmtMoney(grand.mid, mkt) + "</strong></td>" +
+            '<td class="num-col"><strong>' + fmtMoney(grand.high, mkt) + "</strong></td>" +
+            "</tr>"
+          );
+          bgTableBody.innerHTML = rowsHtml.join("");
+        }
+      }
+
+      /* Agent brief output */
+      if (bgBriefOut) {
+        var scopePayload = {
+          market: mktKey,
+          tier: tierKey,
+          contingency_pct: contPct,
+          include_professional_fees: includeFees,
+          packages: scopePackagesObj
+        };
+        var briefLines = [
+          "ROOM BY ROOM RENOVATION BUDGET BRIEF (PLANNING ALLOWANCE ONLY, NOT A BUILDER QUOTE)",
+          "Market: " + mkt.label + " (" + mktKey + ", " + mkt.currency + ") | Tier: " + tier.label + " | Benchmark date: " + PRICING_DATE,
+          "Estimated total range: " + fmtMoney(grand.low, mkt) + " (Low) / " + fmtMoney(grand.mid, mkt) + " (Mid) / " + fmtMoney(grand.high, mkt) + " (High)",
+          "Includes " + contPct + "% contingency, " + (includeFees ? "professional & permit fees" : "no professional fees") + ", and " + taxLabel + ".",
+          "Call MCP tool `estimate_renovation_budget` with this scope and export an SVG chart + trade tender checklist:",
+          JSON.stringify(scopePayload)
+        ];
+        bgBriefOut.textContent = briefLines.join("\n");
+      }
+    }
+
+    budgetCalc.addEventListener("input", updateBudget);
+    budgetCalc.addEventListener("change", updateBudget);
+    updateBudget();
+  }
 })();
