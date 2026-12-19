@@ -160,7 +160,7 @@ python -m room_by_room.cli demo --open
       </div>
 
       <div class="tab-panel" role="tabpanel" id="panel-claude" aria-labelledby="tab-claude" hidden>
-        <p>Print a ready-to-paste MCP configuration for Claude Code (or use the bundled <code>.claude-plugin/plugin.json</code>). Your agent gains 19 structured MCP tools covering house setup, parametric plan compilation, ergonomic clearance audits, layout auto-optimisation, MEP lighting/IP/extract pre-checks, multi-market renovation budgets, five pure-Python physics solvers, route verification and the Blender asset catalogue.</p>
+        <p>Print a ready-to-paste MCP configuration for Claude Code (or use the bundled <code>.claude-plugin/plugin.json</code>). Your agent gains {{mcp_tool_count}} structured MCP tools covering house setup, parametric plan compilation, IFC4 BIM export, ergonomic clearance audits, layout auto-optimisation, MEP lighting/IP/extract pre-checks, multi-market renovation budgets, five pure-Python physics solvers, route verification and the Blender asset catalogue.</p>
         <div class="code-block-wrap">
           <button class="copy-btn" type="button" data-copy-target="code-claude">Copy</button>
           <pre><code id="code-claude">git clone https://github.com/1749-io/room-by-room.git
@@ -372,7 +372,7 @@ python -m room_by_room.cli doctor --probe-ports</code></pre>
       <div>
         <div class="eyebrow">Live Interactive 3D Gallery · Compiled From Real Specs</div>
         <h2>Orbit real 3D floor plans and inspect Shapely route scores live</h2>
-        <p class="lead">Every space below is compiled straight from declarative <code>house_spec.json</code> files into an offline 3D orbit viewer, dimensioned 2D SVG plan, automated ergonomic livability scorecard SVG, glTF 2.0 mesh, and runnable FreeCAD and Blender scripts.</p>
+        <p class="lead">Every space below is compiled straight from declarative <code>house_spec.json</code> files into an offline 3D orbit viewer, dimensioned 2D SVG plan, open-standard ISO-10303-21 IFC4 BIM (<code>.ifc</code>), automated ergonomic livability scorecard SVG, glTF 2.0 mesh, and runnable FreeCAD and Blender scripts.</p>
       </div>
       <div class="btn-row">
         <a class="btn btn-primary" href="{{root}}3d-gallery/index.html">Launch Interactive 3D Gallery &rarr;</a>
@@ -474,10 +474,10 @@ python -m room_by_room.cli doctor --probe-ports</code></pre>
     <div class="section-head">
       <div>
         <div class="eyebrow">Illustrated Learning Hub</div>
-        <h2>Nineteen deep renovation guides from first sketch to trade pack</h2>
+        <h2>Twenty-one deep renovation guides from first sketch to trade pack</h2>
         <p class="lead">Step-by-step instructions, copyable agent prompts, measurement checklists and FAQs for UK, US and global homeowners, architects and developers.</p>
       </div>
-      <a class="btn btn-primary" href="{{root}}guides/index.html">Browse All 19 Guides &rarr;</a>
+      <a class="btn btn-primary" href="{{root}}guides/index.html">Browse All 21 Guides &rarr;</a>
     </div>
 
     <div class="grid-3">

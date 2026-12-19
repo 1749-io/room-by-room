@@ -1,0 +1,84 @@
+{
+  "slug": "ifc4-bim-export-from-floor-plan",
+  "title": "Export a Floor Plan to IFC4 BIM (.ifc) for FreeCAD, Revit, ArchiCAD and Bonsai",
+  "meta_title": "Export a Floor Plan to IFC4 BIM (.ifc) for FreeCAD, Revit & Bonsai | Room by Room",
+  "description": "Convert a measured house_spec floor plan into a validated ISO-10303-21 IFC4 BIM (.ifc) file for FreeCAD BIM, Revit, ArchiCAD and Bonsai with zero manual redrawing.",
+  "category": "Setup & AI",
+  "reading_time": "9 min read",
+  "hero_image": "assets/ryecroft/cons-cad.jpg",
+  "hero_alt": "Parametric FreeCAD BIM view of Ryecroft Road showing extruded walls, sliding door opening and verified clearance envelopes",
+  "hero_caption": "A single declarative house_spec.json compiles directly into ISO-10303-21 IFC4 BIM (.ifc) with exact millimetre walls, voided openings, doors, windows and scheduled furniture.",
+  "summary": "Stop paying an architect or technician to redraw your measured floor plan from scratch. Export any house_spec.json straight to open-standard ISO-10303-21 IFC4 BIM (.ifc) with exact millimetre geometry, deterministic GlobalIds and structured property sets ready for FreeCAD BIM, Revit, ArchiCAD and Bonsai.",
+  "howto_total_time": "PT25M",
+  "howto_steps": [
+    {
+      "name": "Encode measured rooms, openings and furniture in house_spec.json",
+      "text": "Capture room polygons or rectangles, wall thicknesses, ceiling heights, door swings, window sills and furniture footprints in one declarative JSON source."
+    },
+    {
+      "name": "Run the zero-dependency IFC4 STEP exporter",
+      "text": "Export a standards-compliant ISO-10303-21 IFC4 (.ifc) file with room-by-room ifc or compile_floorplan without installing desktop CAD or C++ binaries first."
+    },
+    {
+      "name": "Inspect the IFC4 spatial hierarchy, quantities and property sets",
+      "text": "Verify IfcSpace NetFloorArea and GrossVolume quantities, IfcWall exterior flags, IfcRelVoidsElement openings and Pset_RoomByRoomItem furniture metadata."
+    },
+    {
+      "name": "Validate STEP integrity and buildingSMART GlobalIds",
+      "text": "Confirm zero dangling #N entity references, balanced STEP syntax and deterministic 22-character GlobalIds via validate_ifc_step or IfcOpenShell before issue."
+    },
+    {
+      "name": "Open and coordinate in FreeCAD BIM, Revit, ArchiCAD or Bonsai",
+      "text": "Import the .ifc file at exact millimetre scale so your architect or structural engineer receives editable BIM objects rather than a flat PDF."
+    }
+  ],
+  "sections": [
+    {
+      "id": "why-ifc4-beats-flat-pdf-handoffs",
+      "heading": "Why open-standard IFC4 BIM beats handing over a flat PDF or mesh",
+      "body_html": "<p>Homeowners usually brief an architect, structural engineer or kitchen designer with a flat PDF, JPEGs or an unstructured mesh (OBJ or glTF). Those formats discard architectural meaning: walls become dumb triangles, doorways lose swing data, and nobody can schedule floor areas without redrawing the house by hand.</p><p><strong>IFC4 (Industry Foundation Classes, ISO 16739 / ISO-10303-21 STEP)</strong> is the vendor-neutral open BIM format understood by FreeCAD BIM, Autodesk Revit, Graphisoft ArchiCAD, Vectorworks and Bonsai (BlenderBIM). Room by Room writes structured building elements straight from your declarative <code>house_spec.json</code>. Download any of the six validated <code>.ifc</code> files right now from the <a href=\"{{root}}3d-gallery/index.html\">Interactive 3D Architectural Gallery</a> (325 entities for Accessible Bathroom up to 855 for Brooklyn Brownstone).</p><div class=\"callout callout-warn\"><strong>Concept BIM export for briefing qualified professionals:</strong> Always instruct your chartered architect, structural engineer or surveyor to verify site dimensions, structural load paths and concealed services before construction.</div>"
+    },
+    {
+      "id": "ifc4-entity-structure",
+      "heading": "1. How Room by Room structures IFC4 entities, quantities and GlobalIds",
+      "body_html": "<p>Room by Room targets the official buildingSMART <code>ReferenceView_V1.2</code> model view definition under <code>FILE_SCHEMA(('IFC4'))</code>. All coordinates are emitted in exact millimetres (<code>IFCSIUNIT(*,.LENGTHUNIT.,.MILLI.,.METRE.)</code>), with square metres (<code>m&sup2;</code>) for area, cubic metres (<code>m&sup3;</code>) for volume and radians for plane angles. True North is preserved on the geometric context so solar and shading studies carry straight into downstream BIM tools.</p><div class=\"table-wrap\"><table><thead><tr><th>House spec element</th><th>IFC4 entity &amp; relation</th><th>Geometry representation</th><th>Attached quantities &amp; property sets</th></tr></thead><tbody><tr><td>Project &amp; floor level</td><td><code>IfcProject</code> &rarr; <code>IfcSite</code> &rarr; <code>IfcBuilding</code> &rarr; <code>IfcBuildingStorey</code></td><td>Nested <code>IfcLocalPlacement</code> in exact mm</td><td>True North direction, project basis, revision and caveat</td></tr><tr><td>Each room</td><td><code>IfcSpace</code> aggregated via <code>IfcRelAggregates</code></td><td>Extruded closed polygon to exact ceiling height</td><td><code>Qto_SpaceBaseQuantities</code> (<code>NetFloorArea</code>, <code>GrossVolume</code>, <code>Height</code>) + <code>Pset_SpaceCommon</code></td></tr><tr><td>Exterior &amp; interior walls</td><td><code>IfcWall</code> (<code>.STANDARD.</code> or <code>.PARTITIONING.</code>)</td><td>2D centreline <code>Axis</code> + 3D extruded <code>Body</code> solid</td><td><code>Pset_WallCommon</code> (<code>Reference</code>, <code>IsExternal</code> boolean)</td></tr><tr><td>Wall cutouts</td><td><code>IfcOpeningElement</code> via <code>IfcRelVoidsElement</code></td><td>Extruded void extended 20 mm past each wall face</td><td>Clean boolean wall cuts with zero coplanar z-fighting</td></tr><tr><td>Doors &amp; windows</td><td><code>IfcDoor</code> / <code>IfcWindow</code> via <code>IfcRelFillsElement</code></td><td>Extruded jambs, head, sill, mullions, leaf &amp; glass</td><td><code>Pset_DoorCommon</code> (<code>HandicapAccessible</code> if &ge; 850 mm), operation enum, <code>Pset_WindowCommon</code></td></tr><tr><td>Furniture &amp; fixtures</td><td><code>IfcFurnishingElement</code> in storey containment</td><td>Oriented extruded bounding solid at elevation Z</td><td><code>Pset_RoomByRoomItem</code> (<code>Asset</code>, <code>Label</code>, <code>Permission</code>, <code>Status</code>, <code>RoomId</code>, <code>SKU</code>)</td></tr></tbody></table></div><p>One subtle detail saves hours during real renovations: every <code>IfcRoot</code> element receives a <strong>deterministic 22-character buildingSMART GlobalId</strong> derived from SHA-256 over the project and element key. When you move a sideboard 450 mm east and re-export revision R2, Revit, ArchiCAD and Bonsai recognise the exact same wall, door and furniture GUIDs instead of treating the entire house as deleted and recreated.</p><figure><img src=\"{{root}}3d-gallery/willow-terrace/plan.svg\" width=\"1280\" height=\"880\" loading=\"lazy\" alt=\"Compiled 2D architectural plan of Willow Terrace showing three rooms, seven walls, three doors and four windows\"><figcaption>Willow Terrace compiles from one house_spec.json into this 2D plan and an 822-entity IFC4 file (3 spaces, 7 walls, 7 voided openings, 3 doors, 4 windows and 14 furnishing elements).</figcaption></figure>"
+    },
+    {
+      "id": "zero-dependency-export-cli",
+      "heading": "2. Exporting and validating IFC4 with zero external dependencies",
+      "body_html": "<p>Traditional IFC pipelines demand gigabytes of CAD binaries or compiled C++ bindings. Room by Room writes valid ISO-10303-21 STEP files in pure Python (<code>room_by_room.parametric.ifc4</code>) with zero third-party packages, while staying round-trip compatible with <code>IfcOpenShell</code>.</p><div class=\"code-block-wrap\"><button class=\"copy-btn\" type=\"button\" data-copy-target=\"ifc-cli-1\">Copy</button><pre><code id=\"ifc-cli-1\"># Compile 2D SVG, 3D viewer, routes, IFC4 BIM and builder scripts from a declarative spec\npython -m room_by_room.cli compile examples/parametric-demo/willow-terrace.json --output ./willow-out\n\n# Or export and validate ISO-10303-21 IFC4 BIM directly in one command\npython -m room_by_room.cli ifc examples/parametric-demo/willow-terrace.json --output ./willow-out/willow-terrace.ifc</code></pre></div><p>Before emailing an <code>.ifc</code> file to a consultant, check the JSON summary printed by <code>room-by-room ifc</code> (powered by <code>validate_ifc_step</code>) or reopen it with <code>IfcOpenShell</code>. The pure-Python validator checks ISO-10303-21 headers, balanced STEP syntax, unique <code>#N</code> IDs, zero dangling references and valid 22-character GlobalIds. Opening voids extend 20 mm beyond both wall faces so Revit, FreeCAD and OpenCASCADE boolean kernels cut clean apertures.</p>"
+    },
+    {
+      "id": "opening-in-freecad-revit-archicad-bonsai",
+      "heading": "3. Opening your .ifc file in FreeCAD BIM, Revit, ArchiCAD and Bonsai",
+      "body_html": "<p>Once exported, the same <code>.ifc</code> file opens cleanly across both open-source and commercial BIM suites. Keep four practical import checks in mind so nothing drifts between your screen and your consultant's model:</p><ul><li><strong>FreeCAD BIM Workbench:</strong> Open the <code>.ifc</code> file directly via File &rarr; Open (powered by IfcOpenShell). Verify the model tree shows <code>Project &rarr; Site &rarr; Building &rarr; Ground Floor</code> with spaces, walls and cut openings intact, and spot-check one room length with the tape tool in millimetres.</li><li><strong>Bonsai (BlenderBIM):</strong> Load the <code>.ifc</code> file through the Bonsai Project panel rather than raw mesh import. You keep full semantic object classes, <code>Pset_RoomByRoomItem</code> SKU tags and native STEP round-tripping straight inside Blender.</li><li><strong>Autodesk Revit:</strong> Use <em>Link IFC</em> (preferred for coordination) or <em>Open &rarr; IFC</em> with your project template set to millimetres (or feet and inches; Revit reads <code>IFCSIUNIT</code> and scales automatically). Existing vs proposed furniture items appear with their <code>Status</code> and <code>Permission</code> properties intact.</li><li><strong>Graphisoft ArchiCAD:</strong> Use <em>File &rarr; Interoperability &rarr; Merge</em> or <em>Hotlink IFC</em> with the standard Reference View translator so walls convert to native editable wall elements and openings cut automatically.</li></ul><figure><img src=\"{{root}}assets/ryecroft/existing-iso.jpg\" width=\"1120\" height=\"880\" loading=\"lazy\" alt=\"3D isometric CAD shell of Ryecroft Road showing ground-floor walls, window openings and internal partitions\"><figcaption>Exact millimetre extrusions and true wall-opening relations let architects jump straight into detailing roof pitches, beams and elevations instead of redrawing the ground floor.</figcaption></figure><div class=\"prompt-box\"><span class=\"prompt-box-label\">Copyable IFC4 BIM Export &amp; Architect Brief Prompt</span><button class=\"copy-btn\" type=\"button\" data-copy-target=\"ifc-prompt-1\">Copy</button><blockquote id=\"ifc-prompt-1\">Take our verified house_spec.json for Maple Cottage, run compile_floorplan and export an ISO-10303-21 IFC4 BIM file (maple-cottage.ifc). Validate zero dangling references and valid buildingSMART GlobalIds, summarise exact counts for IfcSpace, IfcWall, IfcOpeningElement, IfcDoor, IfcWindow and IfcFurnishingElement, list any provisional dimensions still open in cad-assumptions.csv, and draft a concise handoff note for our architect confirming this is a concept BIM export requiring site verification before construction.</blockquote></div>"
+    }
+  ],
+  "checklist": [
+    "Every room, wall thickness, ceiling height and opening confirmed in house_spec.json with provisional items logged",
+    "ISO-10303-21 IFC4 (.ifc) file exported via room-by-room ifc or export_ifc4 in exact millimetres",
+    "Structural validation passed (valid HEADER/DATA, zero dangling #N references, unique 22-char GlobalIds)",
+    "All door and window apertures confirmed voiding host walls via IfcRelVoidsElement and IfcRelFillsElement",
+    "Reopened once in FreeCAD BIM, Bonsai or IfcOpenShell to verify room dimensions and entity counts",
+    "Handoff note attached stating concept BIM status and listing dimensions requiring on-site trade verification"
+  ],
+  "faqs": [
+    {
+      "q": "Will a Room by Room .ifc file open cleanly in Revit, ArchiCAD, FreeCAD BIM and Bonsai?",
+      "a": "Yes. Room by Room emits standard ISO-10303-21 IFC4 (ReferenceView_V1.2) using clean extruded swept solids, explicit IfcRelVoidsElement wall cutouts, standard property sets (Pset_WallCommon, Pset_DoorCommon, Pset_WindowCommon, Pset_SpaceCommon) and buildingSMART base quantities that import reliably across FreeCAD BIM, Bonsai, Revit and ArchiCAD."
+    },
+    {
+      "q": "Do I need IfcOpenShell or FreeCAD installed just to generate an .ifc file?",
+      "a": "No. The exporter (room_by_room.parametric.ifc4) is written in pure standard-library Python with zero external dependencies, so you can generate and structurally validate .ifc files on any machine running Python 3.11+, and optionally cross-check them with IfcOpenShell."
+    },
+    {
+      "q": "Why do deterministic IFC GlobalIds matter during a renovation?",
+      "a": "Because every room, wall, door and furniture item keeps the exact same 22-character GlobalId across revisions unless its identity changes, downstream BIM tools can compare R1 against R2 cleanly without breaking consultant notes, schedules or linked views."
+    },
+    {
+      "q": "Can a builder construct directly from an exported concept IFC4 file?",
+      "a": "No. The IFC4 export is a concept BIM coordination model for briefing qualified architects, structural engineers and trades. Always verify site dimensions, structural calculations, party-wall geometry and services on site before ordering materials or starting works."
+    }
+  ],
+  "related": ["floor-plan-to-3d", "freecad-blender-mcp", "handover"]
+}

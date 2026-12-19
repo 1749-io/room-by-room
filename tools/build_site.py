@@ -32,6 +32,7 @@ if str(ROOT) not in sys.path:
 
 from room_by_room.ergonomics import audit_ergonomics, render_ergonomics_svg
 from room_by_room.parametric import compile_house
+from room_by_room.parametric.ifc4 import export_ifc4
 from room_by_room.pricing import estimate_renovation_budget, render_budget_svg
 
 SITE_SRC = ROOT / "site"
@@ -116,6 +117,8 @@ GUIDE_ORDER = (
     "room-ergonomics-and-code-clearances",
     "lighting-and-electrical-layout-guide",
     "plumbing-drainage-falls-and-ventilation",
+    "ifc4-bim-export-from-floor-plan",
+    "rightmove-zillow-floor-plan-to-3d",
 )
 
 CATALOGUE_JSON = ROOT / "skills" / "blender-interiors" / "scripts" / "room_assets" / "catalogue.json"
@@ -554,6 +557,22 @@ def _compile_gallery_models(gallery_dir: Path) -> list[dict]:
         manifest = compile_house(spec, model_out)
         shutil.copyfile(spec_path, model_out / "house_spec.json")
 
+        # Export ISO-10303-21 IFC4 BIM (.ifc) directly into _site/3d-gallery/<slug>.ifc
+        ifc_path = gallery_dir / f"{slug}.ifc"
+        ifc_summary = export_ifc4(spec, ifc_path, timestamp="2026-12-19T00:00:00")
+        ifc_counts = dict(ifc_summary.get("counts", {}))
+        ifc_walls = int(ifc_counts.get("walls", 0))
+        ifc_doors = int(ifc_counts.get("doors", 0))
+        ifc_windows = int(ifc_counts.get("windows", 0))
+        ifc_entities = int(ifc_counts.get("entities", 0))
+        ifc_badge = (
+            f"IFC4 BIM · {ifc_walls} {'wall' if ifc_walls == 1 else 'walls'} · "
+            f"{ifc_doors} {'door' if ifc_doors == 1 else 'doors'}"
+        )
+        if ifc_windows > 0:
+            ifc_badge += f" · {ifc_windows} {'window' if ifc_windows == 1 else 'windows'}"
+        ifc_badge += f" ({ifc_entities} entities)"
+
         # Run deterministic ergonomic and building-code pre-check and write ergonomics.svg beside plan.svg
         erg_audit = audit_ergonomics(spec)
         (model_out / "ergonomics.svg").write_text(
@@ -644,6 +663,9 @@ def _compile_gallery_models(gallery_dir: Path) -> list[dict]:
                 "total_area_formatted": str(manifest.get("total_area_formatted", "")),
                 "total_cost_formatted": str(manifest.get("total_cost_formatted", "")),
                 "rooms_summary": f"{room_count} {'room' if room_count == 1 else 'rooms'} · {item_count} items",
+                "ifc_file": f"{slug}.ifc",
+                "ifc_counts": ifc_counts,
+                "ifc_badge": ifc_badge,
                 "strictest_status": strictest_status,
                 "route_kpi": route_kpi,
                 "livability_score": erg_score,
@@ -756,6 +778,16 @@ def _build_gallery_card(item: dict, *, on_home: bool = False) -> str:
     erg_score = int(item.get("livability_score", 0))
     erg_fails = int(item.get("ergonomics_summary_counts", {}).get("fail", 0))
     erg_cls = _livability_pill_class(erg_score, erg_fails)
+    ifc_block = ""
+    if not on_home:
+        ifc_block = (
+            '<div class="card-ifc-block">'
+            f'<div class="card-ifc-meta">{escape(item["ifc_badge"])}</div>'
+            f'<a class="btn btn-pine btn-sm card-ifc-btn" href="{escape(slug)}.ifc" download="{escape(slug)}.ifc">'
+            "Download IFC4 BIM (.ifc) &darr;</a>"
+            '<p class="card-ifc-caption">Opens in FreeCAD BIM, Revit, ArchiCAD &amp; Bonsai (validated with IfcOpenShell).</p>'
+            "</div>"
+        )
     return (
         f'<article class="card"{card_id}>'
         '<div class="card-media contain">'
@@ -768,6 +800,7 @@ def _build_gallery_card(item: dict, *, on_home: bool = False) -> str:
         f'<p>{escape(item["option_name"])}. '
         f'<span class="pill {erg_cls}" style="margin-top:0.35rem;">Livability {escape(item["livability_kpi"])}</span> '
         f'<span class="pill {pill_cls}" style="margin-top:0.35rem;">{escape(item["route_kpi"])}</span></p>'
+        f"{ifc_block}"
         f'<div class="card-footer">{action}</div>'
         "</div></article>"
     )
@@ -823,14 +856,14 @@ def _build_llms_files(
         "",
         "## Core Links",
         f"- [Homepage]({base}): Overview, 3-stage FreeCAD / Blender / Verified AI comparison slider, 2m42s Ryecroft Road film and 60-second quickstart.",
-        f"- [Interactive 3D Architectural Gallery]({base}3d-gallery/): Orbit 6 compiled parametric spaces with automated ergonomic livability scorecards (0 to 100), Shapely walking routes, 2D SVG plans, glTF 2.0, FreeCAD and Blender builders.",
-        f"- [Interactive Browser Playground]({base}playground/): Zero-upload browser toolkit covering Room & Door Clearance Sandbox (with Auto-Optimise Layout and 1,500 mm turning circle), Floor Plan Image Tracer, Prompt Studio, Trial Steel Beam Calculator, Multi-Market Budget Calculator and Lighting/IP/Extract MEP Calculator.",
+        f"- [Interactive 3D Architectural Gallery]({base}3d-gallery/): Orbit 6 compiled parametric spaces with automated ergonomic livability scorecards (0 to 100), Shapely walking routes, 2D SVG plans, downloadable ISO-10303-21 IFC4 BIM (.ifc) files (FreeCAD BIM, Revit, ArchiCAD & Bonsai), glTF 2.0, FreeCAD and Blender builders.",
+        f"- [Interactive Browser Playground]({base}playground/): Zero-upload browser toolkit covering Room & Door Clearance Sandbox (with Auto-Optimise Layout, Shareable Room Links, Plan SVG export, Paste Listing Dimensions importer and 1,500 mm turning circle), Floor Plan Image Tracer, Prompt Studio, Trial Steel Beam Calculator, Multi-Market Budget Calculator and Lighting/IP/Extract MEP Calculator.",
         f"- [Renovation Planning Guides ({len(guides)})]({base}guides/): Searchable hub of {len(guides)} illustrated renovation playbooks with checklists, FAQs and copyable CLI/MCP commands.",
         f"- [Full AI Ingestion Reference (llms-full.txt)]({base}llms-full.txt): Single-file technical reference containing architecture, all MCP tools, all {len(assets)} Blender parametric assets with dimensions, all {len(gallery_items)} compiled example houses, verified case-study figures and summaries of all {len(guides)} guides.",
         f"- [GitHub Repository]({GITHUB_REPO}): Source code, Python package, CLI, zero-dependency MCP server, Blender asset catalogue and agent eval suite (MIT licence).",
         "",
         "## Interactive Browser Tools",
-        f"- [Tool 1A: Room & Door Clearance Sandbox + Auto-Optimise Layout]({base}playground/#clearance-sandbox): Drag furniture, toggle inward hinged vs sliding doors, test a draggable 1,500 mm (60 in) wheelchair turning circle and run one-click deterministic layout auto-optimisation.",
+        f"- [Tool 1A: Room & Door Clearance Sandbox + Auto-Optimise Layout]({base}playground/#clearance-sandbox): Drag furniture, toggle inward hinged vs sliding doors, test a draggable 1,500 mm (60 in) wheelchair turning circle, paste Rightmove/Zillow room dimensions, download a standalone plan SVG, share zero-server room links and run one-click deterministic layout auto-optimisation.",
         f"- [Tool 1B: Floor Plan Image Tracer & Calibrator]({base}playground/#floor-plan-tracer): Drop any Rightmove, Zillow or hand-sketched PNG/JPG privately in your browser (zero upload), calibrate mm/px and export valid house_spec.json.",
         f"- [Tool 2: Renovation Prompt Studio]({base}playground/#prompt-studio): Generate tailored intake briefs and MCP setup commands for Claude Code, Codex, Cursor and Antigravity.",
         f"- [Tool 3: Trial Steel Beam Deflection Estimator]({base}playground/#beam-estimator): Evaluate Euler-Bernoulli bending deflection (5wL^4 / 384EI), stress, pier reactions and downstand across UK Universal Beams (UB) and US AISC W-shapes.",
@@ -854,7 +887,7 @@ def _build_llms_files(
         "## Capabilities & MCP Server",
         f"- Built-in zero-dependency stdio MCP server (`python -m room_by_room.mcp_server`) exposing {len(mcp_tools)} structured tools: {tool_names_csv}.",
         f"- {len(assets)} deterministic parametric Blender room assets (`skills/blender-interiors/scripts/room_assets/catalogue.json`), CI-verified in Blender 5.3.0 at min, default and max sizes to <= 1.0 mm.",
-        f"- {len(gallery_items)} compiled parametric example houses across UK Metric and US Imperial markets (`maple-cottage`, `maple-cottage-fixed`, `willow-terrace`, `brooklyn-brownstone`, `studio-flat-loft`, `accessible-bathroom`).",
+        f"- {len(gallery_items)} compiled parametric example houses across UK Metric and US Imperial markets (`maple-cottage`, `maple-cottage-fixed`, `willow-terrace`, `brooklyn-brownstone`, `studio-flat-loft`, `accessible-bathroom`), each with downloadable ISO-10303-21 IFC4 BIM `.ifc` files at `{base}3d-gallery/<slug>.ifc` (validated with IfcOpenShell for FreeCAD BIM, Revit, ArchiCAD and Bonsai).",
         "- Optional live desktop MCP bridges for FreeCAD (`127.0.0.1:9875`, `neka-nat/freecad-mcp`) and Blender (`127.0.0.1:9876`, `ahujasid/mcp-for-blender`), plus QGIS LiDAR, pvlib, EnergyPlus, PyNite, CalculiX and IfcOpenShell.",
         "",
         "## Verified Benchmark Figures",
@@ -893,6 +926,7 @@ def _build_llms_files(
         "- `room_by_room.cli`: Unified CLI (`doctor`, `demo`, `compile`, `studio`, `assets`, `audit`, `budget`, `physics beam/solar/pv/thermal/phasing`).",
         "- `room_by_room.mcp_server`: Zero-dependency JSON-RPC 2.0 stdio MCP server exposing typed tools, resources and starter prompts.",
         "- `room_by_room.parametric`: Compiles declarative `house_spec.json` into 2D SVG plans, glTF 2.0 3D meshes, zero-CDN offline 3D HTML viewers, Shapely route checks and runnable FreeCAD/Blender Python scripts.",
+        "- `room_by_room.parametric.ifc4`: Zero-dependency pure-Python ISO-10303-21 IFC4 STEP BIM exporter (`export_ifc4`, `validate_ifc_step`) generating `IfcSpace`, `IfcWall`, `IfcOpeningElement`, `IfcDoor`, `IfcWindow` and `IfcFurnishingElement` in exact millimetres for FreeCAD BIM, Revit, ArchiCAD and Bonsai.",
         "- `room_by_room.ergonomics`: Deterministic 10-check architectural ergonomic and building-code pre-checker scoring floor plans 0 to 100 with SVG scorecard export.",
         "- `room_by_room.pricing`: Dated 2026-12 multi-market (UK GBP, US USD, EU EUR, CA CAD, AU AUD) Low/Mid/High renovation budget engine with fees, contingency, VAT/sales tax and explicit exclusions.",
         "- `room_by_room.physics`: Pure-Python engineering pre-check engines (`beam.py`, `solar.py`, `thermal.py`, `phasing.py`) running in < 100 ms with SVG diagrams.",
@@ -964,7 +998,7 @@ def _build_llms_files(
     for item in gallery_items:
         counts = item.get("ergonomics_summary_counts", {})
         full_lines.append(
-            f"- **{item['display_title']}** (`{item['slug']}`) | {item['market_badge']} | Area: {item['total_area_formatted']} | Furnishing cost: {item['total_cost_formatted']} | {item['rooms_summary']} | Livability: {item['livability_kpi']} ({item['livability_grade']}: {counts.get('pass', 0)} pass, {counts.get('advisory', 0)} advisory, {counts.get('fail', 0)} fail) | Strictest route: {item['route_kpi']} | URL: {base}3d-gallery/#{item['slug']}"
+            f"- **{item['display_title']}** (`{item['slug']}`) | {item['market_badge']} | Area: {item['total_area_formatted']} | Furnishing cost: {item['total_cost_formatted']} | {item['rooms_summary']} | {item['ifc_badge']} | IFC4 BIM: {base}3d-gallery/{item['slug']}.ifc | Livability: {item['livability_kpi']} ({item['livability_grade']}: {counts.get('pass', 0)} pass, {counts.get('advisory', 0)} advisory, {counts.get('fail', 0)} fail) | Strictest route: {item['route_kpi']} | URL: {base}3d-gallery/#{item['slug']}"
         )
 
     full_lines.extend([
@@ -998,7 +1032,7 @@ def _build_llms_files(
         "",
         "## 6. Interactive Browser Playground Tools (Zero Server Upload)",
         f"- URL: {base}playground/",
-        "- Tool 1A (Room & Door Clearance Sandbox + Auto-Optimise Layout): Drag dining table, sideboard and accent chair, switch inward hinged (838 mm) vs sliding (1,540 mm) doors, toggle 1,500 mm (60 in) wheelchair turning circle, and click Auto-Optimise Layout for deterministic geometric search into a verified ALL PASS position.",
+        "- Tool 1A (Room & Door Clearance Sandbox + Auto-Optimise Layout): Drag dining table, sideboard and accent chair, switch inward hinged (838 mm) vs sliding (1,540 mm) doors, toggle 1,500 mm (60 in) wheelchair turning circle, paste Rightmove/Zillow/EU listing dimensions to resize live and copy `house_spec.json`, download standalone architectural Plan SVG (`room-by-room-plan.svg`), copy zero-server `#sandbox=...` shareable links, and click Auto-Optimise Layout for deterministic geometric search into a verified ALL PASS position.",
         "- Tool 1B (Floor Plan Image Tracer & Calibrator): Drop any PNG/JPG listing plan privately in the browser, calibrate mm/px from one known wall, trace rooms, doors, windows and furniture, and export valid `house_spec.json` + agent prompt.",
         "- Tool 2 (Renovation Prompt Studio): Configures project name, room, market (UK/US/EU/CA/AU), units, constraints and agent harness (Claude Code, Codex, Cursor, Antigravity).",
         "- Tool 3 (Trial Steel Beam Deflection Estimator): Euler-Bernoulli mid-span deflection (`5wL^4 / 384EI`), bending stress, pier reactions and downstand across UK UB and US AISC W-shapes (trial feasibility only; commission chartered structural engineer).",
@@ -1166,11 +1200,14 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         sitemap_urls: list[tuple[str, str]] = []
 
         # --- Page 1: Homepage ---
+        from room_by_room import mcp_server
+
         home_raw = (SITE_SRC / "pages" / "home.html").read_text(encoding="utf-8-sig")
         home_content = (
             home_raw
             .replace("{{home_guides_grid}}", home_guides_html)
             .replace("{{home_gallery_grid}}", home_gallery_html)
+            .replace("{{mcp_tool_count}}", str(len(mcp_server.TOOLS)))
         )
         home_ld = {
             "@context": "https://schema.org",
@@ -1197,9 +1234,9 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
                     "license": "https://opensource.org/licenses/MIT",
                     "url": base,
                     "codeRepository": GITHUB_REPO,
-                    "softwareVersion": "2.0.0",
+                    "softwareVersion": "2.2.0",
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
-                    "description": "Open-source AI home renovation toolkit connecting coding agents to FreeCAD, Blender, Shapely, NetworkX, QGIS, pvlib, EnergyPlus, PyNite and CalculiX.",
+                    "description": "Open-source AI home renovation toolkit connecting coding agents to FreeCAD, Blender, IFC4 BIM, Shapely, NetworkX, QGIS, pvlib, EnergyPlus, PyNite and CalculiX.",
                 },
                 {
                     "@type": "VideoObject",
@@ -1277,6 +1314,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             .replace("{{gallery_initial_area}}", escape(gallery_initial["total_area_formatted"]))
             .replace("{{gallery_initial_cost}}", escape(gallery_initial["total_cost_formatted"]))
             .replace("{{gallery_initial_rooms}}", escape(gallery_initial["rooms_summary"]))
+            .replace("{{gallery_initial_ifc_badge}}", escape(gallery_initial["ifc_badge"]))
             .replace("{{gallery_initial_route_kpi}}", escape(gallery_initial["route_kpi"]))
             .replace("{{gallery_initial_livability_kpi}}", escape(gallery_initial["livability_kpi"]))
             .replace("{{gallery_initial_livability_grade}}", escape(gallery_initial["livability_grade"]))
@@ -1301,7 +1339,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
                     "applicationCategory": "DesignApplication",
                     "operatingSystem": "Any web browser",
                     "offers": {"@type": "Offer", "price": "0", "priceCurrency": "GBP"},
-                    "description": "Orbit compiled parametric 3D house and room models, inspect live ergonomic livability scorecards and Shapely route clearance KPIs, view dimensioned 2D SVG plans and download ergonomics.svg, glTF 2.0, FreeCAD and Blender builders.",
+                    "description": "Orbit compiled parametric 3D house and room models, inspect live ergonomic livability scorecards and Shapely route clearance KPIs, view dimensioned 2D SVG plans and download ISO-10303-21 IFC4 BIM (.ifc), ergonomics.svg, glTF 2.0, FreeCAD and Blender builders.",
                 },
                 {
                     "@type": "ItemList",
@@ -1322,7 +1360,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             _render_base(
                 template,
                 title="Interactive 3D Architectural Gallery & Ergonomic Scorecards | Room by Room",
-                description="Orbit live compiled 3D house and room models in Metric or Imperial, inspect automated ergonomic livability scorecards (78 to 100 / 100) and Shapely routes, and download ergonomics.svg, glTF, FreeCAD and Blender scripts.",
+                description="Orbit live compiled 3D house and room models in Metric or Imperial, inspect automated ergonomic livability scorecards (78 to 100 / 100) and Shapely routes, and download IFC4 BIM (.ifc), ergonomics.svg, glTF, FreeCAD and Blender scripts.",
                 canonical_url=gallery_url,
                 og_image=og_image,
                 root_prefix="../",
@@ -1501,7 +1539,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
                     "@type": "CollectionPage",
                     "name": "Room by Room Renovation Planning Guides",
                     "url": guides_index_url,
-                    "description": "Nineteen deep illustrated guides covering floor-plan intake, renovation budgets and contingencies, ergonomic clearance audits, lighting lux/lumens and bathroom IP zones, plumbing drainage falls and extract ventilation, US feet-and-inches workflows, kitchen island clearances, accessible wetrooms, studio layouts, solar LiDAR shading, wall removal and MCP setup.",
+                    "description": "Twenty-one deep illustrated guides covering floor-plan intake, Rightmove and Zillow listing conversion, IFC4 BIM export for FreeCAD/Revit/ArchiCAD/Bonsai, renovation budgets and contingencies, ergonomic clearance audits, lighting lux/lumens and bathroom IP zones, plumbing drainage falls and extract ventilation, US feet-and-inches workflows, kitchen island clearances, accessible wetrooms, studio layouts, solar LiDAR shading, wall removal and MCP setup.",
                 },
                 {
                     "@type": "ItemList",
@@ -1521,8 +1559,8 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
         (guides_dir / "index.html").write_text(
             _render_base(
                 template,
-                title="19 Home Renovation & AI CAD Planning Guides | Room by Room",
-                description="Browse nineteen illustrated, step-by-step guides to planning a home renovation with AI coding agents, ergonomic clearance audits, lighting and bathroom IP zones, drainage falls and extract ventilation, multi-market budgets, FreeCAD, Blender, EnergyPlus, QGIS LiDAR, PyNite and trade handover packs.",
+                title="21 Home Renovation & AI CAD Planning Guides | Room by Room",
+                description="Browse twenty-one illustrated, step-by-step guides to planning a home renovation with AI coding agents, IFC4 BIM exports, Rightmove/Zillow floor-plan conversion, ergonomic clearance audits, lighting and bathroom IP zones, drainage falls and extract ventilation, multi-market budgets, FreeCAD, Blender, EnergyPlus, QGIS LiDAR, PyNite and trade handover packs.",
                 canonical_url=guides_index_url,
                 og_image=og_image,
                 root_prefix="../",
@@ -1601,7 +1639,7 @@ def build(output: Path, *, base_url: str = DEFAULT_BASE_URL, force: bool = False
             _render_base(
                 template,
                 title="Page Not Found | Room by Room",
-                description="The requested Room by Room page could not be found. Return to the homepage, interactive 3D gallery, live clearance playground, worked case studies or nineteen renovation guides.",
+                description="The requested Room by Room page could not be found. Return to the homepage, interactive 3D gallery, live clearance playground, worked case studies or twenty-one renovation guides.",
                 canonical_url=base + "404.html",
                 og_image=og_image,
                 root_prefix="",

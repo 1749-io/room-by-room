@@ -94,8 +94,18 @@ summary:focus-visible,
   outline-offset: 3px;
 }
 
-[id] {
-  scroll-margin-top: 5.5rem;
+[id],
+section[id],
+[id].tool-card,
+.guide-section,
+h2[id],
+h3[id] {
+  scroll-margin-top: 84px;
+}
+
+.anchor-target {
+  display: block;
+  scroll-margin-top: 84px;
 }
 
 /* Skip link */
@@ -950,6 +960,11 @@ pre code {
 
 .code-block-wrap pre {
   max-width: 100%;
+  padding-right: 4.75rem;
+}
+
+.code-block-wrap pre[data-no-copy] {
+  padding-right: 1.25rem;
 }
 
 .copy-btn {
@@ -2112,6 +2127,183 @@ details.faq-item p {
 .download-stack .btn {
   width: 100%;
   justify-content: space-between;
+}
+
+.gallery-ifc-note {
+  margin: 0.1rem 0 0.35rem;
+  font-size: 0.78rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
+
+.gallery-ifc-note strong {
+  color: var(--forest);
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+}
+
+.card-ifc-block {
+  margin: 0.35rem 0 0.9rem;
+  padding: 0.72rem 0.8rem;
+  border-radius: var(--radius-sm);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 0.42rem;
+}
+
+.card-ifc-meta {
+  font-family: var(--font-mono);
+  font-size: 0.76rem;
+  font-weight: 600;
+  color: var(--forest);
+  line-height: 1.35;
+}
+
+.card-ifc-btn {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.card-ifc-caption {
+  margin: 0;
+  font-size: 0.76rem !important;
+  line-height: 1.4;
+  color: var(--muted);
+}
+
+/* Tool 1A share, SVG export & listing dimension importer */
+.sandbox-action-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.65rem;
+  margin-top: 0.85rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--line);
+}
+
+.sandbox-dims-chip {
+  font-family: var(--font-mono);
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--forest);
+  background: var(--sage);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 0.3rem 0.72rem;
+  white-space: nowrap;
+}
+
+.btn.copied {
+  background: var(--pass);
+  border-color: var(--pass);
+  color: var(--ivory);
+}
+
+.listing-importer {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.listing-toggle-btn {
+  width: 100%;
+  justify-content: space-between;
+}
+
+.listing-toggle-caret {
+  font-family: var(--font-mono);
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.listing-panel {
+  padding: 0.8rem;
+  border-radius: var(--radius-md);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  display: grid;
+  gap: 0.6rem;
+  min-width: 0;
+}
+
+.listing-panel[hidden] {
+  display: none;
+}
+
+.listing-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.45rem;
+}
+
+.listing-panel-head label {
+  font-size: 0.82rem;
+  font-weight: 650;
+  color: var(--forest);
+}
+
+.listing-panel textarea {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  background: var(--ivory);
+  color: var(--ink);
+  font: 500 0.84rem/1.45 var(--font-mono);
+  resize: vertical;
+}
+
+.listing-status {
+  font-size: 0.8rem;
+  color: var(--muted);
+  line-height: 1.4;
+}
+
+.listing-status.is-warn {
+  color: var(--fail);
+  font-weight: 600;
+}
+
+.listing-room-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.listing-room-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.36rem 0.68rem;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: var(--ivory);
+  color: var(--forest);
+  font: 600 0.78rem/1.25 var(--font-sans);
+  cursor: pointer;
+}
+
+.listing-room-pill:hover {
+  background: var(--sage);
+  border-color: var(--pine);
+}
+
+.listing-room-pill.is-active {
+  background: var(--forest);
+  border-color: var(--forest);
+  color: var(--ivory);
+}
+
+.listing-room-pill small {
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  opacity: 0.88;
 }
 
 /* Playground Tool 1A / 1B switcher + Floor Plan Image Tracer + Beam Estimator */

@@ -410,6 +410,8 @@
     var open3d = document.getElementById("gal-open-3d");
     var open2d = document.getElementById("gal-open-2d");
     var openErgo = document.getElementById("gal-open-ergo");
+    var dlIfc = document.getElementById("gal-dl-ifc");
+    var ifcMeta = document.getElementById("gal-ifc-meta");
     var dlSpec = document.getElementById("gal-dl-spec");
     var dlSvg = document.getElementById("gal-dl-svg");
     var dlErgo = document.getElementById("gal-dl-ergo");
@@ -520,6 +522,14 @@
       if (open3d) open3d.href = slug + "/viewer_3d.html";
       if (open2d) open2d.href = slug + "/plan.svg";
       if (openErgo) openErgo.href = slug + "/ergonomics.svg";
+      if (dlIfc) {
+        var ifcFile = item.ifc_file || (slug + ".ifc");
+        dlIfc.href = ifcFile;
+        dlIfc.setAttribute("download", ifcFile);
+      }
+      if (ifcMeta && item.ifc_badge) {
+        ifcMeta.innerHTML = "<strong>" + escHtml(item.ifc_badge) + "</strong> · Opens in FreeCAD BIM, Revit, ArchiCAD &amp; Bonsai (validated with IfcOpenShell).";
+      }
       if (dlSpec) dlSpec.href = slug + "/house_spec.json";
       if (dlSvg) dlSvg.href = slug + "/plan.svg";
       if (dlErgo) dlErgo.href = slug + "/ergonomics.svg";

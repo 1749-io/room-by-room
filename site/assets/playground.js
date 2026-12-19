@@ -115,6 +115,18 @@
     var specPreview = document.getElementById("sb-spec-preview");
     var optBtn = document.getElementById("sb-optimise-btn");
     var optResult = document.getElementById("sb-opt-result");
+    var shareBtn = document.getElementById("sb-share-btn");
+    var downloadSvgBtn = document.getElementById("sb-download-svg-btn");
+    var roomDimsOut = document.getElementById("sb-room-dims-out");
+    var listingToggle = document.getElementById("sb-listing-toggle");
+    var listingPanel = document.getElementById("sb-listing-panel");
+    var listingInput = document.getElementById("sb-listing-input");
+    var listingExampleBtn = document.getElementById("sb-listing-example");
+    var listingApplyBtn = document.getElementById("sb-listing-apply");
+    var listingCopySpecBtn = document.getElementById("sb-listing-copy-spec");
+    var listingStatus = document.getElementById("sb-listing-status");
+    var listingRoomsHost = document.getElementById("sb-listing-rooms");
+    var parsedListingRooms = [];
     var optAnimFrame = null;
 
     function cancelOptAnim() {
@@ -180,6 +192,7 @@
     var state = {
       unit: "metric",
       preset: "pinched",
+      customRoomName: "",
       roomW: 4100,
       roomH: 3650,
       doorType: "hinged",
@@ -200,6 +213,7 @@
       hideOptResult();
       var p = PRESETS[key] || PRESETS.pinched;
       state.preset = key;
+      state.customRoomName = "";
       state.roomW = p.roomW;
       state.roomH = p.roomH;
       state.doorType = p.doorType;
@@ -207,9 +221,10 @@
       state.gardenDoorX = p.gardenDoorX;
       state.turningCircle = { x: p.turnStart.x, y: p.turnStart.y };
       state.items = p.items.map(function (it) {
-        return { id: it.id, label: it.label, kind: it.kind, x: it.x, y: it.y, w: it.w, h: it.h };
+        return { id: it.id, label: it.label, kind: it.kind, x: it.x, y: it.y, w: it.w, h: it.h, rot: it.rot || 0 };
       });
       state.selectedId = state.items[0].id;
+      if (presetSelect) presetSelect.value = state.preset;
       if (doorSelect) doorSelect.value = state.doorType;
       var tbl = state.items[0];
       if (tableLenInput && tbl) tableLenInput.value = String(clamp(tbl.w, 900, 2400));
@@ -394,17 +409,26 @@
 
     function updateSpecPreview(evalRes) {
       if (!specPreview) return;
+      var presetMeta = PRESETS[state.preset] || PRESETS.pinched;
       var spec = {
-        house: PRESETS[state.preset].name,
+        house: state.customRoomName || presetMeta.name,
         units: state.unit,
-        room_mm: { width: state.roomW, depth: state.roomH, height: 2450 },
+        room_mm: { width: Math.round(state.roomW), depth: Math.round(state.roomH), height: 2450 },
         garden_door: {
           type: state.doorType,
           clear_width_mm: evalRes.door.width,
-          offset_x_mm: state.gardenDoorX
+          offset_x_mm: Math.round(state.gardenDoorX)
         },
         furniture: state.items.map(function (it) {
-          return { id: it.id, label: it.label, x_mm: Math.round(it.x), y_mm: Math.round(it.y), w_mm: Math.round(it.w), d_mm: Math.round(it.h) };
+          return {
+            id: it.id,
+            label: it.label,
+            x_mm: Math.round(it.x),
+            y_mm: Math.round(it.y),
+            w_mm: Math.round(it.w),
+            d_mm: Math.round(it.h),
+            rot_deg: Number(it.rot || 0)
+          };
         }),
         route_check: {
           target_clear_mm: TARGET_CLEARANCE_MM,
@@ -665,6 +689,9 @@
 
       if (tableLenOut && state.items[0]) tableLenOut.textContent = fmtLen(state.items[0].w, state.unit);
       if (tableWidOut && state.items[0]) tableWidOut.textContent = fmtLen(state.items[0].h, state.unit);
+      if (roomDimsOut) {
+        roomDimsOut.textContent = fmtLen(state.roomW, state.unit) + " x " + fmtLen(state.roomH, state.unit);
+      }
 
       if (outDoor) {
         if (ev.door.clash) {
@@ -780,6 +807,13 @@
     if (unitToggle) {
       unitToggle.addEventListener("change", function () {
         state.unit = unitToggle.value;
+        if (parsedListingRooms.length && listingRoomsHost) {
+          Array.prototype.slice.call(listingRoomsHost.querySelectorAll(".listing-room-pill")).forEach(function (btn, idx) {
+            var rm = parsedListingRooms[idx];
+            var sm = btn.querySelector("small");
+            if (rm && sm) sm.textContent = fmtLen(rm.widthMm, state.unit) + " x " + fmtLen(rm.depthMm, state.unit);
+          });
+        }
         render();
       });
     }
@@ -1193,6 +1227,23 @@
         }
         var item = state.items.find(function (it) { return it.id === state.selectedId; }) || state.items[0];
         if (!item) return;
+        if (dir === "rotate") {
+          var cx = item.x + item.w / 2;
+          var cy = item.y + item.h / 2;
+          var nextW = Math.min(item.h, Math.max(300, state.roomW - 80));
+          var nextH = Math.min(item.w, Math.max(300, state.roomH - 80));
+          item.w = nextW;
+          item.h = nextH;
+          item.rot = ((item.rot || 0) + 90) % 360;
+          item.x = clamp(Math.round((cx - item.w / 2) / 25) * 25, 40, state.roomW - item.w - 40);
+          item.y = clamp(Math.round((cy - item.h / 2) / 25) * 25, 40, state.roomH - item.h - 40);
+          if (item === state.items[0]) {
+            if (tableLenInput) tableLenInput.value = String(clamp(item.w, 900, 2400));
+            if (tableWidInput) tableWidInput.value = String(clamp(item.h, 500, 1100));
+          }
+          render();
+          return;
+        }
         if (dir === "left") item.x = clamp(item.x - step, 40, state.roomW - item.w - 40);
         if (dir === "right") item.x = clamp(item.x + step, 40, state.roomW - item.w - 40);
         if (dir === "up") item.y = clamp(item.y - step, 40, state.roomH - item.h - 40);
@@ -1201,9 +1252,706 @@
       });
     });
 
+    /* --- Tool 1A Viral Upgrade 1: Shareable Room Link (#sandbox=<base64url JSON>) --- */
+    function copyStringWithFeedback(text, button, doneLabel) {
+      function confirm() {
+        if (!button) return;
+        var orig = button.dataset.origLabel || button.textContent;
+        button.dataset.origLabel = orig;
+        button.textContent = doneLabel || "Copied!";
+        button.classList.add("copied");
+        window.setTimeout(function () {
+          button.textContent = orig;
+          button.classList.remove("copied");
+        }, 2100);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(confirm).catch(function () {
+          fallbackCopyText(text, confirm);
+        });
+      } else {
+        fallbackCopyText(text, confirm);
+      }
+    }
+
+    function fallbackCopyText(text, onDone) {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "");
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand("copy");
+      } catch (_err) {
+        /* clipboard restricted in headless mode */
+      }
+      document.body.removeChild(ta);
+      if (typeof onDone === "function") onDone();
+    }
+
+    function encodeBase64Url(obj) {
+      var json = JSON.stringify(obj);
+      var bin = "";
+      if (typeof TextEncoder !== "undefined") {
+        var bytes = new TextEncoder().encode(json);
+        for (var i = 0; i < bytes.length; i += 1) bin += String.fromCharCode(bytes[i]);
+      } else {
+        bin = unescape(encodeURIComponent(json));
+      }
+      return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeBase64Url(token) {
+      var b64 = String(token || "").replace(/-/g, "+").replace(/_/g, "/");
+      while (b64.length % 4 !== 0) b64 += "=";
+      var bin = atob(b64);
+      var json;
+      if (typeof TextDecoder !== "undefined") {
+        var bytes = new Uint8Array(bin.length);
+        for (var i = 0; i < bin.length; i += 1) bytes[i] = bin.charCodeAt(i);
+        json = new TextDecoder().decode(bytes);
+      } else {
+        json = decodeURIComponent(escape(bin));
+      }
+      return JSON.parse(json);
+    }
+
+    function serializeSandboxState() {
+      var tbl = state.items[0];
+      return {
+        v: 1,
+        p: state.preset,
+        rn: state.customRoomName || "",
+        w: Math.round(state.roomW),
+        h: Math.round(state.roomH),
+        dt: state.doorType,
+        ky: Math.round(state.kitchenDoorY),
+        gx: Math.round(state.gardenDoorX),
+        tw: tbl ? Math.round(tbl.w) : 1900,
+        td: tbl ? Math.round(tbl.h) : 950,
+        u: state.unit,
+        te: state.turningEnabled ? 1 : 0,
+        tc: [Math.round(state.turningCircle.x), Math.round(state.turningCircle.y)],
+        it: state.items.map(function (it) {
+          return {
+            id: it.id,
+            l: it.label,
+            k: it.kind,
+            x: Math.round(it.x),
+            y: Math.round(it.y),
+            w: Math.round(it.w),
+            h: Math.round(it.h),
+            r: Number(it.rot || 0)
+          };
+        })
+      };
+    }
+
+    function restoreSandboxFromHash() {
+      var rawHash = window.location.hash || "";
+      var match = /^#sandbox=([A-Za-z0-9_-]+)$/.exec(rawHash);
+      if (!match) return false;
+      var data;
+      try {
+        data = decodeBase64Url(match[1]);
+      } catch (_err) {
+        return false;
+      }
+      if (!data || typeof data !== "object") return false;
+
+      cancelOptAnim();
+      hideOptResult();
+
+      var presetKey = data.p || data.preset || "pinched";
+      var p = PRESETS[presetKey] || PRESETS.pinched;
+      state.preset = PRESETS[presetKey] ? presetKey : "pinched";
+      state.customRoomName = typeof (data.rn || data.roomName) === "string" ? String(data.rn || data.roomName).slice(0, 80) : "";
+
+      var rawW = Number(data.w !== undefined ? data.w : data.roomW);
+      var rawH = Number(data.h !== undefined ? data.h : data.roomH);
+      state.roomW = Number.isFinite(rawW) ? clamp(Math.round(rawW), 2200, 9000) : p.roomW;
+      state.roomH = Number.isFinite(rawH) ? clamp(Math.round(rawH), 2000, 7500) : p.roomH;
+
+      var dt = data.dt || data.doorType;
+      state.doorType = (dt === "sliding" || dt === "hinged") ? dt : p.doorType;
+      var doorW = state.doorType === "hinged" ? 838 : 1540;
+
+      var rawKy = Number(data.ky !== undefined ? data.ky : data.kitchenDoorY);
+      state.kitchenDoorY = Number.isFinite(rawKy)
+        ? clamp(Math.round(rawKy), 120, Math.max(120, state.roomH - 960))
+        : clamp(p.kitchenDoorY, 120, Math.max(120, state.roomH - 960));
+
+      var rawGx = Number(data.gx !== undefined ? data.gx : data.gardenDoorX);
+      state.gardenDoorX = Number.isFinite(rawGx)
+        ? clamp(Math.round(rawGx), 120, Math.max(120, state.roomW - doorW - 120))
+        : clamp(Math.round((state.roomW - doorW) * 0.45), 120, Math.max(120, state.roomW - doorW - 120));
+
+      var u = data.u || data.unit;
+      state.unit = (u === "imperial" || u === "metric") ? u : "metric";
+
+      var te = data.te !== undefined ? Boolean(data.te) : Boolean(data.turningEnabled);
+      state.turningEnabled = te;
+      var rawTc = data.tc || data.turningCircle;
+      if (Array.isArray(rawTc) && rawTc.length === 2 && Number.isFinite(Number(rawTc[0])) && Number.isFinite(Number(rawTc[1]))) {
+        state.turningCircle = {
+          x: clamp(Math.round(Number(rawTc[0])), 250, Math.max(250, state.roomW - 250)),
+          y: clamp(Math.round(Number(rawTc[1])), 250, Math.max(250, state.roomH - 250))
+        };
+      } else {
+        state.turningCircle = {
+          x: clamp(p.turnStart.x, 250, Math.max(250, state.roomW - 250)),
+          y: clamp(p.turnStart.y, 250, Math.max(250, state.roomH - 250))
+        };
+      }
+
+      var rawItems = Array.isArray(data.it) ? data.it : (Array.isArray(data.items) ? data.items : null);
+      if (rawItems && rawItems.length > 0) {
+        state.items = rawItems.slice(0, 12).map(function (it, idx) {
+          var w = clamp(Math.round(Number(it.w) || 800), 300, Math.max(300, state.roomW - 80));
+          var h = clamp(Math.round(Number(it.h) || 600), 300, Math.max(300, state.roomH - 80));
+          var x = clamp(Math.round(Number(it.x) || 200), 40, Math.max(40, state.roomW - w - 40));
+          var y = clamp(Math.round(Number(it.y) || 200), 40, Math.max(40, state.roomH - h - 40));
+          var kind = it.k || it.kind || "table";
+          if (["table", "cabinet", "armchair", "coffee"].indexOf(kind) === -1) kind = "table";
+          return {
+            id: String(it.id || ("item_" + idx)).slice(0, 40),
+            label: String(it.l || it.label || ("Item " + (idx + 1))).slice(0, 40),
+            kind: kind,
+            x: x,
+            y: y,
+            w: w,
+            h: h,
+            rot: ((Math.round(Number(it.r !== undefined ? it.r : it.rot) || 0) % 360) + 360) % 360
+          };
+        });
+      } else {
+        state.items = p.items.map(function (it) {
+          var w = Math.min(it.w, Math.max(300, state.roomW - 120));
+          var h = Math.min(it.h, Math.max(300, state.roomH - 120));
+          return {
+            id: it.id,
+            label: it.label,
+            kind: it.kind,
+            w: w,
+            h: h,
+            x: clamp(it.x, 40, Math.max(40, state.roomW - w - 40)),
+            y: clamp(it.y, 40, Math.max(40, state.roomH - h - 40)),
+            rot: 0
+          };
+        });
+        if (state.items[0]) {
+          if (Number.isFinite(Number(data.tw))) {
+            state.items[0].w = clamp(Math.round(Number(data.tw)), 600, Math.max(600, state.roomW - 120));
+          }
+          if (Number.isFinite(Number(data.td))) {
+            state.items[0].h = clamp(Math.round(Number(data.td)), 400, Math.max(400, state.roomH - 120));
+          }
+        }
+      }
+
+      state.selectedId = state.items[0] ? state.items[0].id : null;
+      if (presetSelect) presetSelect.value = state.preset;
+      if (doorSelect) doorSelect.value = state.doorType;
+      if (unitToggle) unitToggle.value = state.unit;
+      if (turningToggle) turningToggle.checked = state.turningEnabled;
+      if (tableLenInput && state.items[0]) tableLenInput.value = String(clamp(state.items[0].w, 900, 2400));
+      if (tableWidInput && state.items[0]) tableWidInput.value = String(clamp(state.items[0].h, 500, 1100));
+
+      activateStudioTab("sandbox");
+      render();
+      return true;
+    }
+
+    if (shareBtn) {
+      shareBtn.addEventListener("click", function () {
+        var token = encodeBase64Url(serializeSandboxState());
+        var hashPart = "#sandbox=" + token;
+        if (window.history && window.history.replaceState) {
+          window.history.replaceState(null, "", hashPart);
+        } else {
+          window.location.hash = hashPart;
+        }
+        var canonicalUrl = "https://roombyroom.1749.io/playground/" + hashPart;
+        shareBtn.dataset.shareUrl = canonicalUrl;
+        copyStringWithFeedback(canonicalUrl, shareBtn, "Shareable Link Copied!");
+      });
+    }
+
+    window.addEventListener("hashchange", function () {
+      if ((window.location.hash || "").indexOf("#sandbox=") === 0) {
+        restoreSandboxFromHash();
+      }
+    });
+
+    /* --- Tool 1A Viral Upgrade 2: Standalone Architectural Plan SVG Export --- */
+    function escSvgText(text) {
+      return String(text || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function buildSandboxSvgString() {
+      var ev = evaluateGeometry();
+      var svgW = 920;
+      var svgH = 660;
+      var headerH = 64;
+      var footerH = 44;
+      var padX = 76;
+      var padY = 54;
+      var drawW = svgW - padX * 2;
+      var drawH = svgH - headerH - footerH - padY * 2;
+      var scale = Math.min(drawW / state.roomW, drawH / state.roomH);
+      var ox = (svgW - state.roomW * scale) / 2;
+      var oy = headerH + padY + (drawH - state.roomH * scale) / 2;
+      var wallT = Math.max(10, 130 * scale);
+
+      function sx(x) { return ox + x * scale; }
+      function sy(y) { return oy + y * scale; }
+
+      var roomTitle = state.customRoomName || (PRESETS[state.preset] ? PRESETS[state.preset].name : "Room Plan");
+      var routeOk = ev.routeWidthMm >= TARGET_CLEARANCE_MM;
+      var allPass = !ev.door.clash && !ev.chairOverlap && routeOk && (!ev.turning.enabled || ev.turning.clear);
+      var routeCol = routeOk ? "#1c6b4b" : (ev.routeWidthMm >= 750 ? "#b26918" : "#9e2f24");
+      var badgeBg = allPass ? "#dff1e7" : "#fae4e1";
+      var badgeCol = allPass ? "#1c6b4b" : "#9e2f24";
+      var badgeText = allPass ? "ALL CHECKS PASS" : "CLEARANCE CHECK FAILED";
+      var sans = "system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif";
+      var mono = "ui-monospace, SFMono-Regular, Consolas, monospace";
+
+      var out = [
+        '<?xml version="1.0" encoding="UTF-8"?>',
+        '<svg xmlns="http://www.w3.org/2000/svg" width="' + svgW + '" height="' + svgH + '" viewBox="0 0 ' + svgW + " " + svgH + '">',
+        "<title>" + escSvgText("Room by Room Floor Plan: " + roomTitle) + "</title>",
+        '<rect x="0" y="0" width="' + svgW + '" height="' + svgH + '" fill="#f6f3eb"/>',
+        /* Header banner */
+        '<rect x="0" y="0" width="' + svgW + '" height="' + headerH + '" fill="#163c32"/>',
+        '<rect x="0" y="' + (headerH - 4) + '" width="' + svgW + '" height="4" fill="#c88a3b"/>',
+        '<text x="28" y="29" fill="#fffdf8" font-size="18" font-weight="700" font-family="Georgia, serif">' + escSvgText(roomTitle) + "</text>",
+        '<text x="28" y="48" fill="#cddad3" font-size="11.5" font-weight="600" font-family="' + mono + '">' + escSvgText("Room by Room · " + fmtLen(state.roomW, state.unit) + " x " + fmtLen(state.roomH, state.unit) + " · Units: " + state.unit) + "</text>",
+        '<rect x="' + (svgW - 216) + '" y="16" width="188" height="28" rx="14" fill="' + badgeBg + '"/>',
+        '<text x="' + (svgW - 122) + '" y="34" text-anchor="middle" fill="' + badgeCol + '" font-size="11" font-weight="700" font-family="' + mono + '">' + badgeText + "</text>",
+        /* Room interior & 500 mm grid */
+        '<rect x="' + sx(0).toFixed(1) + '" y="' + sy(0).toFixed(1) + '" width="' + (state.roomW * scale).toFixed(1) + '" height="' + (state.roomH * scale).toFixed(1) + '" fill="#fffdf8"/>'
+      ];
+
+      for (var gx = 500; gx < state.roomW; gx += 500) {
+        out.push('<line x1="' + sx(gx).toFixed(1) + '" y1="' + sy(0).toFixed(1) + '" x2="' + sx(gx).toFixed(1) + '" y2="' + sy(state.roomH).toFixed(1) + '" stroke="#e6eae3" stroke-width="1"/>');
+      }
+      for (var gy = 500; gy < state.roomH; gy += 500) {
+        out.push('<line x1="' + sx(0).toFixed(1) + '" y1="' + sy(gy).toFixed(1) + '" x2="' + sx(state.roomW).toFixed(1) + '" y2="' + sy(gy).toFixed(1) + '" stroke="#e6eae3" stroke-width="1"/>');
+      }
+
+      /* Perimeter walls */
+      out.push(
+        '<rect x="' + (sx(0) - wallT / 2).toFixed(1) + '" y="' + (sy(0) - wallT / 2).toFixed(1) + '" width="' + (state.roomW * scale + wallT).toFixed(1) + '" height="' + (state.roomH * scale + wallT).toFixed(1) + '" fill="none" stroke="#163c32" stroke-width="' + wallT.toFixed(1) + '"/>'
+      );
+
+      /* West Kitchen doorway */
+      var kDoorW = 840;
+      out.push('<rect x="' + (sx(0) - wallT - 2).toFixed(1) + '" y="' + sy(state.kitchenDoorY).toFixed(1) + '" width="' + (wallT + 4).toFixed(1) + '" height="' + (kDoorW * scale).toFixed(1) + '" fill="#fffdf8"/>');
+      out.push('<line x1="' + sx(0).toFixed(1) + '" y1="' + sy(state.kitchenDoorY).toFixed(1) + '" x2="' + sx(0).toFixed(1) + '" y2="' + sy(state.kitchenDoorY + kDoorW).toFixed(1) + '" stroke="#a65a2d" stroke-width="2.5"/>');
+      out.push('<text x="' + (sx(0) - wallT - 8).toFixed(1) + '" y="' + (sy(state.kitchenDoorY + kDoorW / 2) + 4).toFixed(1) + '" text-anchor="end" fill="#4a5d54" font-size="11.5" font-weight="600" font-family="' + sans + '">Kitchen</text>');
+
+      /* South Garden doorway */
+      var dX = state.gardenDoorX;
+      var dW = ev.door.width;
+      out.push('<rect x="' + sx(dX).toFixed(1) + '" y="' + (sy(state.roomH) - 2).toFixed(1) + '" width="' + (dW * scale).toFixed(1) + '" height="' + (wallT + 4).toFixed(1) + '" fill="#fffdf8"/>');
+      if (state.doorType === "hinged") {
+        var rPx = dW * scale;
+        var hx = sx(dX);
+        var hy = sy(state.roomH);
+        var swingFill = ev.door.clash ? "rgba(158, 47, 36, 0.16)" : "rgba(200, 138, 59, 0.16)";
+        var swingStroke = ev.door.clash ? "#9e2f24" : "#a65a2d";
+        out.push(
+          '<path d="M ' + hx.toFixed(1) + " " + hy.toFixed(1) + " L " + hx.toFixed(1) + " " + (hy - rPx).toFixed(1) +
+          " A " + rPx.toFixed(1) + " " + rPx.toFixed(1) + " 0 0 1 " + (hx + rPx).toFixed(1) + " " + hy.toFixed(1) + ' Z" ' +
+          'fill="' + swingFill + '" stroke="' + swingStroke + '" stroke-width="2" stroke-dasharray="6 4"/>'
+        );
+        out.push('<line x1="' + hx.toFixed(1) + '" y1="' + hy.toFixed(1) + '" x2="' + hx.toFixed(1) + '" y2="' + (hy - rPx).toFixed(1) + '" stroke="' + swingStroke + '" stroke-width="4"/>');
+      } else {
+        var trFill = ev.door.clash ? "rgba(158, 47, 36, 0.18)" : "rgba(32, 93, 72, 0.12)";
+        out.push('<rect x="' + sx(dX).toFixed(1) + '" y="' + sy(state.roomH - 110).toFixed(1) + '" width="' + (dW * scale).toFixed(1) + '" height="' + (110 * scale).toFixed(1) + '" fill="' + trFill + '"/>');
+        out.push('<line x1="' + sx(dX).toFixed(1) + '" y1="' + (sy(state.roomH) + wallT * 0.25).toFixed(1) + '" x2="' + sx(dX + dW * 0.55).toFixed(1) + '" y2="' + (sy(state.roomH) + wallT * 0.25).toFixed(1) + '" stroke="#205d48" stroke-width="3"/>');
+        out.push('<line x1="' + sx(dX + dW * 0.45).toFixed(1) + '" y1="' + (sy(state.roomH) + wallT * 0.65).toFixed(1) + '" x2="' + sx(dX + dW).toFixed(1) + '" y2="' + (sy(state.roomH) + wallT * 0.65).toFixed(1) + '" stroke="#205d48" stroke-width="3"/>');
+      }
+
+      /* Occupied chair pull-back envelopes */
+      ev.occupied.forEach(function (occ) {
+        if (!occ.isChair) return;
+        var c = occ.rect;
+        var cf = ev.chairOverlap ? "rgba(158, 47, 36, 0.16)" : "rgba(32, 93, 72, 0.11)";
+        var cs = ev.chairOverlap ? "#9e2f24" : "#5e7a6d";
+        out.push(
+          '<rect x="' + sx(c.x).toFixed(1) + '" y="' + sy(c.y).toFixed(1) + '" width="' + (c.w * scale).toFixed(1) + '" height="' + (c.h * scale).toFixed(1) + '" ' +
+          'fill="' + cf + '" stroke="' + cs + '" stroke-width="1.3" stroke-dasharray="4 3"/>'
+        );
+      });
+
+      /* Carrying-shopping walking route */
+      var pts = ev.waypoints.map(function (pt) { return sx(pt.x).toFixed(1) + "," + sy(pt.y).toFixed(1); }).join(" ");
+      out.push('<polyline points="' + pts + '" fill="none" stroke="' + routeCol + '" stroke-width="3" stroke-dasharray="9 6"/>');
+      var pp = ev.pinchPoint;
+      out.push('<circle cx="' + sx(pp.x).toFixed(1) + '" cy="' + sy(pp.y).toFixed(1) + '" r="18" fill="' + (routeOk ? "rgba(28, 107, 75, 0.16)" : "rgba(158, 47, 36, 0.2)") + '" stroke="' + routeCol + '" stroke-width="2"/>');
+      var pTxt = fmtLen(ev.routeWidthMm, state.unit) + " clear";
+      var pBoxW = Math.max(96, pTxt.length * 7.2 + 16);
+      var pBoxX = clamp(sx(pp.x) - pBoxW / 2, 16, svgW - pBoxW - 16);
+      var pBoxY = clamp(sy(pp.y) - 34, headerH + 8, svgH - footerH - 28);
+      out.push('<rect x="' + pBoxX.toFixed(1) + '" y="' + pBoxY.toFixed(1) + '" width="' + pBoxW.toFixed(1) + '" height="22" rx="4" fill="' + routeCol + '"/>');
+      out.push('<text x="' + (pBoxX + pBoxW / 2).toFixed(1) + '" y="' + (pBoxY + 15).toFixed(1) + '" text-anchor="middle" fill="#fffdf8" font-size="11" font-weight="700" font-family="' + mono + '">' + escSvgText(pTxt) + "</text>");
+
+      /* Furniture items */
+      state.items.forEach(function (it) {
+        var fill = it.kind === "table" ? "#e4d2b4" : (it.kind === "cabinet" ? "#cfd7c6" : "#d9c2a3");
+        var dimText = state.unit === "metric"
+          ? Math.round(it.w) + "x" + Math.round(it.h) + " mm"
+          : fmtLen(it.w, state.unit) + " x " + fmtLen(it.h, state.unit);
+        out.push(
+          '<rect x="' + sx(it.x).toFixed(1) + '" y="' + sy(it.y).toFixed(1) + '" width="' + (it.w * scale).toFixed(1) + '" height="' + (it.h * scale).toFixed(1) + '" ' +
+          'fill="' + fill + '" stroke="#163c32" stroke-width="1.8"/>'
+        );
+        out.push('<text x="' + sx(it.x + it.w / 2).toFixed(1) + '" y="' + (sy(it.y + it.h / 2) - 3).toFixed(1) + '" text-anchor="middle" fill="#163c32" font-size="12" font-weight="700" font-family="' + sans + '">' + escSvgText(it.label) + "</text>");
+        out.push('<text x="' + sx(it.x + it.w / 2).toFixed(1) + '" y="' + (sy(it.y + it.h / 2) + 12).toFixed(1) + '" text-anchor="middle" fill="#4a5d54" font-size="10.5" font-weight="600" font-family="' + mono + '">' + escSvgText(dimText) + "</text>");
+      });
+
+      /* Optional 1,500 mm accessibility turning circle */
+      if (state.turningEnabled) {
+        var tc = state.turningCircle;
+        var tcx = sx(tc.x);
+        var tcy = sy(tc.y);
+        var tcr = TURNING_RADIUS_MM * scale;
+        var tCol = ev.turning.clear ? "#1c6b4b" : "#9e2f24";
+        var tFill = ev.turning.clear ? "rgba(28, 107, 75, 0.16)" : "rgba(158, 47, 36, 0.19)";
+        out.push('<circle cx="' + tcx.toFixed(1) + '" cy="' + tcy.toFixed(1) + '" r="' + tcr.toFixed(1) + '" fill="' + tFill + '" stroke="' + tCol + '" stroke-width="2.2" stroke-dasharray="7 4"/>');
+        out.push('<line x1="' + (tcx - tcr).toFixed(1) + '" y1="' + tcy.toFixed(1) + '" x2="' + (tcx + tcr).toFixed(1) + '" y2="' + tcy.toFixed(1) + '" stroke="' + tCol + '" stroke-width="1" opacity="0.7"/>');
+        out.push('<line x1="' + tcx.toFixed(1) + '" y1="' + (tcy - tcr).toFixed(1) + '" x2="' + tcx.toFixed(1) + '" y2="' + (tcy + tcr).toFixed(1) + '" stroke="' + tCol + '" stroke-width="1" opacity="0.7"/>');
+        var tLbl = (state.unit === "imperial" ? '60" turn ' : "1,500 mm ") + (ev.turning.clear ? "FITS" : "CLASH");
+        out.push('<rect x="' + (tcx - 62).toFixed(1) + '" y="' + (tcy - 24).toFixed(1) + '" width="124" height="20" rx="4" fill="' + tCol + '"/>');
+        out.push('<text x="' + tcx.toFixed(1) + '" y="' + (tcy - 10).toFixed(1) + '" text-anchor="middle" fill="#fffdf8" font-size="10.5" font-weight="700" font-family="' + mono + '">' + escSvgText(tLbl) + "</text>");
+      }
+
+      /* Outer architectural dimension callouts */
+      out.push('<text x="' + sx(state.roomW / 2).toFixed(1) + '" y="' + (sy(0) - wallT - 14).toFixed(1) + '" text-anchor="middle" fill="#163c32" font-size="12.5" font-weight="700" font-family="' + mono + '">' + escSvgText("Room width: " + fmtLen(state.roomW, state.unit)) + "</text>");
+      out.push('<text x="' + sx(dX + dW / 2).toFixed(1) + '" y="' + (sy(state.roomH) + wallT + 22).toFixed(1) + '" text-anchor="middle" fill="#163c32" font-size="12" font-weight="700" font-family="' + mono + '">' + escSvgText((state.doorType === "hinged" ? "Inward hinged door (" : "Sliding doors (") + fmtLen(dW, state.unit) + ")") + "</text>");
+      out.push('<text x="' + (sx(state.roomW) + wallT + 22).toFixed(1) + '" y="' + sy(state.roomH / 2).toFixed(1) + '" text-anchor="middle" fill="#163c32" font-size="12.5" font-weight="700" font-family="' + mono + '" transform="rotate(90 ' + (sx(state.roomW) + wallT + 22).toFixed(1) + " " + sy(state.roomH / 2).toFixed(1) + ')">' + escSvgText("Depth: " + fmtLen(state.roomH, state.unit)) + "</text>");
+
+      /* Footer strip */
+      out.push('<rect x="0" y="' + (svgH - footerH) + '" width="' + svgW + '" height="' + footerH + '" fill="#e9eddf"/>');
+      out.push('<line x1="0" y1="' + (svgH - footerH) + '" x2="' + svgW + '" y2="' + (svgH - footerH) + '" stroke="#d4d9cb" stroke-width="1"/>');
+      var footSummary = "Door: " + (ev.door.clash ? "CLASH" : "PASS") +
+        " | Chairs: " + (ev.chairOverlap ? "OVERLAP" : "PASS") +
+        " | Route: " + fmtLen(ev.routeWidthMm, state.unit) + " (target " + fmtLen(TARGET_CLEARANCE_MM, state.unit) + ")" +
+        " | Generated at roombyroom.1749.io/playground/";
+      out.push('<text x="28" y="' + (svgH - 17) + '" fill="#1f332c" font-size="11" font-weight="600" font-family="' + mono + '">' + escSvgText(footSummary) + "</text>");
+      out.push("</svg>\n");
+      return out.join("\n");
+    }
+
+    if (downloadSvgBtn) {
+      downloadSvgBtn.addEventListener("click", function () {
+        var svgContent = buildSandboxSvgString();
+        downloadSvgBtn.dataset.lastSvgLength = String(svgContent.length);
+        var blob = new Blob([svgContent], { type: "image/svg+xml;charset=utf-8" });
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a");
+        a.href = url;
+        a.download = "room-by-room-plan.svg";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        window.setTimeout(function () { URL.revokeObjectURL(url); }, 1200);
+        var orig = downloadSvgBtn.dataset.origLabel || downloadSvgBtn.textContent;
+        downloadSvgBtn.dataset.origLabel = orig;
+        downloadSvgBtn.textContent = "Plan SVG Saved";
+        downloadSvgBtn.classList.add("copied");
+        window.setTimeout(function () {
+          downloadSvgBtn.textContent = orig;
+          downloadSvgBtn.classList.remove("copied");
+        }, 1800);
+      });
+    }
+
+    /* --- Tool 1A Viral Upgrade 3: Paste Listing Dimensions Quick Importer --- */
+    function parseMetricNumber(raw, unit) {
+      var s = String(raw || "").trim();
+      var u = String(unit || "m").toLowerCase();
+      if (u === "mm" && /^\d{1,2},\d{3}$/.test(s)) {
+        return Number(s.replace(/,/g, ""));
+      }
+      return Number(s.replace(",", "."));
+    }
+
+    function metricToMm(val, unit) {
+      var u = String(unit || "m").toLowerCase();
+      if (u === "mm") return Math.round(val);
+      if (u === "cm") return Math.round(val * 10);
+      return Math.round(val * 1000);
+    }
+
+    function parseListingDimensionsText(rawText) {
+      var text = String(rawText || "")
+        .replace(/[\u2019\u2032]/g, "'")
+        .replace(/[\u201d\u2033]/g, '"')
+        .replace(/\u00d7/g, "x")
+        .replace(/\u00bd/g, ".5")
+        .replace(/\u00bc/g, ".25")
+        .replace(/\u00be/g, ".75");
+
+      var lines = text.split(/\r?\n|;/);
+      var rooms = [];
+      var metricRe = /(\d{1,2},\d{3}|\d+(?:[.,]\d+)?)\s*(mm|cm|m)?\s*(?:x|by|\*)\s*(\d{1,2},\d{3}|\d+(?:[.,]\d+)?)\s*(mm|cm|m)\b/i;
+      var impRe = /(\d+(?:\.\d+)?)\s*(?:'|ft\.?|feet)\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in\.?|inches?)?)?\s*(?:x|by|\*)\s*(\d+(?:\.\d+)?)\s*(?:'|ft\.?|feet)\s*(?:(\d+(?:\.\d+)?)\s*(?:"|in\.?|inches?)?)?/i;
+
+      lines.forEach(function (rawLine) {
+        var line = rawLine.trim();
+        if (!line) return;
+
+        var mMatch = metricRe.exec(line);
+        var iMatch = impRe.exec(line);
+        if (!mMatch && !iMatch) return;
+
+        var widthMm = 0;
+        var depthMm = 0;
+        var source = "metric";
+
+        if (mMatch) {
+          var u2 = mMatch[4].toLowerCase();
+          var u1 = (mMatch[2] || u2).toLowerCase();
+          widthMm = metricToMm(parseMetricNumber(mMatch[1], u1), u1);
+          depthMm = metricToMm(parseMetricNumber(mMatch[3], u2), u2);
+          source = "metric";
+        } else if (iMatch) {
+          var ft1 = Number(iMatch[1]) || 0;
+          var in1 = Number(iMatch[2]) || 0;
+          var ft2 = Number(iMatch[3]) || 0;
+          var in2 = Number(iMatch[4]) || 0;
+          widthMm = Math.round((ft1 * 12 + in1) * MM_PER_INCH);
+          depthMm = Math.round((ft2 * 12 + in2) * MM_PER_INCH);
+          source = "imperial";
+        }
+
+        if (!Number.isFinite(widthMm) || !Number.isFinite(depthMm) || widthMm < 500 || depthMm < 500 || widthMm > 30000 || depthMm > 30000) {
+          return;
+        }
+
+        var firstIdx = Math.min(mMatch ? mMatch.index : Infinity, iMatch ? iMatch.index : Infinity);
+        var namePart = line.slice(0, firstIdx)
+          .replace(/[\s:\-\u2013(\[•]+$/g, "")
+          .replace(/\b(approx\.?|about|max\.?|min\.?)\s*$/i, "")
+          .replace(/\s+/g, " ")
+          .trim();
+        if (!namePart) namePart = "Room " + (rooms.length + 1);
+
+        var hasQualifier = /\b(max|into bay|bay|narrowing|recess|approx)\b/i.test(line);
+        rooms.push({
+          name: namePart,
+          widthMm: widthMm,
+          depthMm: depthMm,
+          source: source,
+          hasQualifier: hasQualifier
+        });
+      });
+
+      return rooms;
+    }
+
+    function inferRoomCategory(name) {
+      var low = String(name || "").toLowerCase();
+      if (/kitchen|diner|dining|utility/.test(low)) return "kitchen";
+      if (/bath|wc|shower|wetroom|ensuite|en-suite|cloak/.test(low)) return "bathroom";
+      if (/bed|master|guest/.test(low)) return "bedroom";
+      if (/study|office|library/.test(low)) return "study";
+      if (/conservatory|garden room|sunroom/.test(low)) return "conservatory";
+      return "living";
+    }
+
+    function slugRoomId(name, idx) {
+      var s = String(name || "").toLowerCase().replace(/[^a-z0-9]+/g, "_").replace(/^_+|_+$/g, "");
+      if (!s) s = "room_" + (idx + 1);
+      if (/^[0-9]/.test(s)) s = "room_" + s;
+      return s;
+    }
+
+    function buildListingHouseSpec(rooms) {
+      var isImp = state.unit === "imperial";
+      var used = {};
+      var curX = 0;
+      var specRooms = rooms.map(function (r, idx) {
+        var baseId = slugRoomId(r.name, idx);
+        var rid = baseId;
+        var n = 2;
+        while (used[rid]) {
+          rid = baseId + "_" + n;
+          n += 1;
+        }
+        used[rid] = true;
+        var x0 = curX;
+        var x1 = curX + r.widthMm;
+        curX = x1;
+        var cat = inferRoomCategory(r.name);
+        return {
+          id: rid,
+          name: r.name,
+          category: cat,
+          floor_finish: cat === "bathroom" ? "tile" : "oak",
+          ceiling_mm: 2450,
+          rect_mm: [x0, 0, x1, r.depthMm]
+        };
+      });
+      return {
+        schema_version: 1,
+        house_name: "Listing Import",
+        option_name: "Provisional listing rooms",
+        revision: "R1",
+        basis: "Imported from estate-agent listing text in Room by Room Playground. Mark all dimensions provisional until verified on site with a laser measure.",
+        market: isImp ? "US" : "UK",
+        units: state.unit,
+        currency: isImp ? "USD" : "GBP",
+        north_deg: 0,
+        wall_thickness_mm: isImp ? 165 : 180,
+        ceiling_mm: 2450,
+        rooms: specRooms,
+        openings: [],
+        furniture: [],
+        journeys: []
+      };
+    }
+
+    function applyParsedRoomToSandbox(room, pillIndex) {
+      if (!room) return;
+      cancelOptAnim();
+      hideOptResult();
+      var clampedW = clamp(room.widthMm, 2200, 9000);
+      var clampedH = clamp(room.depthMm, 2000, 7500);
+      var wasClamped = (clampedW !== room.widthMm || clampedH !== room.depthMm);
+
+      state.roomW = clampedW;
+      state.roomH = clampedH;
+      state.customRoomName = room.name;
+
+      var doorW = state.doorType === "hinged" ? 838 : 1540;
+      state.kitchenDoorY = clamp(Math.round(clampedH * 0.14), 120, Math.max(120, clampedH - 960));
+      state.gardenDoorX = clamp(Math.round((clampedW - doorW) * 0.45), 120, Math.max(120, clampedW - doorW - 120));
+
+      state.items.forEach(function (it) {
+        it.w = Math.min(it.w, Math.max(300, clampedW - 160));
+        it.h = Math.min(it.h, Math.max(300, clampedH - 160));
+        it.x = clamp(it.x, 40, Math.max(40, clampedW - it.w - 40));
+        it.y = clamp(it.y, 40, Math.max(40, clampedH - it.h - 40));
+      });
+      if (state.items[0]) {
+        if (tableLenInput) tableLenInput.value = String(clamp(state.items[0].w, 900, 2400));
+        if (tableWidInput) tableWidInput.value = String(clamp(state.items[0].h, 500, 1100));
+      }
+      state.turningCircle.x = clamp(state.turningCircle.x, 250, Math.max(250, clampedW - 250));
+      state.turningCircle.y = clamp(state.turningCircle.y, 250, Math.max(250, clampedH - 250));
+
+      if (listingRoomsHost) {
+        Array.prototype.slice.call(listingRoomsHost.querySelectorAll(".listing-room-pill")).forEach(function (btn, idx) {
+          var active = idx === pillIndex;
+          btn.classList.toggle("is-active", active);
+          btn.setAttribute("aria-pressed", String(active));
+        });
+      }
+
+      if (listingStatus) {
+        var note = "Loaded " + room.name + " (" + fmtLen(clampedW, state.unit) + " x " + fmtLen(clampedH, state.unit) + ").";
+        if (wasClamped) note += " Clamped to sandbox range (2.2 to 9.0 m x 2.0 to 7.5 m); full dimensions stay intact in copied house_spec.json.";
+        if (room.hasQualifier) note += " Watch for 'max' or 'into bay' estate-agent qualifiers.";
+        listingStatus.classList.remove("is-warn");
+        listingStatus.textContent = note;
+      }
+
+      render();
+    }
+
+    function renderListingPills(rooms) {
+      if (!listingRoomsHost) return;
+      listingRoomsHost.innerHTML = "";
+      rooms.forEach(function (rm, idx) {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "listing-room-pill" + (idx === 0 ? " is-active" : "");
+        btn.setAttribute("aria-pressed", idx === 0 ? "true" : "false");
+        btn.dataset.roomIdx = String(idx);
+        var labelSpan = document.createElement("span");
+        labelSpan.textContent = rm.name;
+        var dimSmall = document.createElement("small");
+        dimSmall.textContent = fmtLen(rm.widthMm, state.unit) + " x " + fmtLen(rm.depthMm, state.unit);
+        btn.appendChild(labelSpan);
+        btn.appendChild(dimSmall);
+        btn.addEventListener("click", function () {
+          applyParsedRoomToSandbox(rm, idx);
+        });
+        listingRoomsHost.appendChild(btn);
+      });
+    }
+
+    if (listingToggle && listingPanel) {
+      listingToggle.addEventListener("click", function () {
+        var willOpen = listingPanel.hidden;
+        listingPanel.hidden = !willOpen;
+        listingToggle.setAttribute("aria-expanded", String(willOpen));
+        var caret = listingToggle.querySelector(".listing-toggle-caret");
+        if (caret) caret.textContent = willOpen ? "-" : "+";
+        if (willOpen && listingInput) listingInput.focus();
+      });
+    }
+
+    if (listingExampleBtn && listingInput) {
+      listingExampleBtn.addEventListener("click", function () {
+        listingInput.value = [
+          'Kitchen/Diner 15\' 6" x 11\' 2" (4.72m x 3.40m)',
+          'Lounge 14\' 3" x 12\' 0"',
+          "Bedroom 1 3,85m x 3,20m",
+          "Bathroom 240cm x 195cm"
+        ].join("\n");
+        if (listingStatus) {
+          listingStatus.classList.remove("is-warn");
+          listingStatus.textContent = 'Example filled. Click "Parse & Apply" to resize the sandbox and generate house_spec.json.';
+        }
+      });
+    }
+
+    if (listingApplyBtn && listingInput) {
+      listingApplyBtn.addEventListener("click", function () {
+        var rooms = parseListingDimensionsText(listingInput.value);
+        parsedListingRooms = rooms;
+        if (!rooms.length) {
+          if (listingRoomsHost) listingRoomsHost.innerHTML = "";
+          if (listingCopySpecBtn) listingCopySpecBtn.hidden = true;
+          if (listingStatus) {
+            listingStatus.classList.add("is-warn");
+            listingStatus.textContent = 'No room dimensions recognised. Try lines like: Kitchen/Diner 15\' 6" x 11\' 2" (4.72m x 3.40m).';
+          }
+          return;
+        }
+        renderListingPills(rooms);
+        if (listingCopySpecBtn) {
+          listingCopySpecBtn.hidden = false;
+          listingCopySpecBtn.dataset.lastSpecJson = JSON.stringify(buildListingHouseSpec(rooms), null, 2);
+        }
+        applyParsedRoomToSandbox(rooms[0], 0);
+      });
+    }
+
+    if (listingCopySpecBtn) {
+      listingCopySpecBtn.addEventListener("click", function () {
+        if (!parsedListingRooms.length) return;
+        var specJson = JSON.stringify(buildListingHouseSpec(parsedListingRooms), null, 2);
+        listingCopySpecBtn.dataset.lastSpecJson = specJson;
+        copyStringWithFeedback(specJson, listingCopySpecBtn, "Copied house_spec.json!");
+      });
+    }
+
     onSandboxShow = render;
     window.addEventListener("resize", render);
-    loadPreset("pinched");
+    if (!restoreSandboxFromHash()) {
+      loadPreset("pinched");
+    }
   }
 
   /* =========================================================================
@@ -3441,7 +4189,7 @@
           var z2H = Math.min(rh, z1H + Math.min(rh - z1H, 0.6 * scale));
           parts.push('<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + z2W.toFixed(1) + '" height="' + z2H.toFixed(1) + '" fill="rgba(200, 138, 59, 0.16)" stroke="#c88a3b" stroke-width="1.4" stroke-dasharray="5 3"/>');
           parts.push('<rect x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" width="' + z1W.toFixed(1) + '" height="' + z1H.toFixed(1) + '" fill="rgba(32, 93, 72, 0.18)" stroke="#205d48" stroke-width="1.8"/>');
-          parts.push('<text x="' + (rx + z1W / 2).toFixed(1) + '" y="' + (ry + z1H / 2 + 4).toFixed(1) + '" text-anchor="middle" fill="#163c32" font-size="10.5" font-weight="700" font-family="JetBrains Mono, monospace">Z0/Z1 IPX4</text>');
+          parts.push('<text x="' + (rx + 6).toFixed(1) + '" y="' + (ry + 13).toFixed(1) + '" text-anchor="start" fill="#163c32" font-size="10" font-weight="700" font-family="JetBrains Mono, monospace">Z0/Z1 IPX4</text>');
           if (z2W - z1W > 34) {
             parts.push('<text x="' + (rx + z1W + (z2W - z1W) / 2).toFixed(1) + '" y="' + (ry + 16).toFixed(1) + '" text-anchor="middle" fill="#9a5b13" font-size="9.5" font-weight="700" font-family="JetBrains Mono, monospace">Z2</text>');
           }
