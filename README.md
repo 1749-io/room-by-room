@@ -233,9 +233,10 @@ See [CONTRIBUTING.md](CONTRIBUTING.md) for local test commands, Blender 5.3 asse
 
 ## More projects from 1749
 
-1749 also builds **Simba**, a platform for Bayesian marketing measurement and planning:
+**[1749 Ltd.](https://1749.io/)** builds Bayesian marketing science software, custom analytical tools, and grounded AI agents:
 
-- [Simba website](https://getsimba.ai/) introduces the platform, custom models and product films ([open the Simba app](https://demo.simba-mmm.com/)).
+- [1749.io](https://1749.io/) is the company hub, open-source directory, and consultancy overview.
+- [Simba website](https://getsimba.ai/) introduces the Bayesian marketing mix modelling platform, custom models and product films ([open the Simba app](https://demo.simba-mmm.com/)).
 - [Simba documentation](https://docs.simba-mmm.com/) walks through building a first model, adding experiment evidence and comparing budgets.
 - [Simba MCP on GitHub](https://github.com/1749-io/simba-mcp) connects an AI assistant to Simba models, budgets and studies ([connect an assistant](https://getsimba.ai/mcp-server/)).
 - [PyMC-Marketing](https://github.com/pymc-labs/pymc-marketing) is the open-source Python library underpinning Simba's marketing mix models.
